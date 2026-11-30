@@ -52,3 +52,5 @@ Sentry에 어떤 오류를, 어떤 모양으로 보내는지 정한다. 오류 �
 - 지금: Sentry 기본 알림(새 이슈 메일)
 - 알림 규칙을 나눌 때는 태그 `feature`를 기준으로 한다 (예: 피드백 실패는 바로, 그 밖은 묶어서)
 - 알림 규칙과 Discord 연동은 Sentry 대시보드에서 설정한다. TODO: 정하면 여기에 적는다
+- 보관(Archive)한 이슈
+  - 배포 뒤 버전 섞임 `TypeError: a[e] is not a function` (통계 페이지 미리 받기, `onunhandledrejection`): Until escalating. 사용자 영향이 거의 없어 코드는 고치지 않는다. 통계 페이지가 쓰는 모듈이 바뀌면 새 이슈로 다시 잡힐 수 있으니 같은 방법으로 보관한다 (`docs/todo/deploy-skew-error.md`)

@@ -1,10 +1,11 @@
-# 오류 화면 바꾸기 (할 일)
+# 오류 화면 바꾸기 (보류)
+
+> 보류: Sentry에 `global-error.tsx`가 보낸 이벤트(mechanism `generic`, handled `yes`)가 실제로 있을 때만 한다. 거의 없으면 이 파일을 지운다
 
 ## 문제
 - 화면이 죽으면 Next.js 기본 오류 페이지가 뜬다: 흰 바탕에 영어 한 줄, 헤더·버튼·돌아가기 없음
   - 사용자는 무엇이 잘못됐는지, 무엇을 해야 하는지 모른다. 새로고침하면 대부분 바로 돌아오는데 그 안내가 없다
-- 가장 많이 보이는 경우: 배포 직후 버전 섞임. 배포 전에 연 탭에서 통계 등 다른 페이지로 이동하면 예전 코드가 새 빌드 파일을 받아 `TypeError: a[e] is not a function`이 난다 (2026-11-26·27 배포 직후 Sentry에서 급증)
-  - 근본 대책은 Vercel Skew Protection (배포 담당자에게 요청함). 켜도 다른 오류에서는 같은 화면이 뜬다
+- Sentry에 가장 많은 오류인 배포 뒤 버전 섞임(`TypeError: a[e] is not a function`)은 이 화면까지 오지 않는다 (`onunhandledrejection`, `docs/todo/deploy-skew-error.md`). 이 작업은 다른 오류로 화면이 죽을 때를 위한 안전망이다
 
 ## 원인
 | 위치 | 지금 |
@@ -18,11 +19,7 @@
    - `global-error.tsx`는 layout을 대신하므로 `<html lang="ko">`·폰트·기본 스타일을 직접 넣는다
    - 필요하면 `src/app/error.tsx`도 둬서 layout(헤더)은 살린 채 본문만 오류 화면으로 바꾸는 것을 검토
    - Sentry 보고는 그대로 둔다
-2. (검토) 버전 섞임 오류면 자동으로 한 번 새로고침
-   - `ChunkLoadError`나 모듈을 못 찾는 오류일 때만, sessionStorage 표시로 한 번만 (무한 새로고침 방지)
-   - minified 메시지로 알아보는 것은 불안정하다. Skew Protection을 켤 수 있으면 하지 않는다
-   - 자동 새로고침한 오류는 Sentry에 보낼지 정한다 (`docs/rules/sentry.md`에 반영)
 
 ## 확인
-- 화면 모양(문구, 버튼 배치, 모바일)은 눈으로 본다
-- 새로고침 버튼, 자동 새로고침 1회 제한은 로직이 있으므로 테스트한다
+- 화면 모양(문구, 버튼 배치, 모바일)은 눈으로 본다. 오류 화면은 `npm run dev`에서 개발 오버레이에 가려지므로 `npm run build && npm start`로 본다
+- 새로고침 버튼은 로직이 있으므로 테스트한다
