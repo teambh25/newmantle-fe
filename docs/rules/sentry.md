@@ -53,4 +53,8 @@ Sentry에 어떤 오류를, 어떤 모양으로 보내는지 정한다. 오류 �
 - 알림 규칙을 나눌 때는 태그 `feature`를 기준으로 한다 (예: 피드백 실패는 바로, 그 밖은 묶어서)
 - 알림 규칙과 Discord 연동은 Sentry 대시보드에서 설정한다. TODO: 정하면 여기에 적는다
 - 보관(Archive)한 이슈
-  - 배포 뒤 버전 섞임 `TypeError: a[e] is not a function` (통계 페이지 미리 받기, `onunhandledrejection`): Until escalating. 사용자 영향이 거의 없어 코드는 고치지 않는다. 통계 페이지가 쓰는 모듈이 바뀌면 새 이슈로 다시 잡힐 수 있으니 같은 방법으로 보관한다 (`docs/todo/deploy-skew-error.md`)
+  - 배포 뒤 버전 섞임 `TypeError: a[e] is not a function` (2026-11-30, Until escalating)
+    - 원인: 통계 페이지가 쓰는 모듈 구성이 바뀐 배포 뒤, 그 전 코드로 열린 페이지(주로 모바일 백그라운드 탭 되살리기)가 헤더 통계 링크를 미리 받다가 새 배포 파일을 받아 난다. Skew Protection Maximum Age(12시간)를 넘긴 예전 배포라 고정되지 않는다
+    - 영향: 거의 없음. `onunhandledrejection`이라 오류 화면은 뜨지 않고, 통계를 누르면 전체 페이지 이동으로 최신 release가 열린다. 코드는 고치지 않는다
+    - 같은 오류인지 알아보기: release가 지금 운영보다 예전 커밋, mechanism `auto.browser.global_handlers.onunhandledrejection`, 스택에 `app/stats/page`(또는 `app/rule/page`). 맞으면 새 이슈로 잡혀도 같은 방법으로 보관한다
+    - 조사 기록: PR #40의 커밋 f60ddf9 (`docs/todo/deploy-skew-error.md`)

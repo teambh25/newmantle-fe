@@ -5,7 +5,7 @@
 ## 문제
 - 화면이 죽으면 Next.js 기본 오류 페이지가 뜬다: 흰 바탕에 영어 한 줄, 헤더·버튼·돌아가기 없음
   - 사용자는 무엇이 잘못됐는지, 무엇을 해야 하는지 모른다. 새로고침하면 대부분 바로 돌아오는데 그 안내가 없다
-- Sentry에 가장 많은 오류인 배포 뒤 버전 섞임(`TypeError: a[e] is not a function`)은 이 화면까지 오지 않는다 (`onunhandledrejection`, `docs/todo/deploy-skew-error.md`). 이 작업은 다른 오류로 화면이 죽을 때를 위한 안전망이다
+- Sentry에 가장 많은 오류인 배포 뒤 버전 섞임(`TypeError: a[e] is not a function`)은 이 화면까지 오지 않는다 (`onunhandledrejection`, `docs/rules/sentry.md` 6장). 이 작업은 다른 오류로 화면이 죽을 때를 위한 안전망이다
 
 ## 원인
 | 위치 | 지금 |
