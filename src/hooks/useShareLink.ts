@@ -8,6 +8,14 @@ import { logEvent } from "@/utils/amplitude";
 import { fetchSharerStats } from "@/utils/api";
 import { createClient } from "@/utils/supabase/client";
 
+/** Sentry 알림 제목만 보고 공유 실패인지 알아보게 이름과 메시지를 붙인다. 원래 오류는 cause로 남긴다 (docs/specs/dev-mode Dec-11) */
+class ShareError extends Error {
+  constructor(reason: string, cause: unknown) {
+    super(`공유 실패: ${reason} (${String(cause)})`, { cause });
+    this.name = "ShareError";
+  }
+}
+
 interface ShareLinkOptions {
   gameDate: string;
   /** 공유 링크에 담을 내 시도 횟수 */
@@ -96,7 +104,7 @@ export function useShareLink({ gameDate, attempts }: ShareLinkOptions) {
       (error: unknown) => {
         toast({ title: "링크 복사 실패", variant: "destructive" });
         // 오류는 Amplitude가 아니라 Sentry로 (docs/specs/amplitude-migration Dec-17)
-        Sentry.captureException(error, { tags: { feature: "share", method: "link_copy" } });
+        Sentry.captureException(new ShareError("링크 복사 실패", error), { tags: { feature: "share", method: "link_copy" } });
       }
     );
   };
