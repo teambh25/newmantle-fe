@@ -1,5 +1,5 @@
 # 개발 모드 (dev mode)
-> `npm run dev`로 개발할 때 운영 데이터가 덜 더러워지게 한다. 게스트 요청은 고정 게스트 id 하나로 보내 나중에 서버 로그에서 골라 지울 수 있게 하고, Amplitude는 개발용 프로젝트로 보내고, Sentry는 개발 중에 보내지 않는다
+> `npm run dev`로 개발할 때 운영 데이터가 덜 더러워지게 한다. 게스트 요청은 고정 게스트 id 하나로 보내 나중에 서버 로그에서 골라 지울 수 있게 하고, Amplitude와 Sentry는 개발 중에 보내지 않는다
 
 ## 1. Context
 - 배경
@@ -26,9 +26,9 @@
 
 ## 2. Scope
 - In
-  - `.env.development` 추가. 개발 서버에서만 읽히는 값(고정 게스트 id, Amplitude 개발용 키)을 둔다 (Dec-2)
+  - `.env.development` 추가. 개발 서버에서만 읽히는 값(고정 게스트 id, 빈 Amplitude 키)을 둔다 (Dec-2)
   - 고정 게스트 id: 설정돼 있으면 `ensureGuestId()`가 무작위 대신 그 값을 쓴다 (Dec-1, Dec-4, Dec-5, Dec-13)
-  - Amplitude 개발용 프로젝트 키를 `.env.development`에 둔다 (Dec-3)
+  - Amplitude: `.env.development`에서 키를 빈 값으로 덮어 개발 중에 보내지 않는다 (Dec-14)
   - Sentry 옵션을 공통 파일 하나로 모으고, 운영에서만 보낸다 (Dec-7, Dec-8)
   - 공유 링크 복사 실패를 `ShareError`로 감싸 Sentry에 보낸다 (Dec-11)
   - 개발 환경 안내: 개발할 때 로그인은 테스트 계정으로, 개발 기록 지우는 법 (Dec-9, Dec-10)
@@ -53,10 +53,10 @@
 - 완료 기준: 4. Verification의 로직 테스트가 통과하고, 개발 서버의 게임 요청 `X-Guest-Id`가 고정 id다
 - 진행상황: [x] 완료 (2026-11-30) — `.env.development`에 `NEXT_PUBLIC_DEV_GUEST_ID`, `ensureGuestId()` 변경. 테스트 작성, 개발 환경 3개가 실패하는 것 확인(운영 1개는 막는 조건이라 구현 전에도 통과해서, 구현 뒤 조건을 뺀 격리 사본에서 실패 확인). 형식 검사는 뺌 (Dec-13). `npm test`·`tsc`·`npm run lint` 통과. 고정 id 변수를 넣은 운영 빌드의 브라우저 파일에 값·변수 이름이 없는 것 확인. 개발 서버에서 `X-Guest-Id`가 고정 id인 것 직접 확인
 
-### Phase 3 — Amplitude 개발용 키
-- 범위: `.env.development`에 개발용 프로젝트 키
-- 완료 기준: 개발 서버에서 보낸 이벤트가 개발용 프로젝트에만 들어온다
-- 진행상황: [ ] 대기 — 개발용 프로젝트 키 필요 (5. Prerequisites)
+### Phase 3 — Amplitude 개발 중 끄기
+- 범위: `.env.development`에 빈 `NEXT_PUBLIC_AMPLITUDE_API_KEY`, `docs/rules/amplitude.md` 7장 (Dec-14)
+- 완료 기준: 개발 서버에서 Amplitude로 요청이 나가지 않는다
+- 진행상황: [x] 완료 (2026-11-30) — `.env.development`에 빈 키, 규칙 문서 반영. 개발 서버에서 이벤트가 생기는 행동을 해도 Amplitude 요청이 없는 것 직접 확인. 코드 변경 없음
 
 ### Phase 4 — Sentry 공통 옵션
 - 범위: 공통 옵션 파일, 세 초기화 파일이 그 옵션을 쓰게 변경, 운영에서만 전송
@@ -70,7 +70,7 @@
 
 ### Phase 5 — 개발 환경 안내
 - 범위: CLAUDE.md Environment Variables에 개발용 값과 개발 규칙 (Dec-10)
-- 완료 기준: 고정 게스트 id·Amplitude 개발 키·테스트 계정 규칙·기록 지우기가 적혀 있다
+- 완료 기준: 고정 게스트 id·개발 중 Amplitude 끔·테스트 계정 규칙·기록 지우기가 적혀 있다
 - 진행상황: [ ] 대기
 
 ## 4. Verification
@@ -94,13 +94,12 @@
 | 확인할 것 | 상태 |
 | --- | --- |
 | 기록을 지우고 게임 요청을 보내면 `X-Guest-Id`가 `.env.development`의 고정 id다 | 통과(2026-11-30) |
-| 개발 서버에서 보낸 이벤트가 Amplitude 개발용 프로젝트에 들어오고, 운영 프로젝트에는 들어오지 않는다 | 대기 |
+| 개발 서버에서 이벤트가 생기는 행동(정답, 힌트 등)을 해도 Amplitude로 요청이 나가지 않는다 | 통과(2026-11-30) |
 | 개발 서버에서 일부러 낸 오류가 Sentry에 들어오지 않는다 | 통과(2026-11-30) |
 | 운영 빌드에서 낸 오류가 Sentry에 들어온다 (`.env`의 DSN을 읽음) | 로컬 운영 빌드 통과(2026-11-30), 배포 뒤 대기 |
 | 배포 뒤 운영의 게스트 id가 사용자마다 다르다 (고정 id가 아니다) | 대기 |
 
 ## 5. Prerequisites
-- Amplitude 개발용 프로젝트와 API 키 (사용자)
 - 테스트용 Google 계정으로 뉴맨틀 가입 (사용자)
 - 고정 게스트 id 값: `crypto.randomUUID()`로 만든 소문자·하이픈 UUID
 

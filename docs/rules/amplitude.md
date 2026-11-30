@@ -114,6 +114,7 @@ identify로 보낸다. 월 이벤트 한도에 들어가지 않는다. Amplitude
 ## 7. 프로젝트 설정
 
 - API 키: `NEXT_PUBLIC_AMPLITUDE_API_KEY`. 없으면 SDK를 초기화하지 않는다
+- 개발 서버(`npm run dev`)에서는 보내지 않는다. `.env.development`가 키를 빈 값으로 덮는다. 실제 전송을 봐야 하면 로컬에서 `npm run build && npm start`로 띄운다 (`docs/specs/dev-mode` Dec-14)
 - 프로젝트 시간대: Asia/Seoul. 일 단위 차트가 KST 하루로 잘리게 한다
 - Autocapture 원격 설정: 끈다. 켜져 있으면 코드 옵션을 덮어쓴다
 - 예산: 1인 하루 평균 약 2~4개, 최대 약 6개 + 가끔 공유·피드백. 새 이벤트는 "1인이 하루에 최대 몇 번 보내는가"를 먼저 본다

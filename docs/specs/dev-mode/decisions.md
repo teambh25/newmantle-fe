@@ -43,7 +43,7 @@
 선택 — B
 근거 — A는 이벤트가 실제로 나가는지 확인할 수 없다(사용자 지적). B는 운영 데이터를 건드리지 않고 전송을 확인할 수 있다
 영향 — Phase 3
-상태 — active
+상태 — superseded by Dec-14
 
 ### Dec-4. 이미 저장된 예전 게스트 id를 어떻게 하나
 영향도: local · 출처: ai-selected
@@ -166,4 +166,17 @@
 선택 — A
 근거 — 값은 처음에 한 번 만들어 `.env.development`에 두고 거의 바꾸지 않아, 매번 검사하는 것은 과하다(사용자 지적). 만드는 방법을 5. Prerequisites와 `.env.development` 주석에 적어 둔다
 영향 — `src/utils/guestId.ts`, `.env.development`
+상태 — active
+
+### Dec-14. 개발 중 Amplitude를 어떻게 하나 (Dec-3 다시 봄)
+영향도: local · 출처: user-suggested
+
+문제 — Dec-3은 개발용 프로젝트로 보내기로 했다. 개발 중 Amplitude로 확인할 것이 실제로 있을까?
+옵션
+  (A) 개발 중에는 보내지 않는다. `.env.development`에서 키를 빈 값으로 덮는다
+  (B) A와 같지만 코드에서 `NODE_ENV`로 막는다 (Sentry Dec-8 방식)
+  (C) Dec-3대로 개발용 프로젝트로 보낸다
+선택 — A
+근거 — 어떤 행동에 어떤 이벤트가 나가는지는 테스트(Amplitude mock)가 검증해서, 개발 중에 실제 전송을 볼 일이 거의 없다(사용자 지적). C는 프로젝트와 키를 하나 더 관리하는 만큼 얻는 것이 없다. `initAmplitude()`가 키가 없으면 초기화하지 않아 A는 코드 변경이 없고, 개발용 값은 `.env.development`에 둔다는 Dec-2와도 맞다. B는 결과가 같은데 코드만 는다. 실제 전송을 봐야 할 때는 로컬 운영 빌드(`npm run build && npm start`)로 본다
+영향 — `.env.development`, `docs/rules/amplitude.md`, Phase 3
 상태 — active
