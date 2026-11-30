@@ -3,13 +3,8 @@
 // https://docs.sentry.io/platforms/javascript/guides/nextjs/
 
 import * as Sentry from "@sentry/nextjs";
+import { sentryInitOptions } from "../sentry.options";
 
-Sentry.init({
-  dsn: "https://c218462c954fbf41cee2d1c1a70bc6d4@o4511207817674752.ingest.us.sentry.io/4511207819182080",
-
-  // Enable sending user PII (Personally Identifiable Information)
-  // https://docs.sentry.io/platforms/javascript/guides/nextjs/configuration/options/#sendDefaultPii
-  sendDefaultPii: true,
-});
+Sentry.init(sentryInitOptions);
 
 export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;

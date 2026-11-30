@@ -118,6 +118,16 @@ src/
 
 ### Environment Variables
 - `NEXT_PUBLIC_API_BASE_URL` - Backend API endpoint
+- `.env` holds production values. `.env.development` (tracked) is read only by `npm run dev`, overrides `.env`, and is never read by `next build`
+
+### Development Mode (`npm run dev`)
+Spec: `docs/specs/dev-mode/`. The game server and Supabase are production even in development, so keep dev records identifiable.
+- **Fixed guest id**: `NEXT_PUBLIC_DEV_GUEST_ID` in `.env.development`. `ensureGuestId()` replaces any stored guest id with it, so every dev guest request sends this `X-Guest-Id`. Ignored in production builds. To change it, use a new `crypto.randomUUID()` value (lowercase, hyphenated)
+- **Amplitude off**: `.env.development` sets `NEXT_PUBLIC_AMPLITUDE_API_KEY` empty, so the SDK is not initialized (`docs/rules/amplitude.md` 7)
+- **Sentry off**: sends only when `NODE_ENV === "production"` (`docs/rules/sentry.md` 5)
+- To see real Amplitude/Sentry delivery, run a local production build: `npm run build && npm start`
+- **Login**: use the dedicated test Google account, never a personal one. Logging in links the guest's last 7 days of records to that account
+- **Removing dev records** (before server-side analysis): delete lines whose `user_id` is the fixed guest id or the test account's Supabase user id from `logs/raw-events/*.jsonl` on the game server (only rotated files; today's file is still being written, rotation is 15:00 UTC) and from any collected copies. Guest stats live only in Redis and expire after 7 days
 
 ### Korean Localization
 - All UI text in Korean
