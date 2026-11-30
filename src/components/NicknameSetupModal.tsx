@@ -2,35 +2,22 @@
 
 import { useState, useEffect } from 'react'
 import { createClient } from '@/utils/supabase/client'
+import { notifyNicknameSaved, useAuthUser } from '@/hooks/useAuthUser'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 
 export default function NicknameSetupModal() {
-  const [isOpen, setIsOpen] = useState(false)
+  // 본인 프로필 조회는 헤더와 같이 쓴다 (docs/specs/db-perf/optimizations.md 닉네임 조회).
+  // 조회 실패(unknown)는 닉네임 유무를 모르므로 창을 열지 않는다
+  const { user, nicknameStatus } = useAuthUser()
+  const isOpen = !!user && nicknameStatus === 'missing'
   const [nickname, setNickname] = useState('')
   const [isDuplicate, setIsDuplicate] = useState<boolean | null>(null)
   const [isChecking, setIsChecking] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [userContext, setUserContext] = useState<any>(null)
 
   const supabase = createClient()
-
-  useEffect(() => {
-    const checkUser = async () => {
-      const { data: { session } } = await supabase.auth.getSession()
-      if (session?.user) {
-        setUserContext(session.user)
-        const { data: profile, error } = await supabase.from('profiles').select('nickname').eq('id', session.user.id).single()
-        // 프로필이 없으면 .single()이 PGRST116을 준다. 그 밖의 오류(DB 중단·네트워크)는 닉네임 유무를 모르므로 창을 열지 않는다
-        if (error && error.code !== 'PGRST116') return
-        if (!profile?.nickname) {
-          setIsOpen(true)
-        }
-      }
-    }
-    checkUser()
-  }, [supabase])
 
   useEffect(() => {
     if (!nickname) {
@@ -49,12 +36,12 @@ export default function NicknameSetupModal() {
   }, [nickname, supabase])
 
   const handleSubmit = async () => {
-    if (!nickname || isDuplicate || isChecking || !userContext) return
+    if (!nickname || isDuplicate || isChecking || !user) return
     setIsSubmitting(true)
 
     // 1. Insert into profiles
     const { error: profileError } = await supabase.from('profiles').insert({
-      id: userContext.id,
+      id: user.id,
       nickname
     })
 
@@ -69,9 +56,9 @@ export default function NicknameSetupModal() {
       return
     }
 
-    // Update complete
-    setIsOpen(false)
-    window.location.reload()
+    // 새로고침하지 않고 헤더 닉네임을 바로 바꾼다. 이 창도 닉네임 상태가 바뀌어 닫힌다
+    setIsSubmitting(false)
+    notifyNicknameSaved(nickname)
   }
 
   return (

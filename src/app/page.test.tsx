@@ -16,7 +16,7 @@ const auth = vi.hoisted(() => ({ user: null as null | { id: string; email: strin
 
 const signOut = vi.hoisted(() => vi.fn(async () => ({ error: null })));
 
-// 메인 화면은 헤더 로그인 버튼·설정 메뉴(getUser, profiles 조회, signOut)와 닉네임 설정 창(getSession)이 Supabase를 쓴다
+// 메인 화면은 헤더 로그인 버튼·설정 메뉴·닉네임 설정 창(getUser, profiles 조회, signOut)과 게임 요청(getSession)이 Supabase를 쓴다
 vi.mock("@/utils/supabase/client", () => ({
   createClient: () => ({
     auth: {
