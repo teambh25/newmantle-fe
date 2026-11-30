@@ -41,4 +41,4 @@ repopack-output.txt
 
 # monitoring
 *.png
-docs/specs/db-perf/metrics/*
+docs/specs/db-perf/metrics/*docs/specs/db-perf/db_info.md
