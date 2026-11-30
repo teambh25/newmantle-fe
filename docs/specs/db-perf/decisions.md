@@ -115,3 +115,28 @@
 근거 — 2026-11-30 사용자가 결정. 경고 메일은 약 한 달에 한 번이고, balance가 0까지 간 적이 없으며 86%까지 회복했다. 메모리 부족은 Supabase가 한 인스턴스에서 띄우는 기본 서비스 때문이라 이쪽에서 줄일 수 없다. 그래서 늘 빠듯한 상태에서 가끔 생기는 I/O 증가 기간이 문제다. B는 메모리 부족에 효과가 작다. C는 확실하지만 비용이 들고, 지금 실제 장애가 없다
 영향 — plan.md Phase 2, Phase 1 업그레이드 기준, Backlog
 상태 — active
+
+### Dec-10. 닉네임 설정 창과 헤더가 조회 결과를 어떻게 같이 쓰나
+영향도: local · 출처: ai-suggested
+
+문제 — 헤더와 닉네임 설정 창이 각자 본인 프로필을 조회한다. 어떻게 한 번으로 줄일까
+옵션
+  (A) 설정 창도 `useAuthUser`를 써서 이미 있는 "진행 중인 조회 공유"에 합류한다
+  (B) A에 더해 페이지 수명 동안 모듈 캐시를 둔다
+  (C) React Context Provider로 나눠 준다
+선택 — A
+근거 — 2026-11-30 사용자가 확인. 홈에서 둘은 같은 렌더에 마운트되어 A만으로 1번이 된다. B는 캐시를 비울 시점(로그인·로그아웃·저장)과 테스트 사이 초기화가 필요하고, 효과는 페이지 이동 때뿐이다. C는 여러 화면과 그 테스트에 Provider를 감싸야 한다
+영향 — `src/hooks/useAuthUser.ts`, `src/components/NicknameSetupModal.tsx`, optimizations.md 닉네임 조회
+상태 — active
+
+### Dec-11. 닉네임 저장 뒤 새 닉네임을 어떻게 반영하나
+영향도: local · 출처: ai-suggested
+
+문제 — 지금은 저장 뒤 새로고침으로 다시 조회한다. 유지할까, 값을 바로 넘길까
+옵션
+  (A) 새로고침을 유지한다
+  (B) 저장에 성공하면 마운트된 `useAuthUser`에 새 닉네임을 알리고 새로고침하지 않는다
+선택 — B
+근거 — 2026-11-30 사용자가 선택. 저장한 값을 이미 알아 다시 조회할 필요가 없고, 게임 화면 전체를 다시 불러오지 않는다. 닉네임을 보여 주는 곳은 모두 `useAuthUser`를 거쳐서, 새로고침의 "어디든 갱신되는" 장점이 지금은 없다. A는 코드가 한 줄이지만 저장마다 재조회와 깜빡임이 생긴다. 계정당 처음 한 번이라 실제 차이는 작다
+영향 — `src/hooks/useAuthUser.ts`(`notifyNicknameSaved`), `src/components/NicknameSetupModal.tsx`, optimizations.md 닉네임 조회
+상태 — active

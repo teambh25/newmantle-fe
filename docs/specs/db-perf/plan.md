@@ -107,11 +107,11 @@
 - 메트릭 엔드포인트: Supabase가 커널·서비스 지표를 Prometheus 형식으로 내주는 주소(`/customer/v1/privileged/metrics`). 누적 카운터라 차이로 본다
 
 ## 7. Backlog
-메모리 부족에는 효과가 작아 이번에는 하지 않는다. 정리 작업으로 따로 한다
+메모리 부족에는 효과가 작다. 간단한 것은 정리 작업으로 하고 [optimizations.md](optimizations.md)에 기록한다
 - 백엔드: `user_quiz_results`의 중복 인덱스 `idx_user_quiz_results_user_id` 제거(`uq_user_quiz_date`가 대신함)
 - `auth.refresh_tokens`: 41,339행 중 30일 넘은 폐기 토큰 31,175개 삭제 검토(`VACUUM FULL`은 테이블을 잠근다)
 - `auth.sessions`: 90일 넘게 안 쓴 세션 3,476개 처리 방침(지우면 해당 사용자 로그아웃)
 - 백엔드: `pgbouncer.get_auth` 하루 약 5,300회. 요청마다 연결을 새로 맺는지 확인
 - 프론트: 미들웨어(`src/utils/supabase/middleware.ts`)가 모든 요청에서 `auth.getUser()`를 부르는 것 줄이기
-- 프론트: 홈 로드마다 닉네임 조회 2번, 캐시 없음(`useAuthUser`, `NicknameSetupModal`)
+- [x] 프론트: 홈 로드마다 닉네임 조회 2번 → 1번 (2026-11-30, [optimizations.md](optimizations.md) 닉네임 조회)
 - 백엔드 flush 분산: 원인이 아니라고 판정되어 하지 않음
