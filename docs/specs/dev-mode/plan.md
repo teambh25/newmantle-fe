@@ -46,7 +46,7 @@
 ### Phase 1 — 문서
 - 범위: plan.md, decisions.md
 - 완료 기준: 사용자가 결정(특히 ai-selected)을 확인했다
-- 진행상황: [~] 진행 중 (2026-11-28)
+- 진행상황: [x] 완료 (2026-11-30) — 결정은 작업 중 사용자와 확인하며 Dec-13, Dec-14로 고침
 
 ### Phase 2 — 고정 게스트 id
 - 범위: `.env.development`에 고정 id, `ensureGuestId()` 변경, 테스트
@@ -71,7 +71,7 @@
 ### Phase 5 — 개발 환경 안내
 - 범위: CLAUDE.md Environment Variables에 개발용 값과 개발 규칙 (Dec-10)
 - 완료 기준: 고정 게스트 id·개발 중 Amplitude 끔·테스트 계정 규칙·기록 지우기가 적혀 있다
-- 진행상황: [ ] 대기
+- 진행상황: [x] 완료 (2026-11-30) — CLAUDE.md Environment Variables에 `.env`·`.env.development` 관계, 새 Development Mode 절에 고정 게스트 id·Amplitude·Sentry 끔·테스트 계정 로그인·개발 기록 지우기
 
 ## 4. Verification
 - 테스트 방식은 CLAUDE.md의 Testing 규칙을 따른다. 고정 게스트 id 테스트는 `src/utils/guestId.test.ts`에 더한다
