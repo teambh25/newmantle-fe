@@ -140,3 +140,17 @@
 근거 — 2026-11-30 사용자가 선택. 저장한 값을 이미 알아 다시 조회할 필요가 없고, 게임 화면 전체를 다시 불러오지 않는다. 닉네임을 보여 주는 곳은 모두 `useAuthUser`를 거쳐서, 새로고침의 "어디든 갱신되는" 장점이 지금은 없다. A는 코드가 한 줄이지만 저장마다 재조회와 깜빡임이 생긴다. 계정당 처음 한 번이라 실제 차이는 작다
 영향 — `src/hooks/useAuthUser.ts`(`notifyNicknameSaved`), `src/components/NicknameSetupModal.tsx`, optimizations.md 닉네임 조회
 상태 — active
+
+### Dec-12. 미들웨어의 `auth.getUser()` 호출을 어떻게 줄이나
+영향도: local · 출처: ai-suggested
+
+문제 — 미들웨어가 정적 이미지를 뺀 거의 모든 요청(페이지 HTML, 링크 prefetch·화면 이동 RSC, `public/fonts` 폰트, `/auth/callback`)에서 `getUser()`를 부른다. 로그인 사용자는 요청마다 Auth(GoTrue)에 `/user`를 보낸다. 결과는 쓰지 않고 만료 토큰 갱신만 의미가 있다
+옵션
+  (A) matcher를 좁힌다(폰트 제외, prefetch는 헤더로 거른다)
+  (B) `getClaims()`로 바꾼다
+  (C) `getSession()`으로 바꾼다
+  (D) 미들웨어를 없앤다
+선택 — D
+근거 — 2026-11-30 사용자가 선택. Next 서버에서 로그인 정보를 쓰는 곳이 없다. 화면은 모두 클라이언트 컴포넌트이고, `/auth/callback`은 기존 세션 없이 code를 세션으로 바꾸기만 한다. 권한 검증은 게임 서버(HS256 JWT 로컬 검증)와 RLS가 하고, 토큰 갱신은 브라우저 Supabase 클라이언트가 한다. 그래서 없애도 잃는 검증이 없고 Auth 호출이 0이 된다. A는 페이지 요청마다 1번이 남는다. B는 프로젝트 서명 키가 HS256이라 내부에서 `getUser()`로 돌아가 효과가 없고, 비대칭 키로 바꾸려면 게임 서버 검증도 고쳐야 한다. C는 검증 없는 값을 서버에 남겨 나중에 권한 판단에 잘못 쓰일 수 있다
+영향 — `src/middleware.ts`, `src/utils/supabase/middleware.ts` 삭제, optimizations.md 미들웨어 `getUser`. 나중에 서버 컴포넌트에서 사용자 정보가 필요해지면 미들웨어를 다시 두고 B를 쓴다(비대칭 키 전환 포함)
+상태 — active
