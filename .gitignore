@@ -38,3 +38,7 @@ repopack-output.txt
 
 # Sentry Config File
 .env.sentry-build-plugin
+
+# monitoring
+*.png
+docs/specs/db-perf/metrics/*
