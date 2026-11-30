@@ -45,13 +45,13 @@
 영향 — Phase 3
 상태 — active
 
-### Dec-4. 고정 id가 이미 저장된 다른 게스트 id보다 우선하나
+### Dec-4. 이미 저장된 예전 게스트 id를 어떻게 하나
 영향도: local · 출처: ai-selected
 
-문제 — 고정 id를 설정하기 전에 만든 무작위 게스트 id가 브라우저에 남아 있으면 어느 쪽을 쓸까?
+문제 — 고정 id를 설정하기 전에 만든 무작위 게스트 id가 브라우저에 남아 있으면 어떻게 할까?
 옵션
   (A) 저장된 id를 그대로 쓴다. 고정 id는 새로 만들 때만
-  (B) 고정 id가 설정돼 있으면 항상 고정 id를 쓰고 저장값도 바꾼다
+  (B) 고정 id가 설정돼 있으면 저장된 예전 id를 고정 id로 바꾼다
 선택 — B
 근거 — 개발 요청이 모두 고정 id로 가야 로그에서 골라낼 수 있다. A는 예전 무작위 id가 남은 브라우저(지금 쓰는 개발 브라우저 포함)에서 계속 다른 id로 나가고, 저장값을 직접 지우기 전에는 알아채기 어렵다. 저장값이 바뀌면 새로 만든 것과 같으므로 Amplitude `guest_id`도 다시 보낸다
 영향 — `src/utils/guestId.ts`
@@ -80,7 +80,7 @@
 선택 — C
 근거 — A는 게임 기록과 통계 조회·연결이 서로 다른 게스트로 어긋난다. B는 하이픈이 없는 값 등은 못 고친다. C는 형식 검사 하나로 어긋남을 막고, 경고로 설정 실수를 알 수 있다. 개발 요청이 무작위 id로 나가는 것은 경고를 보고 고치면 된다
 영향 — `src/utils/guestId.ts`
-상태 — active
+상태 — superseded by Dec-13
 
 ### Dec-7. Sentry 옵션을 어떻게 관리하나
 영향도: local · 출처: user-suggested
@@ -154,4 +154,16 @@
 선택 — B
 근거 — API 주소, Supabase, Amplitude, 피드백 주소가 모두 `.env`에 있어 한곳에서 관리하는 편이 낫다(사용자 제안). DSN은 브라우저 번들에 실리는 공개 값이라 `NEXT_PUBLIC_`이어도 된다. 값이 빠지면 Sentry가 오류 없이 꺼지므로, 배포 환경에 변수를 따로 두는 경우 함께 넣어야 한다. A는 값이 빠질 걱정이 없지만 관리 위치가 나뉜다
 영향 — `sentry.options.ts`, `.env`, Phase 4
+상태 — active
+
+### Dec-13. 고정 id 형식을 코드로 검사하나
+영향도: local · 출처: user-suggested
+
+문제 — Dec-6은 게스트 id를 얻을 때마다 고정 id 형식을 검사한다. 이 검사가 필요할까?
+옵션
+  (A) 검사하지 않는다. 값은 `crypto.randomUUID()`로 만들어 넣는다
+  (B) Dec-6대로 검사하고 틀리면 무작위 id를 쓴다
+선택 — A
+근거 — 값은 처음에 한 번 만들어 `.env.development`에 두고 거의 바꾸지 않아, 매번 검사하는 것은 과하다(사용자 지적). 만드는 방법을 5. Prerequisites와 `.env.development` 주석에 적어 둔다
+영향 — `src/utils/guestId.ts`, `.env.development`
 상태 — active
