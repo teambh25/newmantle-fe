@@ -16,8 +16,11 @@ vi.mock("@amplitude/analytics-browser", () => ({
   identify: vi.fn(),
   setUserId: vi.fn(),
   reset: vi.fn(),
+  // 사용자 속성은 identify 호출의 인자에 남는다 (userProperties() in gameHarness.ts)
   Identify: class {
-    set() {
+    properties: Record<string, unknown> = {};
+    set(name: string, value: unknown) {
+      this.properties[name] = value;
       return this;
     }
   },

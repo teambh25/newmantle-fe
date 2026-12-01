@@ -38,3 +38,4 @@
 ## 관련
 
 - 구현 시 `docs/specs/<작업명>/` 문서를 만들어 진행한다 (화면 확인 항목은 `plan.md` Verification에 기록)
+- 진행 문서: `docs/specs/dark-mode/`

@@ -65,11 +65,13 @@ describe("첫 방문 안내 모달", () => {
 });
 
 describe("로그아웃 위치", () => {
-  it("로그인하면 설정 메뉴에 로그아웃이 있음", async () => {
+  // 로그인하면 닉네임 버튼이 설정 메뉴를 겸한다 (docs/specs/dark-mode Dec-16)
+  it("로그인하면 닉네임 버튼 메뉴에 로그아웃이 있고 설정 버튼은 따로 없음", async () => {
     auth.user = { id: "user-1", email: "tester@example.com" };
     const { user } = await renderExcelHome();
     expect(screen.queryByRole("button", { name: "로그아웃" })).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "설정" }));
+    expect(screen.queryByRole("button", { name: "설정" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: new RegExp(NICKNAME) }));
     expect(await screen.findByRole("button", { name: "로그아웃" })).toBeInTheDocument();
   });
 });

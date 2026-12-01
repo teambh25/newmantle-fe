@@ -8,6 +8,7 @@ import Ribbon from "@/components/excel/Ribbon";
 import type { UITheme } from "@/hooks/useUITheme";
 import { useGameDate } from "@/hooks/useGameDate";
 import { useProgressViewTooltip } from "@/hooks/useProgressViewTooltip";
+import { useForceLight } from "@/hooks/useDarkMode";
 import { excelFileName } from "@/utils/date";
 
 const ExcelNewMantleForm = dynamic(() => import("@/components/excel/NewMantleForm"), {
@@ -21,6 +22,8 @@ interface ExcelHomeProps {
 
 /** excel 테마 메인 화면 (docs/specs/excel-ui Dec-22) */
 export default function ExcelHome({ theme, setTheme }: ExcelHomeProps) {
+  // excel 메인 화면은 다크를 지원하지 않는다 (docs/specs/dark-mode Dec-1, Dec-11)
+  useForceLight();
   // 게임 날짜는 엑셀 파일 이름에 (예: newmantle_2026_11_17.xlsx, docs/specs/excel-ui Dec-38)
   const gameDate = useGameDate();
   const fileName = excelFileName(gameDate);

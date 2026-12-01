@@ -79,6 +79,12 @@ export function parseThemeSetting(raw: string | null): { value: "classic" | "exc
   return { value: "classic", chosen: false };
 }
 
+/** 저장된 다크 설정. light·dark일 때만 chosen true (docs/specs/dark-mode Dec-8) */
+export function parseDarkModeSetting(raw: string | null): { value: "light" | "dark"; chosen: boolean } {
+  if (raw === "light" || raw === "dark") return { value: raw, chosen: true };
+  return { value: "light", chosen: false };
+}
+
 /** 저장된 진행 상황 보기. 그 테마에서 올바른 값일 때만 chosen true (Dec-30) */
 export function parseProgressViewSetting<T extends ProgressViewTheme>(
   raw: string | null,

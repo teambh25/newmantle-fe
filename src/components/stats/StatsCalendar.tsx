@@ -44,7 +44,7 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar }) => {
 
   return (
     <div className="flex flex-col space-y-2 w-full">
-      <div className="p-4 bg-white dark:bg-background rounded-lg border shadow-sm w-full overflow-x-auto excel-theme-border">
+      <div className="p-4 bg-white dark:bg-gray-900 rounded-lg border shadow-sm w-full overflow-x-auto excel-theme-border">
         {/* GitHub style exact layout: columns=weeks, rows=days. We use flex-col for rows if flex, or grid-rows-7 */}
         <div className="min-w-max flex gap-1">
           {Array.from({ length: Math.ceil(daysDiff / 7) }).map((_, weekIndex) => (

@@ -8,6 +8,7 @@ import "./globals.css";
 import localFont from "next/font/local";
 import { Toaster } from "@/components/ui/toaster";
 import DevTools from "./dev/DevTools";
+import { DARK_MODE_SCRIPT } from "@/utils/darkMode";
 
 
 const monoplexKR = localFont({
@@ -91,8 +92,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="kr">
+    // 첫 그림 전 스크립트가 dark 클래스를 붙이므로 서버 HTML과 달라도 경고하지 않는다
+    <html lang="kr" suppressHydrationWarning>
       <head>
+        {/* 다크 사용자가 흰 화면을 먼저 보지 않게 첫 그림 전에 dark를 붙인다 (docs/specs/dark-mode Dec-10) */}
+        <script dangerouslySetInnerHTML={{ __html: DARK_MODE_SCRIPT }} />
         <meta
           name="viewport"
           content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"

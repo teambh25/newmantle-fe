@@ -17,7 +17,8 @@ export default function Home() {
 
   // hydration 전(localStorage 읽기 전)에는 아무것도 렌더링하지 않아 디자인 깜빡임(FOUC) 방지
   if (!mounted) {
-    return <div className="min-h-screen bg-white" />;
+    // 다크 사용자에게 흰 화면이 먼저 보이지 않게 배경 토큰을 쓴다 (docs/specs/dark-mode Dec-10)
+    return <div className="min-h-screen bg-background" />;
   }
 
   // 같은 경로(/)에서 테마로 화면만 바꾼다 (docs/specs/excel-ui Dec-22)

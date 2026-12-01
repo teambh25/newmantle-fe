@@ -24,6 +24,10 @@ npm run lint
 # Run tests (Vitest)
 npm test
 npx vitest run -t "힌트"    # run tests whose name matches
+
+# Screen before/after diff + text contrast check (see scripts/visual/README.md)
+npm run visual                    # HEAD → working tree; report at .visual/index.html
+npm run visual -- --base main     # main → working tree
 ```
 
 ## Testing

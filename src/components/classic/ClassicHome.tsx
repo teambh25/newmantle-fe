@@ -2,14 +2,11 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { CircleHelp } from "lucide-react";
 import NoticeBanner from "@/components/classic/NoticeBanner";
 import ClassicFooter from "@/components/classic/Footer";
 import RuleIntroModal from "@/components/classic/RuleIntroModal";
 import { GAME_INPUT_ID } from "@/components/classic/NewMantleForm/GameForm";
-import AuthButton from "@/components/AuthButton";
-import StatsLink from "@/components/StatsLink";
-import { SettingsButton } from "@/components/SettingsButton";
+import HeaderActions from "@/components/HeaderActions";
 import type { useRuleIntroModal } from "@/hooks/useRuleIntroModal";
 import type { useInputTooltip } from "@/hooks/useInputTooltip";
 import { useProgressViewTooltip } from "@/hooks/useProgressViewTooltip";
@@ -45,27 +42,15 @@ export default function ClassicHome({ theme, setTheme, ruleModal, inputTooltip }
         {/* 작은 화면(375px)에서 한 줄에 들어가도록 부제를 숨기고 간격을 줄인다 (docs/tasks/ui/header/plan.md 1) */}
         <div className="w-full max-w-2xl flex flex-row items-center justify-between gap-2 mb-6 mt-2 sm:mt-0">
           <Link href="/" className="flex flex-row items-end justify-start space-x-3 whitespace-nowrap hover:opacity-80 transition-opacity">
-            <h1 className="text-2xl sm:text-3xl font-bold text-blue-600 leading-none">
+            <h1 className="text-2xl sm:text-3xl font-bold text-blue-600 dark:text-blue-400 leading-none">
               뉴맨틀
             </h1>
-            <p className="hidden sm:block text-base sm:text-lg text-gray-600 leading-none pb-0.5">
+            <p className="hidden sm:block text-base sm:text-lg text-gray-600 dark:text-gray-300 leading-none pb-0.5">
               단어 추측 게임
             </p>
           </Link>
-          <div className="flex items-center shrink-0 space-x-2 sm:space-x-4">
-            <Link
-              href="/rule"
-              className="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-full transition-all"
-              title="규칙"
-              aria-label="게임 규칙"
-            >
-              <CircleHelp size={20} />
-            </Link>
-            <StatsLink hideTooltip={hideHeaderTooltip} />
-            <SettingsButton theme={theme} onThemeChange={setTheme} variant="classic" />
-            {/* 로그인은 오른쪽 끝 (docs/tasks/ui/header/plan.md 3). 첫 방문 모달·입력창 말풍선이 끝나기 전에는 헤더 말풍선을 숨긴다 (docs/tasks/rule/plan.md M-6, docs/tasks/ui/input/plan.md 2). 결과창이 열려 있으면 로그인 강조 (docs/tasks/ui/result-box/plan.md) */}
-            <AuthButton hideTooltip={hideHeaderTooltip} tooltipAlign="end" spotlight={resultOpen} />
-          </div>
+          {/* 오른쪽 상단바는 모든 classic 페이지에 같게 (docs/specs/dark-mode Dec-12). 첫 방문 모달·입력창 말풍선이 끝나기 전에는 헤더 말풍선을 숨긴다 (docs/tasks/rule/plan.md M-6, docs/tasks/ui/input/plan.md 2). 결과창이 열려 있으면 로그인 강조 (docs/tasks/ui/result-box/plan.md) */}
+          <HeaderActions theme={theme} onThemeChange={setTheme} hideTooltip={hideHeaderTooltip} spotlight={resultOpen} />
         </div>
         <div className="w-full max-w-2xl flex-grow flex flex-col">
           <ClassicNewMantleForm

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronLeft } from "lucide-react";
+import SubpageHeader from "@/components/SubpageHeader";
 import { HINT_LIMIT_RANK } from "@/utils/gameRules";
 
 // 유저용 게임 규칙. 내용 기준: docs/rules/user-guide.md (R-1 ~ R-9)
@@ -65,34 +65,23 @@ export default function RulePage() {
   return (
     <div className="flex flex-col min-h-screen font-sans bg-background text-foreground">
       <main className="flex-grow flex flex-col items-center justify-start p-4 sm:p-6 md:p-8">
-        <div className="w-full max-w-2xl flex flex-row items-center mb-8 mt-2 sm:mt-0 gap-2">
-          <Link
-            href="/"
-            aria-label="메인으로"
-            className="-ml-2 w-10 h-10 flex items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 hover:text-blue-600 transition-colors"
-          >
-            <ChevronLeft className="w-6 h-6" />
-          </Link>
-          <h1 className="text-xl sm:text-2xl font-bold text-blue-600 leading-none">
-            게임 규칙
-          </h1>
-        </div>
+        <SubpageHeader title="게임 규칙" current="rule" />
 
-        <div className="w-full max-w-2xl divide-y divide-gray-200 border-y border-gray-200 mb-10">
+        <div className="w-full max-w-2xl divide-y divide-gray-200 dark:divide-gray-800 border-y border-gray-200 dark:border-gray-800 mb-10">
           {sections.map((section, index) => (
             <details key={section.question} open={index === 0} className="group py-3">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-2 text-lg font-semibold text-gray-800 hover:text-blue-600">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-2 text-lg font-semibold text-gray-800 dark:text-gray-100 hover:text-blue-600 dark:hover:text-blue-400">
                 {section.question}
                 <span
                   aria-hidden
-                  className="text-gray-400 transition-transform group-open:rotate-45 text-2xl leading-none"
+                  className="text-gray-400 dark:text-gray-400 transition-transform group-open:rotate-45 text-2xl leading-none"
                 >
                   +
                 </span>
               </summary>
               <div className="space-y-2 pt-2 pr-6">
                 {section.paragraphs.map((paragraph, i) => (
-                  <p key={i} className="text-gray-600 leading-relaxed">
+                  <p key={i} className="text-gray-600 dark:text-gray-300 leading-relaxed">
                     {paragraph}
                   </p>
                 ))}
@@ -101,7 +90,7 @@ export default function RulePage() {
           ))}
         </div>
 
-        <Link href="/" className="mb-16 text-base font-semibold text-blue-600 hover:underline">
+        <Link href="/" className="mb-16 text-base font-semibold text-blue-600 dark:text-blue-400 hover:underline">
           게임하러 가기
         </Link>
       </main>

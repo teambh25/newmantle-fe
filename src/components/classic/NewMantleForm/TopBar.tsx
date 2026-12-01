@@ -16,7 +16,7 @@ function Mark({ label, children }: { label: string; children: React.ReactNode })
 }
 
 const icon = "h-4 w-4";
-const ANSWER_TEXT = "text-blue-600";
+const ANSWER_TEXT = "text-blue-600 dark:text-blue-400";
 /** 방금 줄 배경: v1 방금 줄처럼 옅은 회색. 기록 표 줄과 구분한다 (hover로 바뀌지 않게 고정) */
 const ROW = "bg-muted hover:bg-muted";
 
@@ -24,7 +24,7 @@ const ROW = "bg-muted hover:bg-muted";
 function LatestRowView({ row }: { row: LatestRow }) {
   if (row.kind === "pending") {
     return (
-      <TableRow className={`${ROW} text-gray-400`}>
+      <TableRow className={`${ROW} text-gray-400 dark:text-gray-400`}>
         <TableCell className={COL.num}>{row.attempt}</TableCell>
         <TableCell className={COL.word}>{row.word}</TableCell>
         <TableCell className={COL.stat}>
@@ -42,11 +42,11 @@ function LatestRowView({ row }: { row: LatestRow }) {
       return (
         <TableRow className={ROW}>
           <TableCell className={COL.num}>
-            <CircleAlert className={`${icon} mx-auto text-red-600`} aria-hidden="true" />
+            <CircleAlert className={`${icon} mx-auto text-red-600 dark:text-red-400`} aria-hidden="true" />
           </TableCell>
           {/* 모바일은 세 칸을 합쳐 가운데, PC는 단어 칸 가운데(순위·유사도 칸 폭 12rem + 칸 여백만큼 오른쪽을 비움) */}
           <TableCell colSpan={3} className="text-center py-2 sm:pr-[13rem]">
-            <span role="alert" className="font-medium text-red-600">{row.message}</span>
+            <span role="alert" className="font-medium text-red-600 dark:text-red-400">{row.message}</span>
           </TableCell>
         </TableRow>
       );
@@ -57,10 +57,10 @@ function LatestRowView({ row }: { row: LatestRow }) {
       : row.tone === "givenUp" ? <Mark label="포기"><Flag className={icon} aria-hidden="true" /></Mark>
       : null;
     const result =
-      row.tone === "unknown" ? <span className="text-gray-500">미등록 단어</span>
-      : row.tone === "consonant" ? <><span className={ANSWER_TEXT}>정답</span> <span className="text-xs text-gray-500">(초성)</span></>
+      row.tone === "unknown" ? <span className="text-gray-500 dark:text-gray-300">미등록 단어</span>
+      : row.tone === "consonant" ? <><span className={ANSWER_TEXT}>정답</span> <span className="text-xs text-gray-500 dark:text-gray-300">(초성)</span></>
       : row.tone === "answer" ? <span className={ANSWER_TEXT}>정답</span>
-      : <span className="text-gray-500">정답</span>;
+      : <span className="text-gray-500 dark:text-gray-300">정답</span>;
     return (
       <TableRow className={ROW}>
         <TableCell className={COL.num}>{marker}</TableCell>
@@ -97,7 +97,7 @@ function LatestRowView({ row }: { row: LatestRow }) {
  */
 export default function TopBar({ latest, gaugeSwitch }: { latest: LatestRow | null; gaugeSwitch?: React.ReactNode }) {
   return (
-    <div className="border-t border-t-gray-300 border-b-2 border-b-gray-400">
+    <div className="border-t border-t-gray-300 dark:border-t-gray-700 border-b-2 border-b-gray-400 dark:border-b-gray-600">
       <Table className="table-fixed" aria-label="방금 입력">
         <TableHeader>
           <TableRow>

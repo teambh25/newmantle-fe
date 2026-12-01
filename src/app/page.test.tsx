@@ -194,11 +194,14 @@ describe("로그아웃 위치", () => {
     expect(logoutButton()).not.toBeInTheDocument();
   });
 
-  it("로그인하면 설정 메뉴에 로그아웃이 있고, 누르면 signOut 호출", async () => {
+  // 로그인하면 닉네임 버튼이 설정 메뉴를 겸한다 (docs/specs/dark-mode Dec-16)
+  it("로그인한 상태 → 닉네임 버튼을 누르면 UI 테마와 로그아웃이 있는 메뉴가 열리고 설정 버튼은 따로 없다. 로그아웃을 누르면 signOut 호출", async () => {
     logIn();
     const { user } = await renderHome();
-    expect(logoutButton()).not.toBeInTheDocument(); // 설정을 열기 전에는 없음 (헤더에 없음)
-    await openSettings(user);
+    expect(logoutButton()).not.toBeInTheDocument(); // 메뉴를 열기 전에는 없음 (헤더에 없음)
+    expect(screen.queryByRole("button", { name: "설정" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: new RegExp(NICKNAME) }));
+    expect(screen.getByRole("radiogroup")).toBeInTheDocument();
     await user.click(await screen.findByRole("button", { name: "로그아웃" }));
     await waitFor(() => expect(signOut).toHaveBeenCalledTimes(1));
   });

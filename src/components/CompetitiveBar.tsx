@@ -44,9 +44,9 @@ export default function CompetitiveBar({
       if (currentAttempts === sharedAttempts) return "text-[#b28200]";
       return "text-red-700";
     }
-    if (currentAttempts < sharedAttempts) return "text-blue-500";
-    if (currentAttempts === sharedAttempts) return "text-yellow-500";
-    return "text-gray-400";
+    if (currentAttempts < sharedAttempts) return "text-blue-500 dark:text-blue-400";
+    if (currentAttempts === sharedAttempts) return "text-yellow-500 dark:text-yellow-400";
+    return "text-gray-400 dark:text-gray-400";
   };
   
   if (theme === "excel") {
@@ -81,31 +81,31 @@ export default function CompetitiveBar({
 
   // Classic Theme
   return (
-    <div className="w-full bg-white rounded-md border border-gray-200 p-4 mb-6 flex flex-col space-y-4">
+    <div className="w-full bg-white dark:bg-gray-900 rounded-md border border-gray-200 dark:border-gray-800 p-4 mb-6 flex flex-col space-y-4">
       <div className="flex justify-between items-end">
         <div className="flex flex-col w-1/3 items-start">
-          <span className="text-xs text-gray-500 font-medium mb-1">나의 시도</span>
-          <span className="text-2xl font-bold text-blue-600 leading-none">{currentAttempts}</span>
+          <span className="text-xs text-gray-500 dark:text-gray-300 font-medium mb-1">나의 시도</span>
+          <span className="text-2xl font-bold text-blue-600 dark:text-blue-400 leading-none">{currentAttempts}</span>
         </div>
         <div className="text-center font-bold pb-0.5 flex flex-col items-center justify-end w-1/3 h-[42px]">
           {gameCompleted ? (
             <>
-              <span className="text-[10px] text-gray-400 font-medium mb-1 leading-none">결과</span>
+              <span className="text-[10px] text-gray-400 dark:text-gray-400 font-medium mb-1 leading-none">결과</span>
               <span className={`text-xl leading-none ${getResultColor("classic")}`}>
                 {getResultText()}
               </span>
             </>
           ) : (
-            <span className="text-sm text-gray-300">VS</span>
+            <span className="text-sm text-gray-300 dark:text-gray-500">VS</span>
           )}
         </div>
         <div className="flex flex-col w-1/3 items-end">
-          <span className="text-xs text-gray-500 font-medium mb-1">친구의 기록</span>
-          <span className="text-2xl font-bold text-red-500 leading-none">{sharedAttempts}</span>
+          <span className="text-xs text-gray-500 dark:text-gray-300 font-medium mb-1">친구의 기록</span>
+          <span className="text-2xl font-bold text-red-500 dark:text-red-400 leading-none">{sharedAttempts}</span>
         </div>
       </div>
 
-      <div className="relative w-full h-3 bg-red-100 rounded-full overflow-hidden flex shadow-inner border border-gray-100">
+      <div className="relative w-full h-3 bg-red-100 dark:bg-red-900/40 rounded-full overflow-hidden flex shadow-inner border border-gray-100 dark:border-gray-800">
         {/* Progress Fill (My Bar) */}
         <motion.div
           initial={{ width: "100%" }}
@@ -113,15 +113,15 @@ export default function CompetitiveBar({
           transition={{ type: "spring", stiffness: 60, damping: 15 }}
           className={`h-full rounded-full ${
             gameCompleted && currentAttempts <= sharedAttempts ? "bg-green-500" :
-            isTrailing ? "bg-blue-500" : isTied ? "bg-yellow-400" : "bg-gray-300"
+            isTrailing ? "bg-blue-500" : isTied ? "bg-yellow-400" : "bg-gray-300 dark:bg-gray-600"
           }`}
           style={{ transformOrigin: "left" }}
         />
       </div>
       {isLoadingSharerStats ? (
-        <div className="text-xs text-gray-400 text-right animate-pulse">기록 불러오는 중...</div>
+        <div className="text-xs text-gray-400 dark:text-gray-400 text-right animate-pulse">기록 불러오는 중...</div>
       ) : sharedHintCount !== null ? (
-        <div className="text-xs text-gray-400 text-right">친구 힌트 {sharedHintCount}회 사용</div>
+        <div className="text-xs text-gray-400 dark:text-gray-400 text-right">친구 힌트 {sharedHintCount}회 사용</div>
       ) : null}
 
     </div>

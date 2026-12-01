@@ -66,6 +66,8 @@ identify로 보낸다. 월 이벤트 한도에 들어가지 않는다. Amplitude
 |---|---|---|
 | `theme` | `classic` / `excel` | 페이지를 열 때, 테마를 바꿀 때 |
 | `theme_chosen` | true(저장된 값이 있음) / false(기본값) | 같음 |
+| `dark_mode` | `light` / `dark` | 페이지를 열 때, 다크 모드 버튼을 누를 때 (docs/specs/dark-mode Dec-8) |
+| `dark_mode_chosen` | true(저장된 값이 있음) / false(기본값 라이트) | 같음 |
 | `classic_progress_view` | `card` / `bar` | 페이지를 열 때, classic 진행 상황 보기를 바꿀 때 |
 | `classic_progress_view_chosen` | true / false | 같음 |
 | `excel_progress_view` | `chart` / `bar` | 페이지를 열 때, excel 진행 상황 보기를 바꿀 때 |

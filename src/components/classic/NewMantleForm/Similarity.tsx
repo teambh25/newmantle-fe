@@ -7,11 +7,11 @@ interface SimilarityProps {
 
 const Similarity: React.FC<SimilarityProps> = ({ similarity, rank }) => {
   const getStyle = (rank: number | null) => {
-    if (rank === null) return "text-green-600 font-bold";
-    if (rank === -1) return "text-gray-400";
-    if (rank <= 10) return "text-blue-600 font-bold";
-    if (rank <= 100) return "text-blue-500 font-semibold";
-    return "text-gray-600";
+    if (rank === null) return "text-green-600 dark:text-green-400 font-bold";
+    if (rank === -1) return "text-gray-400 dark:text-gray-400";
+    if (rank <= 10) return "text-blue-600 dark:text-blue-400 font-bold";
+    if (rank <= 100) return "text-blue-500 dark:text-blue-400 font-semibold";
+    return "text-gray-600 dark:text-gray-300";
   };
 
   return (

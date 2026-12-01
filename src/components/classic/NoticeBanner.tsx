@@ -10,20 +10,20 @@ import { getBannerLabel, getLatestNotification, isIncident } from "@/utils/notif
 // 평소엔 파란 띠 + 진한 라벨, 장애 공지만 빨간 띠 (docs/tasks/ui/notices/plan.md 7)
 const STYLES = {
   normal: {
-    bar: "bg-blue-50 border-blue-100",
-    link: "text-gray-700 hover:text-blue-700",
-    label: "text-gray-900",
-    divider: "bg-blue-200",
+    bar: "bg-blue-50 dark:bg-blue-950/40 border-blue-100 dark:border-blue-900",
+    link: "text-gray-700 dark:text-gray-200 hover:text-blue-700 dark:hover:text-blue-300",
+    label: "text-gray-900 dark:text-gray-50",
+    divider: "bg-blue-200 dark:bg-blue-900/60",
     icon: "text-blue-400",
-    close: "text-blue-400 hover:text-blue-700 hover:bg-blue-100",
+    close: "text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/40",
   },
   incident: {
-    bar: "bg-red-50 border-red-100",
-    link: "text-red-900 hover:text-red-700",
-    label: "text-red-700",
-    divider: "bg-red-200",
+    bar: "bg-red-50 dark:bg-red-950/40 border-red-100 dark:border-red-900",
+    link: "text-red-900 dark:text-red-200 hover:text-red-700 dark:hover:text-red-300",
+    label: "text-red-700 dark:text-red-300",
+    divider: "bg-red-200 dark:bg-red-900/60",
     icon: "text-red-400",
-    close: "text-red-400 hover:text-red-700 hover:bg-red-100",
+    close: "text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-100 dark:hover:bg-red-900/40",
   },
 };
 

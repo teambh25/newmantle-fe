@@ -20,17 +20,13 @@ const LOGIN_STYLE = {
     classic: 'rounded-md bg-blue-600 text-white hover:bg-blue-700',
     excel: 'rounded-sm border border-gray-300 bg-[#f3f2f1] text-[#217346] hover:bg-[#e1dfdd]',
 }
-const NAME_STYLE = {
-    classic: 'text-gray-900',
-    excel: 'text-white',
-}
 
 const SPOTLIGHT_TOOLTIP_ID = 'login-spotlight-tooltip'
 /** 결과창이 이 표시가 붙은 요소를 누를 때는 바깥 클릭으로 닫히지 않는다 (GameResult.tsx) */
 export const SPOTLIGHT_ATTR = 'data-result-spotlight'
 
 export default function AuthButton({ hideTooltip = false, tooltipAlign = 'center', spotlight = false, variant = 'classic' }: AuthButtonProps) {
-    const { user, displayName, isLoading } = useAuthUser()
+    const { user, isLoading } = useAuthUser()
     const [showTooltip, setShowTooltip] = useState(false)
 
     useEffect(() => {
@@ -53,15 +49,10 @@ export default function AuthButton({ hideTooltip = false, tooltipAlign = 'center
         return <div className="h-8 w-16 opacity-0"></div>
     }
 
-    // 로그아웃은 설정 메뉴에 있다 (docs/tasks/ui/header/plan.md 1). 헤더에는 닉네임만, 길면 말줄임
-    return user ? (
-        <span
-            className={`flex items-center text-sm ${NAME_STYLE[variant]} font-medium whitespace-nowrap min-w-0`}
-            title={`${displayName}님`}
-        >
-            <span className="truncate max-w-[7rem]">{displayName}</span>님
-        </span>
-    ) : (
+    // 로그인하면 닉네임 버튼(SettingsButton)이 이 자리를 대신한다 (docs/specs/dark-mode Dec-16)
+    if (user) return null
+
+    return (
         <div className="relative flex flex-col items-center">
             {/* 강조: 모달 배경(z-50) 위로 올리고, 모달이 막은 클릭(body pointer-events: none)도 받는다 */}
             <a
@@ -75,26 +66,26 @@ export default function AuthButton({ hideTooltip = false, tooltipAlign = 'center
             {spotlightVisible && (
                 <div
                     id={SPOTLIGHT_TOOLTIP_ID}
-                    className={`absolute top-full mt-2.5 ${tooltipAlign === 'end' ? 'right-0' : ''} bg-white text-gray-800 text-xs sm:text-sm font-medium rounded-md px-2.5 py-1.5 whitespace-nowrap leading-tight shadow-lg z-[9999]`}
+                    className={`absolute top-full mt-2.5 ${tooltipAlign === 'end' ? 'right-0' : ''} bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-100 text-xs sm:text-sm font-medium rounded-md px-2.5 py-1.5 whitespace-nowrap leading-tight shadow-lg z-[9999]`}
                 >
                     로그인해서 오늘의 플레이 기록을 저장하세요!
-                    <div className={`absolute -top-1 ${tooltipAlign === 'end' ? 'right-6' : 'left-1/2 -translate-x-1/2'} w-2 h-2 bg-white rotate-45`} />
+                    <div className={`absolute -top-1 ${tooltipAlign === 'end' ? 'right-6' : 'left-1/2 -translate-x-1/2'} w-2 h-2 bg-white dark:bg-gray-900 rotate-45`} />
                 </div>
             )}
             {tooltipVisible && (
                 <div
-                    className={`absolute top-full mt-1.5 ${tooltipAlign === 'end' ? 'right-0' : ''} bg-white text-gray-700 text-xs rounded-md px-2 py-1.5 whitespace-nowrap leading-tight text-center shadow-md border border-gray-200 z-[9999] cursor-pointer`}
+                    className={`absolute top-full mt-1.5 ${tooltipAlign === 'end' ? 'right-0' : ''} bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-200 text-xs rounded-md px-2 py-1.5 whitespace-nowrap leading-tight text-center shadow-md border border-gray-200 dark:border-gray-800 z-[9999] cursor-pointer`}
                     onClick={dismissTooltip}
                 >
                     <button
                         onClick={(e) => { e.stopPropagation(); dismissTooltip() }}
                         aria-label="로그인 안내 닫기"
-                        className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-gray-400 hover:bg-gray-500 text-white rounded-full flex items-center justify-center"
+                        className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-gray-400 dark:bg-gray-500 hover:bg-gray-500 text-white rounded-full flex items-center justify-center"
                     >
                         <X size={10} />
                     </button>
                     비로그인은<br />기록이 날아가요 😲
-                    <div className={`absolute -top-1 ${tooltipAlign === 'end' ? 'right-6' : 'left-1/2 -translate-x-1/2'} w-2 h-2 bg-white border-l border-t border-gray-200 rotate-45`} />
+                    <div className={`absolute -top-1 ${tooltipAlign === 'end' ? 'right-6' : 'left-1/2 -translate-x-1/2'} w-2 h-2 bg-white dark:bg-gray-900 border-l border-t border-gray-200 dark:border-gray-800 rotate-45`} />
                 </div>
             )}
         </div>
