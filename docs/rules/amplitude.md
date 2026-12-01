@@ -74,6 +74,7 @@ identify로 보낸다. 월 이벤트 한도에 들어가지 않는다. Amplitude
 | `guest_id` | 서버가 게스트를 식별하는 UUID (`newmantle_guest_id`) | 페이지를 열 때 있으면, 처음 만들어질 때(첫 게임 요청 또는 피드백 전송). 만드는 곳(`ensureGuestId`)에서 보낸다 |
 
 - 페이지를 열 때 보내는 identify는 `Game Page Visited`보다 먼저 호출한다. 그래야 그날 첫 이벤트에도 값이 찍힌다
+  - 예외: `logged_in`과 user_id는 Supabase 세션을 읽은 뒤 보내므로, 처음 들어온 사용자의 첫 `Game Page Visited`에는 `logged_in`이 `(none)`일 수 있다(첫 방문의 약 4%, Dec-42). 처음 온 사용자는 거의 게스트이므로, 게스트는 `logged_in = false`가 아니라 `logged_in is not true`로 본다
 - classic과 excel의 진행 상황 보기는 따로 저장되므로 속성도 따로 둔다
 - `_chosen`이 false인 사용자는 기본값을 고른 것이 아니라 바꾼 적이 없는 것이다. "기본값을 선호한다"는 해석은 `_chosen = true`인 사용자로 한다
 - 로그인 사용자는 user_id로 Supabase user id(UUID)를 보낸다
@@ -104,7 +105,7 @@ identify로 보낸다. 월 이벤트 한도에 들어가지 않는다. Amplitude
 | 끝난 뒤에도 계속하는 비율 | `Post Game Word Submitted` 고유 사용자 / `Game Completed`·`Game Given Up` 고유 사용자, `ended_by`로 나눔 |
 | 힌트 사용 | 첫 힌트 이벤트(`top_rank`, `attempts`), 정답·포기 이벤트의 `hint_count` |
 | 테마·진행 상황 보기 비율 | 사용자 속성, 선호 해석은 `_chosen` 함께 |
-| 로그인·게스트 비교 | 사용자 속성 `logged_in` |
+| 로그인·게스트 비교 | 사용자 속성 `logged_in`. 게스트는 `is not true`(`(none)` 포함, 3장) |
 | 공유 | `Result Shared` (공유하는 쪽), `initial_utm_medium = share` (들어온 쪽) |
 | 피드백 | `Feedback Submitted`의 `entry` |
 | 통계 페이지 사용 | `Stats Page Visited` 고유 사용자 |
