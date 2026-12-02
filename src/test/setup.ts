@@ -73,6 +73,7 @@ Element.prototype.scrollIntoView ??= () => {};
 
 beforeEach(() => {
   // 축하 효과는 setInterval로 3초간 그려진다. 다른 테스트로 새지 않도록 interval만 가짜로 돌린다
+  // setTimeout은 user-event와 가짜 서버가 실제 것을 써야 해서 가짜로 만들지 않는다
   vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
   gameServer.reset();
   feedbackScript.reset();

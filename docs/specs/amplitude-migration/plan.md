@@ -138,7 +138,7 @@
     - 이벤트 목록에 `[Amplitude] ...` 자동 이벤트와 `session_start` / `session_end`가 없다. 들어오면 원격 설정을 의심한다
     - 삭제하거나 이름을 바꾼 이벤트(`Game Started`, `Share Error`, `Feedback Opened`, `Theme Switched`, `Theme Changed`, `Progress View Switched`)가 배포일 이후 0이다
     - 1인 하루 평균 이벤트가 예산(Dec-21) 안이다
-    - 처음 들어온 사용자의 `Game Page Visited`에도 사용자 속성 `theme`, `theme_chosen`, 진행 상황 보기, `logged_in`이 비어 있지 않다. 비어 있으면 identify 순서를 의심한다 (Dec-29)
+    - 처음 들어온 사용자의 `Game Page Visited`에도 사용자 속성 `theme`, `theme_chosen`, 진행 상황 보기가 비어 있지 않다. 비어 있으면 identify 순서를 의심한다 (Dec-29). `logged_in`은 첫 방문의 일부에서 `(none)`일 수 있고, 그 비율이 몇 % 수준이면 정상이다 (Dec-42)
     - User Lookup으로 몇 사용자의 이벤트를 열어, 이벤트마다 `docs/rules/amplitude.md` 2장의 속성만 snake_case로 있고 `theme`이 없다
     - 공유 링크를 새 브라우저(시크릿 창)로 열면 그 사용자의 `initial_utm_medium`이 `share`다
     - 로그인하면 user_id가 붙고 `logged_in`이 true가 된다

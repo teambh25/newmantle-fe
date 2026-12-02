@@ -41,3 +41,8 @@ repopack-output.txt
 
 # 화면 비교 리포트 (scripts/visual)
 /.visual/
+
+# monitoring
+*.png
+docs/specs/db-perf/metrics/*
+docs/specs/db-perf/db_info.md
