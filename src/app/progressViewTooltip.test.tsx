@@ -75,7 +75,7 @@ beforeEach(() => {
 /** 시간을 흘려보낸다. 실제 시간도 같이 흐르게 해 두어(shouldAdvanceTime) waitFor·userEvent가 멈추지 않는다 */
 const pass = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
 
-/** setup.ts가 setInterval만 가짜로 깔아 두었으므로, 한 번 풀고 setTimeout까지 다시 깐다 (src/test/README.md 시간) */
+/** setup.ts가 setInterval만 가짜로 깔아 두었으므로, 한 번 풀고 setTimeout까지 다시 깐다 */
 function fakeTimeouts() {
   vi.useRealTimers();
   vi.useFakeTimers({

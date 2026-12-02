@@ -97,7 +97,7 @@ describe("새 공지 알림 / 공지 읽음", () => {
     const legacy = "2026-01-01T00:00:00.000Z";
     localStorage.setItem(LAST_SEEN_KEY, olderId);
     localStorage.setItem(LEGACY_CHECK_KEY, legacy);
-    // setTimeout까지 가짜 타이머로 바꾸고 가짜 시계를 흘린다. 기존 공지 목록은 마운트 100ms 뒤 기존 키를 덮어썼다 (src/test/README.md 시간)
+    // setTimeout까지 가짜 타이머로 바꾸고 가짜 시계를 흘린다. 기존 공지 목록은 마운트 100ms 뒤 기존 키를 덮어썼다
     vi.useRealTimers();
     vi.useFakeTimers({
       toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"],
