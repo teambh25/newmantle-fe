@@ -88,8 +88,11 @@ beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
-afterEach(() => {
+afterEach(async () => {
   cleanup();
+  // useAuthUser가 기억한 로그인 정보가 다음 테스트로 새지 않게.
+  // 맨 위에서 불러오면 테스트 파일의 Supabase mock보다 먼저 이 파일의 mock에 묶이므로 여기서 불러온다
+  (await import("@/hooks/useAuthUser")).clearAuthCache();
   vi.clearAllTimers();
   vi.useRealTimers();
   localStorage.clear();

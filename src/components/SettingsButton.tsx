@@ -31,13 +31,15 @@ export function SettingsButton({ theme, onThemeChange, variant }: SettingsButton
   const [showSurvey, setShowSurvey] = useState(false);
   const isExcel = variant === "excel";
   const { user, displayName, isLoading, signOut } = useAuthUser();
-  // 닉네임 첫 글자. 작은 화면에서 동그라미로 보인다
+  // 닉네임 첫 글자. 닉네임 버튼 동그라미에 들어간다
   const initial = displayName ? Array.from(displayName)[0]?.toUpperCase() ?? "" : "";
 
   return (
     <div className="relative inline-block">
-      {/* 로그인하면 닉네임 첫 글자 동그라미가 설정 메뉴를 겸한다. 화면 크기와 상관없이 같은 모양 (docs/specs/dark-mode Dec-16) */}
-      {/* 로그인 확인 전: 로그인 쿠키가 없으면 ⚙를 바로 보이고, 있으면 닉네임 동그라미 자리만 비워 둔다 (globals.css, Dec-27) */}
+      {/* 로그인하면 닉네임 첫 글자 동그라미가 설정 메뉴를 겸한다. ⚙와 같은 크기라 로그인 확인 전 자리를 미리 잡을 수 있다.
+          excel도 실제 엑셀처럼 오른쪽 위 첫 글자 동그라미. 녹색 헤더 위라 흰 바탕.
+          excel 화면은 모든 모서리를 각지게 덮어쓰므로(.excel-theme *) !로 동그라미를 지킨다 */}
+      {/* 로그인 확인 전: 로그인 쿠키가 없으면 ⚙를 바로 보이고, 있으면 닉네임 동그라미 자리만 비워 둔다 (globals.css) */}
       {isLoading && <div className="member-only w-8 h-8" aria-hidden="true" />}
       {user ? (
         <button
@@ -46,9 +48,9 @@ export function SettingsButton({ theme, onThemeChange, variant }: SettingsButton
           aria-label={`${displayName} 메뉴`}
           aria-expanded={open}
           title={displayName ?? undefined}
-          className={`w-8 h-8 flex items-center justify-center text-sm font-bold transition-colors ${isExcel
-            ? "border border-gray-300 bg-[#f3f2f1] text-[#217346] hover:bg-[#e1dfdd] rounded-sm"
-            : "bg-blue-600 text-white hover:bg-blue-700 rounded-full dark:bg-blue-500 dark:hover:bg-blue-600"
+          className={`w-8 h-8 flex items-center justify-center text-sm font-bold rounded-full transition-colors ${isExcel
+            ? "!rounded-full bg-white text-[#217346] hover:bg-[#e1dfdd]"
+            : "bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600"
             }`}
         >
           {initial}

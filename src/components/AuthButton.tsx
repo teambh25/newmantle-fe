@@ -45,7 +45,7 @@ export default function AuthButton({ hideTooltip = false, tooltipAlign = 'center
     const spotlightVisible = !isLoading && !user && spotlight
     useAutoDismiss(tooltipVisible, dismissTooltip)
 
-    // 로그인 확인 전에도 로그인 버튼을 바로 보인다. 로그인 쿠키가 있으면 숨긴다 (globals.css, docs/specs/dark-mode Dec-27)
+    // 로그인 확인 전에도 로그인 버튼을 바로 보인다. 로그인 쿠키가 있으면 globals.css가 숨긴다
     if (isLoading) {
         return (
             <a href="/login" className={`guest-only text-sm px-3 py-1.5 ${LOGIN_STYLE[variant]} transition font-semibold whitespace-nowrap`}>

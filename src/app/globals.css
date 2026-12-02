@@ -230,7 +230,7 @@
 }
 
 /* 로그인 확인 전 상단바: 로그인 쿠키가 있으면(첫 그림 전 스크립트) ⚙·로그인 버튼을 숨기고 닉네임 자리만,
-   없으면 ⚙·로그인 버튼을 바로 보인다 (docs/specs/dark-mode Dec-27) */
+   없으면 ⚙·로그인 버튼을 바로 보인다 */
 html[data-auth="in"] .guest-only,
 html:not([data-auth="in"]) .member-only {
   display: none;

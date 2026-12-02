@@ -10,8 +10,17 @@ export type NicknameStatus = 'loading' | 'set' | 'missing' | 'unknown'
 type AuthInfo = { user: User | null; nickname: string | null; nicknameStatus: NicknameStatus }
 
 // 헤더의 여러 컴포넌트(계정 영역, 통계 아이콘, 설정 메뉴)와 닉네임 설정 창이 동시에 마운트되므로,
-// 진행 중인 조회 하나를 같이 쓴다. 끝나면 비워서 다음 마운트는 새로 조회한다 (docs/specs/db-perf/optimizations.md 닉네임 조회)
+// 진행 중인 조회 하나를 같이 쓴다
 let inflight: Promise<AuthInfo> | null = null
+
+// 받아온 결과는 페이지를 옮겨도(다시 마운트) 그대로 쓴다. 로그인·로그아웃은 페이지를 새로 불러
+// 이 값이 같이 사라진다. 닉네임 조회가 실패했으면(unknown) 남기지 않아 다음 마운트에 다시 조회한다
+let cached: AuthInfo | null = null
+
+/** 기억해 둔 로그인 정보를 지운다. 테스트끼리 섞이지 않게 setup.ts도 부른다 */
+export function clearAuthCache() {
+    cached = null
+}
 
 function fetchAuthInfo(supabase: ReturnType<typeof createClient>): Promise<AuthInfo> {
     if (!inflight) {
@@ -23,7 +32,10 @@ function fetchAuthInfo(supabase: ReturnType<typeof createClient>): Promise<AuthI
             if (error && error.code !== 'PGRST116') return { user, nickname: null, nicknameStatus: 'unknown' }
             const nickname = profile?.nickname ?? null
             return { user, nickname, nicknameStatus: nickname ? 'set' : 'missing' }
-        })().finally(() => {
+        })().then((info) => {
+            if (info.nicknameStatus !== 'unknown') cached = info
+            return info
+        }).finally(() => {
             inflight = null
         })
     }
@@ -35,26 +47,30 @@ const nicknameListeners = new Set<(nickname: string) => void>()
 
 /** 닉네임 저장에 성공한 뒤 부른다 */
 export function notifyNicknameSaved(nickname: string) {
+    if (cached) cached = { ...cached, nickname, nicknameStatus: 'set' }
     nicknameListeners.forEach((listener) => listener(nickname))
 }
 
 /** 로그인 유저와 닉네임. 헤더 계정 영역·통계 아이콘·설정 메뉴·닉네임 설정 창이 같이 쓴다 */
 export function useAuthUser() {
     const supabase = useMemo(() => createClient(), [])
-    const [user, setUser] = useState<User | null>(null)
-    const [nickname, setNickname] = useState<string | null>(null)
-    const [nicknameStatus, setNicknameStatus] = useState<NicknameStatus>('loading')
-    const [isLoading, setIsLoading] = useState(true)
+    // 서버와 새로고침 직후에는 cached가 비어 있어 첫 그림이 서버 HTML과 같다
+    const [user, setUser] = useState<User | null>(() => cached?.user ?? null)
+    const [nickname, setNickname] = useState<string | null>(() => cached?.nickname ?? null)
+    const [nicknameStatus, setNicknameStatus] = useState<NicknameStatus>(() => cached?.nicknameStatus ?? 'loading')
+    const [isLoading, setIsLoading] = useState(() => !cached)
 
     useEffect(() => {
         let cancelled = false
-        fetchAuthInfo(supabase).then((info) => {
-            if (cancelled) return
-            setUser(info.user)
-            setNickname(info.nickname)
-            setNicknameStatus(info.nicknameStatus)
-            setIsLoading(false)
-        })
+        if (!cached) {
+            fetchAuthInfo(supabase).then((info) => {
+                if (cancelled) return
+                setUser(info.user)
+                setNickname(info.nickname)
+                setNicknameStatus(info.nicknameStatus)
+                setIsLoading(false)
+            })
+        }
         const onSaved = (saved: string) => {
             setNickname(saved)
             setNicknameStatus('set')
@@ -68,6 +84,7 @@ export function useAuthUser() {
 
     const signOut = async () => {
         await supabase.auth.signOut()
+        clearAuthCache()
         window.location.reload()
     }
 
