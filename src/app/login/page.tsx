@@ -26,15 +26,15 @@ export default function LoginPage() {
                 <SubpageHeaderActions hideAuth />
             </div>
             <div className="flex-grow flex items-center justify-center w-full">
-            <div className="w-full max-w-sm bg-white dark:bg-gray-900 p-8 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 flex flex-col items-center">
+            <div className="w-full max-w-sm bg-white dark:bg-zinc-900 p-8 rounded-2xl shadow-sm border border-gray-100 dark:border-zinc-800 flex flex-col items-center">
                 <h1 className="text-3xl font-bold mb-2 text-blue-600 dark:text-blue-400">뉴맨틀</h1>
-                <p className="text-gray-500 dark:text-gray-300 mb-8 text-center text-sm">
+                <p className="text-gray-500 dark:text-zinc-300 mb-8 text-center text-sm">
                     소셜 계정으로 로그인하고<br />더 다양한 기능을 즐겨보세요!
                 </p>
 
                 <button
                     onClick={handleGoogleLogin}
-                    className="w-full flex items-center justify-center gap-3 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-lg px-4 py-3 text-sm font-semibold text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors shadow-sm"
+                    className="w-full flex items-center justify-center gap-3 bg-white dark:bg-zinc-900 border border-gray-300 dark:border-zinc-700 rounded-lg px-4 py-3 text-sm font-semibold text-gray-700 dark:text-zinc-200 hover:bg-gray-50 dark:hover:bg-zinc-800/50 transition-colors shadow-sm"
                 >
                     <svg width="18" height="18" viewBox="0 0 24 24">
                         <path
@@ -57,7 +57,7 @@ export default function LoginPage() {
                     Google로 계속하기
                 </button>
 
-                <a href="/" className="mt-6 text-sm text-gray-500 dark:text-gray-300 hover:text-gray-700 dark:hover:text-gray-200 underline underline-offset-4">
+                <a href="/" className="mt-6 text-sm text-gray-500 dark:text-zinc-300 hover:text-gray-700 dark:hover:text-zinc-200 underline underline-offset-4">
                     홈으로 돌아가기
                 </a>
             </div>

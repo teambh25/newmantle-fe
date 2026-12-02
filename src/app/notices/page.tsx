@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import SubpageHeader from "@/components/SubpageHeader";
+import SubpageContent from "@/components/SubpageContent";
 import NotificationFeed from "@/components/classic/NotificationFeed";
 import MarkNoticesSeen from "@/components/classic/MarkNoticesSeen";
 
@@ -18,13 +19,15 @@ export default function NoticesPage() {
       <main className="flex-grow flex flex-col items-center justify-start p-4 sm:p-6 md:p-8">
         <SubpageHeader title="공지사항" />
 
-        <div className="w-full max-w-2xl pb-16">
-          <NotificationFeed />
-        </div>
+        <SubpageContent className="w-full max-w-2xl flex flex-col items-center">
+          <div className="w-full max-w-2xl pb-16">
+            <NotificationFeed />
+          </div>
 
-        <Link href="/" className="text-sm text-gray-500 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 hover:underline">
-          게임하러 가기
-        </Link>
+          <Link href="/" className="text-sm text-gray-500 dark:text-zinc-300 hover:text-blue-600 dark:hover:text-blue-400 hover:underline">
+            게임하러 가기
+          </Link>
+        </SubpageContent>
       </main>
     </div>
   );

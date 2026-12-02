@@ -35,35 +35,35 @@
     --radius: 0.5rem;
   }
 
-  /* 다크: Tailwind gray 단계에 맞춘다. 페이지 바탕 gray-950, 카드·창 gray-900, 선 gray-800 (docs/specs/dark-mode plan.md 4단계) */
+  /* 다크: 푸른 기를 거의 뺀 Tailwind zinc 단계에 맞춘다. 페이지 바탕 #121215(완전 검정보다 한 단계 밝게), 기본 글씨 zinc-200, 카드·창 zinc-900, 선 zinc-800 (docs/specs/dark-mode Dec-22) */
   .dark {
-    --background: 224 71.4% 4.1%;
-    --foreground: 210 20% 98%;
+    --background: 240 7.7% 7.6%;
+    --foreground: 240 5.9% 90%;
 
-    --card: 220.9 39.3% 11%;
-    --card-foreground: 210 20% 98%;
+    --card: 240 5.9% 10%;
+    --card-foreground: 240 5.9% 90%;
 
-    --popover: 220.9 39.3% 11%;
-    --popover-foreground: 210 20% 98%;
+    --popover: 240 5.9% 10%;
+    --popover-foreground: 240 5.9% 90%;
 
-    --primary: 210 20% 98%;
-    --primary-foreground: 220.9 39.3% 11%;
+    --primary: 0 0% 98%;
+    --primary-foreground: 240 5.9% 10%;
 
-    --secondary: 215 27.9% 16.9%;
-    --secondary-foreground: 210 20% 98%;
+    --secondary: 240 3.7% 15.9%;
+    --secondary-foreground: 0 0% 98%;
 
-    --muted: 215 27.9% 16.9%;
-    --muted-foreground: 217.9 10.6% 64.9%;
+    --muted: 240 3.7% 15.9%;
+    --muted-foreground: 240 5% 64.9%;
 
-    --accent: 215 27.9% 16.9%;
-    --accent-foreground: 210 20% 98%;
+    --accent: 240 3.7% 15.9%;
+    --accent-foreground: 0 0% 98%;
 
     --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 20% 98%;
+    --destructive-foreground: 0 0% 98%;
 
-    --border: 215 27.9% 16.9%;
-    --input: 215 27.9% 16.9%;
-    --ring: 216 12.2% 83.9%;
+    --border: 240 3.7% 15.9%;
+    --input: 240 3.7% 15.9%;
+    --ring: 240 4.9% 83.9%;
   }
 }
 
@@ -227,4 +227,11 @@
     outline: 2px solid #217346;
     border-color: transparent;
   }
+}
+
+/* 로그인 확인 전 상단바: 로그인 쿠키가 있으면(첫 그림 전 스크립트) ⚙·로그인 버튼을 숨기고 닉네임 자리만,
+   없으면 ⚙·로그인 버튼을 바로 보인다 (docs/specs/dark-mode Dec-27) */
+html[data-auth="in"] .guest-only,
+html:not([data-auth="in"]) .member-only {
+  display: none;
 }

@@ -72,12 +72,14 @@ async function renderHome({ strict = false } = {}) {
     const textboxes = screen.getAllByRole("textbox", { hidden: true });
     textboxes.forEach((t) => expect(t).toBeEnabled());
   });
-  // 헤더 계정 영역: 비로그인은 로그인 링크, 로그인은 닉네임
+  // 헤더 계정 영역: 비로그인은 로그인 링크, 로그인은 닉네임 버튼
+  // 로그인 확인 전에도 로그인 링크가 보이므로, 로그인한 상태면 닉네임 버튼이 나올 때까지 기다린다
   await waitFor(() =>
     expect(
-      screen.queryAllByRole("link", { name: "로그인", hidden: true }).length +
-        screen.queryAllByText(new RegExp(NICKNAME)).length
-    ).toBeGreaterThan(0)
+      auth.user
+        ? screen.getByRole("button", { name: new RegExp(NICKNAME), hidden: true })
+        : screen.getByRole("link", { name: "로그인", hidden: true })
+    ).toBeInTheDocument()
   );
   return { user, ...view };
 }
@@ -187,10 +189,10 @@ describe("로그아웃 위치", () => {
   const openSettings = (user: User) => user.click(screen.getByRole("button", { name: "설정" }));
   const logoutButton = () => screen.queryByRole("button", { name: "로그아웃" });
 
-  it("로그인하면 헤더에 로그아웃 버튼이 없고 닉네임이 보임", async () => {
+  it("로그인하면 헤더에 로그아웃 버튼이 없고 닉네임 버튼이 있음", async () => {
     logIn();
     await renderHome();
-    expect(screen.getAllByText(new RegExp(NICKNAME)).length).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: new RegExp(NICKNAME) })).toBeInTheDocument();
     expect(logoutButton()).not.toBeInTheDocument();
   });
 

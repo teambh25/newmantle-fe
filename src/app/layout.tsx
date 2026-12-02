@@ -9,6 +9,7 @@ import localFont from "next/font/local";
 import { Toaster } from "@/components/ui/toaster";
 import DevTools from "./dev/DevTools";
 import { DARK_MODE_SCRIPT } from "@/utils/darkMode";
+import { AUTH_HINT_SCRIPT } from "@/utils/authHint";
 
 
 const monoplexKR = localFont({
@@ -92,11 +93,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    // 첫 그림 전 스크립트가 dark 클래스를 붙이므로 서버 HTML과 달라도 경고하지 않는다
+    // 첫 그림 전 스크립트가 dark 클래스·data-auth를 붙이므로 서버 HTML과 달라도 경고하지 않는다
     <html lang="kr" suppressHydrationWarning>
       <head>
         {/* 다크 사용자가 흰 화면을 먼저 보지 않게 첫 그림 전에 dark를 붙인다 (docs/specs/dark-mode Dec-10) */}
         <script dangerouslySetInnerHTML={{ __html: DARK_MODE_SCRIPT }} />
+        {/* 로그인 확인 전 상단바 빈 자리를 로그인 상태에 맞춰 버튼이 옆으로 밀리지 않게 한다 (docs/specs/dark-mode Dec-27) */}
+        <script dangerouslySetInnerHTML={{ __html: AUTH_HINT_SCRIPT }} />
         <meta
           name="viewport"
           content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"

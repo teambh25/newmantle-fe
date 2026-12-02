@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import SubpageHeader from "@/components/SubpageHeader";
+import SubpageContent from "@/components/SubpageContent";
 
 // 이용약관 초안. 무료 웹게임이라 짧게 쓴다. [확인 필요] 항목은 운영자가 확정해야 한다.
 
@@ -75,24 +76,26 @@ export default function TermsPage() {
       <main className="flex-grow flex flex-col items-center justify-start p-4 sm:p-6 md:p-8">
         <SubpageHeader title="이용약관" />
 
-        <div className="w-full max-w-2xl space-y-8">
-          {articles.map((article) => (
-            <section key={article.title}>
-              <h2 className="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-2">{article.title}</h2>
-              <div className="space-y-2">
-                {article.paragraphs.map((paragraph, i) => (
-                  <p key={i} className="text-gray-600 dark:text-gray-300 leading-relaxed">
-                    {paragraph}
-                  </p>
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
+        <SubpageContent className="w-full max-w-2xl flex flex-col items-center">
+          <div className="w-full max-w-2xl space-y-8">
+            {articles.map((article) => (
+              <section key={article.title}>
+                <h2 className="text-lg font-semibold text-gray-800 dark:text-zinc-100 mb-2">{article.title}</h2>
+                <div className="space-y-2">
+                  {article.paragraphs.map((paragraph, i) => (
+                    <p key={i} className="text-gray-600 dark:text-zinc-300 leading-relaxed">
+                      {paragraph}
+                    </p>
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
 
-        <Link href="/" className="mt-10 mb-16 text-base font-semibold text-blue-600 dark:text-blue-400 hover:underline">
-          게임하러 가기
-        </Link>
+          <Link href="/" className="mt-10 mb-16 text-base font-semibold text-blue-600 dark:text-blue-400 hover:underline">
+            게임하러 가기
+          </Link>
+        </SubpageContent>
       </main>
     </div>
   );

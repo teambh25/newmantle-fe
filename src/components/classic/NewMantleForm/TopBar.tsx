@@ -24,7 +24,7 @@ const ROW = "bg-muted hover:bg-muted";
 function LatestRowView({ row }: { row: LatestRow }) {
   if (row.kind === "pending") {
     return (
-      <TableRow className={`${ROW} text-gray-400 dark:text-gray-400`}>
+      <TableRow className={`${ROW} text-gray-400 dark:text-zinc-400`}>
         <TableCell className={COL.num}>{row.attempt}</TableCell>
         <TableCell className={COL.word}>{row.word}</TableCell>
         <TableCell className={COL.stat}>
@@ -57,10 +57,10 @@ function LatestRowView({ row }: { row: LatestRow }) {
       : row.tone === "givenUp" ? <Mark label="포기"><Flag className={icon} aria-hidden="true" /></Mark>
       : null;
     const result =
-      row.tone === "unknown" ? <span className="text-gray-500 dark:text-gray-300">미등록 단어</span>
-      : row.tone === "consonant" ? <><span className={ANSWER_TEXT}>정답</span> <span className="text-xs text-gray-500 dark:text-gray-300">(초성)</span></>
+      row.tone === "unknown" ? <span className="text-gray-500 dark:text-zinc-300">미등록 단어</span>
+      : row.tone === "consonant" ? <><span className={ANSWER_TEXT}>정답</span> <span className="text-xs text-gray-500 dark:text-zinc-300">(초성)</span></>
       : row.tone === "answer" ? <span className={ANSWER_TEXT}>정답</span>
-      : <span className="text-gray-500 dark:text-gray-300">정답</span>;
+      : <span className="text-gray-500 dark:text-zinc-300">정답</span>;
     return (
       <TableRow className={ROW}>
         <TableCell className={COL.num}>{marker}</TableCell>
@@ -97,7 +97,7 @@ function LatestRowView({ row }: { row: LatestRow }) {
  */
 export default function TopBar({ latest, gaugeSwitch }: { latest: LatestRow | null; gaugeSwitch?: React.ReactNode }) {
   return (
-    <div className="border-t border-t-gray-300 dark:border-t-gray-700 border-b-2 border-b-gray-400 dark:border-b-gray-600">
+    <div className="border-t border-t-gray-300 dark:border-t-zinc-700 border-b-2 border-b-gray-400 dark:border-b-zinc-600">
       <Table className="table-fixed" aria-label="방금 입력">
         <TableHeader>
           <TableRow>

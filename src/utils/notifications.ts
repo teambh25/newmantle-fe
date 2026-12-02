@@ -46,7 +46,7 @@ export function isIncident(type: Notification["type"]): boolean {
 export function getTypeColor(type: Notification["type"]): string {
   if (isIncident(type)) return "bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300";
   if (type === "update") return "bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300";
-  return "bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300";
+  return "bg-gray-100 dark:bg-zinc-800 text-gray-600 dark:text-zinc-300";
 }
 
 interface ReadState {

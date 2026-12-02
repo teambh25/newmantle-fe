@@ -45,7 +45,7 @@ export default function ClassicHome({ theme, setTheme, ruleModal, inputTooltip }
             <h1 className="text-2xl sm:text-3xl font-bold text-blue-600 dark:text-blue-400 leading-none">
               뉴맨틀
             </h1>
-            <p className="hidden sm:block text-base sm:text-lg text-gray-600 dark:text-gray-300 leading-none pb-0.5">
+            <p className="hidden sm:block text-base sm:text-lg text-gray-600 dark:text-zinc-300 leading-none pb-0.5">
               단어 추측 게임
             </p>
           </Link>

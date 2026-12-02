@@ -48,11 +48,13 @@ async function renderExcelHome() {
   const user = userEvent.setup({ pointerEventsCheck: 0 });
   const view = render(<Home />);
   await waitFor(() => expect(gameInput()).toBeEnabled());
+  // 로그인 확인 전에도 로그인 링크가 보이므로, 로그인한 상태면 닉네임 버튼이 나올 때까지 기다린다
   await waitFor(() =>
     expect(
-      screen.queryAllByRole("link", { name: "로그인" }).length +
-        screen.queryAllByText(new RegExp(NICKNAME)).length
-    ).toBeGreaterThan(0)
+      auth.user
+        ? screen.getByRole("button", { name: new RegExp(NICKNAME) })
+        : screen.getByRole("link", { name: "로그인" })
+    ).toBeInTheDocument()
   );
   return { user, ...view };
 }

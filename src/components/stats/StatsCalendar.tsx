@@ -11,9 +11,9 @@ interface StatsCalendarProps {
 const colorMap = {
   SUCCESS_WITHOUT_HINT: "bg-blue-600 dark:bg-blue-600", // 진한 파란색
   SUCCESS_WITH_HINT: "bg-blue-300 dark:bg-blue-400",    // 연한 파란색
-  FAIL: "bg-gray-100 dark:bg-gray-800",                 // 기록 없음과 동일
-  OUTAGE: "bg-gray-200 dark:bg-gray-700",
-  NONE: "bg-gray-100 dark:bg-gray-800",                 // 빈 칸 색상
+  FAIL: "bg-gray-100 dark:bg-zinc-800",                 // 기록 없음과 동일
+  OUTAGE: "bg-gray-200 dark:bg-zinc-700",
+  NONE: "bg-gray-100 dark:bg-zinc-800",                 // 빈 칸 색상
 };
 
 const labelMap = {
@@ -44,7 +44,7 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar }) => {
 
   return (
     <div className="flex flex-col space-y-2 w-full">
-      <div className="p-4 bg-white dark:bg-gray-900 rounded-lg border shadow-sm w-full overflow-x-auto excel-theme-border">
+      <div className="p-4 bg-white dark:bg-zinc-900 rounded-lg border shadow-sm w-full overflow-x-auto excel-theme-border">
         {/* GitHub style exact layout: columns=weeks, rows=days. We use flex-col for rows if flex, or grid-rows-7 */}
         <div className="min-w-max flex gap-1">
           {Array.from({ length: Math.ceil(daysDiff / 7) }).map((_, weekIndex) => (

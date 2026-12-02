@@ -9,7 +9,7 @@ const MESSAGE = {
 } as const;
 
 const BODY_STYLE = {
-  classic: "rounded-md border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-200 shadow-md",
+  classic: "rounded-md border border-gray-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-gray-700 dark:text-zinc-200 shadow-md",
   excel: "rounded-sm border border-[#d4d4d4] bg-white text-[#333] shadow-md",
 } as const;
 
@@ -43,15 +43,15 @@ export default function ProgressViewTooltip({
         type="button"
         aria-label="보기 방식 안내 닫기"
         onClick={onDismiss}
-        className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-gray-400 dark:bg-gray-500 hover:bg-gray-500 text-white rounded-full flex items-center justify-center"
+        className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-gray-400 dark:bg-zinc-500 hover:bg-gray-500 text-white rounded-full flex items-center justify-center"
       >
         <X size={10} />
       </button>
       {/* 꼬리: 아래 스위치를 가리킨다 */}
       <div
         aria-hidden="true"
-        className={`absolute -bottom-1 left-3 w-2 h-2 rotate-45 bg-white dark:bg-gray-900 border-r border-b ${
-          variant === "excel" ? "border-[#d4d4d4]" : "border-gray-200 dark:border-gray-800"
+        className={`absolute -bottom-1 left-3 w-2 h-2 rotate-45 bg-white dark:bg-zinc-900 border-r border-b ${
+          variant === "excel" ? "border-[#d4d4d4]" : "border-gray-200 dark:border-zinc-800"
         }`}
       />
     </div>

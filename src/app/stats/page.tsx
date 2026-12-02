@@ -10,11 +10,11 @@ import { StatOverviewResp } from "@/types/stats";
 import { useQuery } from "@tanstack/react-query";
 import { StatsSummaryCards } from "@/components/stats/StatsSummaryCards";
 import { StatsCalendar } from "@/components/stats/StatsCalendar";
-import { motion } from "framer-motion";
 import { BarChart3 } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 import { markStatsTooltipDismissed } from "@/components/StatsLink";
 import SubpageHeader from "@/components/SubpageHeader";
+import SubpageContent from "@/components/SubpageContent";
 
 export default function StatsPage() {
 
@@ -70,9 +70,7 @@ export default function StatsPage() {
     <div className="flex flex-col min-h-screen font-sans bg-background text-foreground">
       <main className="flex-grow flex flex-col items-center justify-start p-4 sm:p-6 md:p-8">
         
-        <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-2xl flex justify-center">
-          <SubpageHeader title="개인 통계" icon={<BarChart3 className="w-7 h-7" />} current="stats" />
-        </motion.div>
+        <SubpageHeader title="개인 통계" icon={<BarChart3 className="w-7 h-7" />} current="stats" />
 
         <div className="w-full max-w-2xl space-y-8 flex-grow flex flex-col pb-16">
           {isLoading ? (
@@ -84,17 +82,17 @@ export default function StatsPage() {
               {error}
             </div>
           ) : overview ? (
-            <div className="space-y-10">
+            <SubpageContent className="space-y-10">
               <section className="space-y-4">
-                <h2 className="text-lg sm:text-xl font-bold text-gray-800 dark:text-gray-100 border-b pb-2">요약</h2>
+                <h2 className="text-lg sm:text-xl font-bold text-gray-800 dark:text-zinc-100 border-b pb-2">요약</h2>
                 <StatsSummaryCards summary={overview.summary} />
               </section>
               
               <section className="space-y-4">
-                <h2 className="text-lg sm:text-xl font-bold text-gray-800 dark:text-gray-100 border-b pb-2">최근 활동 기록</h2>
+                <h2 className="text-lg sm:text-xl font-bold text-gray-800 dark:text-zinc-100 border-b pb-2">최근 활동 기록</h2>
                 <StatsCalendar calendar={overview.calendar} />
               </section>
-            </div>
+            </SubpageContent>
           ) : null}
         </div>
       </main>

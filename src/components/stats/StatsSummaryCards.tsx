@@ -61,15 +61,15 @@ export const StatsSummaryCards: React.FC<StatsSummaryCardsProps> = ({ summary })
     >
       {cards.map((card, idx) => (
         <motion.div key={idx} variants={itemVariants} className={idx === 4 ? "col-span-2 sm:col-span-1" : ""}>
-          <Card className="hover:shadow-lg transition-shadow bg-card shadow-sm border-gray-200 dark:border-gray-800">
+          <Card className="hover:shadow-lg transition-shadow bg-card shadow-sm border-gray-200 dark:border-zinc-800">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 p-3 sm:p-4 pb-0 sm:pb-2">
-              <CardTitle className="text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-300 whitespace-nowrap">
+              <CardTitle className="text-xs sm:text-sm font-medium text-gray-600 dark:text-zinc-300 whitespace-nowrap">
                 {card.title}
               </CardTitle>
               {card.icon}
             </CardHeader>
             <CardContent className="p-3 sm:p-4 pt-1 sm:pt-0">
-              <div className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-50">{card.value}</div>
+              <div className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-zinc-200">{card.value}</div>
             </CardContent>
           </Card>
         </motion.div>

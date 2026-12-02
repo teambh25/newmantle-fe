@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import SubpageHeader from "@/components/SubpageHeader";
+import SubpageContent from "@/components/SubpageContent";
 import { HINT_LIMIT_RANK } from "@/utils/gameRules";
 
 // 유저용 게임 규칙. 내용 기준: docs/rules/user-guide.md (R-1 ~ R-9)
@@ -67,32 +68,34 @@ export default function RulePage() {
       <main className="flex-grow flex flex-col items-center justify-start p-4 sm:p-6 md:p-8">
         <SubpageHeader title="게임 규칙" current="rule" />
 
-        <div className="w-full max-w-2xl divide-y divide-gray-200 dark:divide-gray-800 border-y border-gray-200 dark:border-gray-800 mb-10">
-          {sections.map((section, index) => (
-            <details key={section.question} open={index === 0} className="group py-3">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-2 text-lg font-semibold text-gray-800 dark:text-gray-100 hover:text-blue-600 dark:hover:text-blue-400">
-                {section.question}
-                <span
-                  aria-hidden
-                  className="text-gray-400 dark:text-gray-400 transition-transform group-open:rotate-45 text-2xl leading-none"
-                >
-                  +
-                </span>
-              </summary>
-              <div className="space-y-2 pt-2 pr-6">
-                {section.paragraphs.map((paragraph, i) => (
-                  <p key={i} className="text-gray-600 dark:text-gray-300 leading-relaxed">
-                    {paragraph}
-                  </p>
-                ))}
-              </div>
-            </details>
-          ))}
-        </div>
+        <SubpageContent className="w-full max-w-2xl flex flex-col items-center">
+          <div className="w-full max-w-2xl divide-y divide-gray-200 dark:divide-zinc-800 border-y border-gray-200 dark:border-zinc-800 mb-10">
+            {sections.map((section, index) => (
+              <details key={section.question} open={index === 0} className="group py-3">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-2 text-lg font-semibold text-gray-800 dark:text-zinc-100 hover:text-blue-600 dark:hover:text-blue-400">
+                  {section.question}
+                  <span
+                    aria-hidden
+                    className="text-gray-400 dark:text-zinc-400 transition-transform group-open:rotate-45 text-2xl leading-none"
+                  >
+                    +
+                  </span>
+                </summary>
+                <div className="space-y-2 pt-2 pr-6">
+                  {section.paragraphs.map((paragraph, i) => (
+                    <p key={i} className="text-gray-600 dark:text-zinc-300 leading-relaxed">
+                      {paragraph}
+                    </p>
+                  ))}
+                </div>
+              </details>
+            ))}
+          </div>
 
-        <Link href="/" className="mb-16 text-base font-semibold text-blue-600 dark:text-blue-400 hover:underline">
-          게임하러 가기
-        </Link>
+          <Link href="/" className="mb-16 text-base font-semibold text-blue-600 dark:text-blue-400 hover:underline">
+            게임하러 가기
+          </Link>
+        </SubpageContent>
       </main>
     </div>
   );

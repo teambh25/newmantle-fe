@@ -16,7 +16,7 @@ export default function ProgressViewToggle({ view, onChange }: { view: ProgressV
       title="게이지 보기"
       onClick={() => onChange(on ? "bar" : "card")}
       className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-1 ${
-        on ? "bg-blue-600" : "bg-gray-300 dark:bg-gray-600"
+        on ? "bg-blue-600" : "bg-gray-300 dark:bg-zinc-600"
       }`}
     >
       <span

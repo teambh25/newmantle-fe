@@ -71,14 +71,14 @@ export const GameForm: React.FC<GameFormProps> = ({
   // 안내(없는 단어·요청 실패)는 진행 상황 카드 배너가 맡는다 (docs/tasks/ui/progress-card/plan.md 3). 입력창 쪽은:
   // 제출 실패: 단어를 남겨 엔터만 다시 누르면 되게 하고, 빨간 테두리 + 옅은 빨간 배경으로 막힌 느낌만
   const submitFailure = !requestError && isError && errorTone === "error";
-  const inputStyle = submitFailure ? "border-red-500 bg-red-50 dark:bg-red-950/40 placeholder:text-gray-400 dark:placeholder:text-gray-400" : "placeholder:text-gray-400 dark:placeholder:text-gray-400";
+  const inputStyle = submitFailure ? "border-red-500 bg-red-50 dark:bg-red-950/40 placeholder:text-gray-400 dark:placeholder:text-zinc-400" : "placeholder:text-gray-400 dark:placeholder:text-zinc-400";
 
   return (
     <form onSubmit={handleSubmit} className="w-full mb-6 relative" autoComplete="off">
       {/* 날짜 제목. 타일이 생기거나 날짜를 불러오기 전에도 높이가 그대로이도록 줄마다 높이 고정 */}
       <h2 className="mt-4 sm:mt-6 mb-3 text-center">
-        <span className="block h-5 sm:h-6 text-sm sm:text-base leading-5 sm:leading-6 font-medium text-gray-500 dark:text-gray-300 tracking-wide">{displayDate}</span>
-        <span className="mt-0.5 flex h-8 sm:h-9 items-center justify-center gap-1.5 text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-50">
+        <span className="block h-5 sm:h-6 text-sm sm:text-base leading-5 sm:leading-6 font-medium text-gray-500 dark:text-zinc-300 tracking-wide">{displayDate}</span>
+        <span className="mt-0.5 flex h-8 sm:h-9 items-center justify-center gap-1.5 text-xl sm:text-2xl font-bold text-gray-900 dark:text-zinc-200">
           {reveal ? (
             <>
               오늘의 정답
@@ -131,14 +131,14 @@ export const GameForm: React.FC<GameFormProps> = ({
           {hintButton}
           {giveUpButton}
           {/* 엔터 아이콘은 PC만. 모바일은 키보드 "보내기"로 제출 (docs/tasks/ui/input/plan.md 1) */}
-          <div className="hidden sm:block w-px h-5 bg-gray-200 dark:bg-gray-700 mx-1" aria-hidden="true" />
+          <div className="hidden sm:block w-px h-5 bg-gray-200 dark:bg-zinc-700 mx-1" aria-hidden="true" />
           <Button
             type="submit"
             disabled={isLoading || inputLocked}
             aria-label="제출"
             variant="ghost"
             size="icon"
-            className="hidden sm:inline-flex sm:w-8 sm:h-8 text-gray-900 dark:text-gray-50"
+            className="hidden sm:inline-flex sm:w-8 sm:h-8 text-gray-900 dark:text-zinc-200"
           >
             <CornerDownLeft className="w-[18px] h-[18px]" />
           </Button>
@@ -149,10 +149,10 @@ export const GameForm: React.FC<GameFormProps> = ({
             type="button"
             aria-label="입력 안내"
             onClick={() => inputRef.current?.focus()}
-            className="absolute top-full left-3 mt-2 bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-200 text-xs rounded-md px-2 py-1.5 whitespace-nowrap leading-tight shadow-md border border-gray-200 dark:border-gray-800 z-10"
+            className="absolute top-full left-3 mt-2 bg-white dark:bg-zinc-900 text-gray-700 dark:text-zinc-200 text-xs rounded-md px-2 py-1.5 whitespace-nowrap leading-tight shadow-md border border-gray-200 dark:border-zinc-800 z-10"
           >
             아무 단어나 입력해보세요 ✍️
-            <span className="absolute -top-1 left-4 w-2 h-2 bg-white dark:bg-gray-900 border-l border-t border-gray-200 dark:border-gray-800 rotate-45" />
+            <span className="absolute -top-1 left-4 w-2 h-2 bg-white dark:bg-zinc-900 border-l border-t border-gray-200 dark:border-zinc-800 rotate-45" />
           </button>
         )}
       </div>

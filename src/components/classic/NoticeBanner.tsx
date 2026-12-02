@@ -11,8 +11,8 @@ import { getBannerLabel, getLatestNotification, isIncident } from "@/utils/notif
 const STYLES = {
   normal: {
     bar: "bg-blue-50 dark:bg-blue-950/40 border-blue-100 dark:border-blue-900",
-    link: "text-gray-700 dark:text-gray-200 hover:text-blue-700 dark:hover:text-blue-300",
-    label: "text-gray-900 dark:text-gray-50",
+    link: "text-gray-700 dark:text-zinc-200 hover:text-blue-700 dark:hover:text-blue-300",
+    label: "text-gray-900 dark:text-zinc-200",
     divider: "bg-blue-200 dark:bg-blue-900/60",
     icon: "text-blue-400",
     close: "text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/40",

@@ -46,7 +46,7 @@ const GiveUpButton: React.FC<GiveUpButtonProps> = ({
         disabled={disabled}
         variant="ghost"
         size="sm"
-        className="h-8 px-1.5 sm:px-2 gap-0.5 sm:gap-1 text-xs sm:text-sm text-gray-900 dark:text-gray-50"
+        className="h-8 px-1.5 sm:px-2 gap-0.5 sm:gap-1 text-xs sm:text-sm text-gray-900 dark:text-zinc-200"
         aria-label="포기"
       >
         <Flag className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -109,7 +109,7 @@ const GiveUpButton: React.FC<GiveUpButtonProps> = ({
             <button
               type="button"
               onClick={() => setDialogOpen(false)}
-              className="-mt-2 justify-self-center sm:justify-self-end text-xs text-gray-400 dark:text-gray-400 underline underline-offset-2 hover:text-gray-600 dark:hover:text-gray-300"
+              className="-mt-2 justify-self-center sm:justify-self-end text-xs text-gray-400 dark:text-zinc-400 underline underline-offset-2 hover:text-gray-600 dark:hover:text-zinc-300"
             >
               힌트 없이 계속하기
             </button>

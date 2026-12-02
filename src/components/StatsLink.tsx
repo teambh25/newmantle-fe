@@ -62,18 +62,18 @@ export default function StatsLink({ hideTooltip = false, current = false }: Stat
             </Link>
             {tooltipVisible && (
                 <div
-                    className="absolute top-full mt-1.5 bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-200 text-xs rounded-md px-2 py-1.5 whitespace-nowrap leading-tight text-center shadow-md border border-gray-200 dark:border-gray-800 z-[9999] cursor-pointer"
+                    className="absolute top-full mt-1.5 bg-white dark:bg-zinc-900 text-gray-700 dark:text-zinc-200 text-xs rounded-md px-2 py-1.5 whitespace-nowrap leading-tight text-center shadow-md border border-gray-200 dark:border-zinc-800 z-[9999] cursor-pointer"
                     onClick={dismissTooltip}
                 >
                     <button
                         onClick={(e) => { e.stopPropagation(); dismissTooltip() }}
                         aria-label="통계 안내 닫기"
-                        className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-gray-400 dark:bg-gray-500 hover:bg-gray-500 text-white rounded-full flex items-center justify-center"
+                        className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-gray-400 dark:bg-zinc-500 hover:bg-gray-500 text-white rounded-full flex items-center justify-center"
                     >
                         <X size={10} />
                     </button>
                     내 정답 기록을<br />볼 수 있어요 📊
-                    <div className="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-white dark:bg-gray-900 border-l border-t border-gray-200 dark:border-gray-800 rotate-45" />
+                    <div className="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-white dark:bg-zinc-900 border-l border-t border-gray-200 dark:border-zinc-800 rotate-45" />
                 </div>
             )}
         </div>
