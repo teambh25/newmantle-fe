@@ -8,6 +8,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { getKSTDateString } from "@/utils/date";
 import { ANSWER, gameServer } from "./fakeGameServer";
 
+// 모듈을 불러올 때 실제 시각으로 한 번 정해진다. setClock을 따라가지 않는다
 export const GAME_DATE = getKSTDateString();
 
 export function renderGame() {

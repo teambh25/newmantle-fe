@@ -24,12 +24,12 @@ const profileLookup = vi.hoisted(() => ({
   markAnswered: () => {},
 }));
 
-// 닉네임 설정 창이 쓰는 메서드: getSession, profiles 조회(본인·중복 확인), profiles insert
+// 닉네임 설정 창이 쓰는 메서드: getUser(useAuthUser), profiles 조회(본인·중복 확인), profiles insert
 // 실제 브라우저 클라이언트처럼 매번 같은 객체를 돌려준다 (컴포넌트 effect가 클라이언트를 의존성으로 둔다)
 vi.mock("@/utils/supabase/client", () => {
   const client = {
     auth: {
-      getSession: async () => ({ data: { session: { user: { id: "user-1" } } } }),
+      getUser: async () => ({ data: { user: { id: "user-1" } } }),
     },
     from: () => ({
       select: () => ({
