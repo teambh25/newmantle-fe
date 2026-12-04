@@ -43,6 +43,7 @@
 | 백엔드 flush | 하루 1회 17:30 KST, 약 1,000행·11초. INSERT 평균 33~128ms·최대 1.3초, 248일 WAL 228MB. 2026-12-03 17~18시 대시보드에서 메모리·디스크 변화 없음 |
 | pg_cron·WAL 아카이빙 | pg_cron 확장 없음(작업 0). 실제 WAL은 하루 약 14MB(쓰기 대부분 Auth)지만 `archive_timeout` 120초로 약 4.6분마다 16MB 세그먼트를 아카이빙해 DB 데이터 디스크에 하루 읽기·쓰기 약 6GB씩 생긴다. 그래도 인스턴스 전체 바이트의 약 1.5%, IOPS 약 1.6이라 원인 아님 (2026-12-02~03) |
 | replication slot·prepared transaction·autovacuum | 2026-12-04: slot 0, prepared transaction 0, 진행 중인 vacuum 0. WAL 폴더 8개 파일·80MB(정상). autovacuum은 11-28 이후 3번(테이블당 1번)뿐 |
+| 스파이크 뒤 Swap 잔류 | 11-28 재시작 뒤에도 12-02 경고. budget은 Swap 점유가 아니라 I/O로 깎이고, OS 디스크 I/O는 남은 데이터가 아니라 계속 오가는 상태다(12-02~03 하루 읽기 약 757GB 중 Swap-in 약 67GB, 나머지는 메모리에서 쫓겨난 파일을 다시 읽는 것) |
 | Auth 토큰 갱신 | 쓰기 1위지만 하루 약 13MB |
 | RLS | Advisor 경고 없음. 사용자가 경고 뒤 `profiles` insert 정책을 `(select auth.uid())`로 바꿨지만 하루 약 16회라 영향 없음 |
 | Realtime | 테이블·연결 0, 이 인스턴스 밖 |
