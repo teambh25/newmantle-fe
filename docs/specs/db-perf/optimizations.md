@@ -55,3 +55,17 @@
   - Supabase가 느릴 때 게임이 덜 끊기는 이점도 없다. 홈을 열 때마다 `useAuthUser`의 `getUser()`가 Auth를 부르므로, 이 이점은 `getSession()` 전환과 함께해야 생긴다
   - access token은 폐기할 수 없어, 로그아웃 전에 새어 나간 토큰이 만료까지 통한다(게임 서버·PostgREST는 서명과 만료만 본다). 이 구간이 1시간에서 1일로 늘어난다
 - 다시 볼 때: 사용 패턴이 길어지거나(오래 켜 두는 사용자가 많아짐), Supabase 불안정에 대비해 `getSession()` 전환을 할 때 같이 검토한다
+
+## flush 같은 값 UPDATE 생략
+- 진행: [ ] 백엔드 dev 커밋 `d20bec3`(2026-12-04), push·배포 전
+- 배경: 하루 1회 flush가 최근 7일 기록을 날짜마다 upsert해서, 값이 그대로인 행도 매일 UPDATE했다. D-3~D-7은 대부분 바뀌지 않아 WAL·dead tuple만 남겼다
+- 바꾼 것 (백엔드): `status`·`guess_count`·`hint_count` 중 하나라도 다를 때만 UPDATE한다. 로그에 실제로 쓴 행 수(`written`)를 남긴다. API 응답 형식은 그대로라 Airflow는 바꾸지 않는다
+- 배포 직전: `pg_stat_user_tables`의 `user_quiz_results` `n_tup_upd`를 기록한다
+- 배포 뒤 첫 flush (정확성)
+  - Airflow DAG 7개 날짜가 모두 성공하고, `flushed_count`가 이전과 비슷하다
+  - 운영 `logs/app.log`의 `written`: D-1·D-2는 어느 정도 나오고 D-3~D-7은 0 근처(게스트 연동이 있으면 조금). `written`이 `flushed`보다 크면 이상이다
+  - 어제 플레이한 계정 하나의 `user_quiz_results` 행이 Redis 어제 기록과 같다
+- 효과 확인 (며칠 뒤, 읽기 전용)
+  - `pg_stat_statements`에 WHERE가 붙은 새 항목이 따로 잡힌다(초기화 불필요). 예전 항목과 1회당 `rows`·`wal_bytes`·`shared_blks_dirtied`를 비교한다. `rows`·`wal_bytes`는 크게 줄어야 한다. 같은 값이어도 행 잠금이 기록되므로 `shared_blks_dirtied`는 덜 줄 수 있다
+  - `n_tup_upd`의 하루 증가량이 `written` 합계 수준으로 줄었다
+  - Disk IO 그래프로는 판단하지 않는다. Postgres I/O가 인스턴스 I/O의 0.01% 미만이라 변화가 보이지 않는다
