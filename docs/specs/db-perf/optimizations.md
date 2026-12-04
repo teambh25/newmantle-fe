@@ -69,3 +69,11 @@
   - `pg_stat_statements`에 WHERE가 붙은 새 항목이 따로 잡힌다(초기화 불필요). 예전 항목과 1회당 `rows`·`wal_bytes`·`shared_blks_dirtied`를 비교한다. `rows`·`wal_bytes`는 크게 줄어야 한다. 같은 값이어도 행 잠금이 기록되므로 `shared_blks_dirtied`는 덜 줄 수 있다
   - `n_tup_upd`의 하루 증가량이 `written` 합계 수준으로 줄었다
   - Disk IO 그래프로는 판단하지 않는다. Postgres I/O가 인스턴스 I/O의 0.01% 미만이라 변화가 보이지 않는다
+
+## 백엔드 DB 풀 크기
+- 진행: [ ] 검토 중 (2026-12-04)
+- 배경: 운영 백엔드는 워커마다 `DB_POOL_SIZE=5`, `DB_MAX_OVERFLOW=5`이고 워커가 2개라 연결 상한이 20개다. 풀은 반납된 연결을 워커마다 pool_size개까지 열어 두므로, 요청이 몰린 뒤 최대 10개가 계속 남을 수 있다. 풀러가 session 모드라 백엔드 연결 하나가 Postgres 연결 하나를 잡고, 쉬는 연결도 하나에 몇 MB를 쓴다(일반적인 값, 이 인스턴스에서 재지 않음). 메모리가 이미 RAM보다 많이 잡힌 인스턴스라 늘어난 만큼 파일 재읽기가 는다
+- 실제 사용: 2026-12-04 DB에 열린 백엔드 연결은 2개(쉬는 상태)다. DB를 쓰는 것은 개인 통계 조회(하루 약 43회)와 하루 1회 flush뿐이고 둘 다 연결을 하나씩 순서대로 쓴다. 게임 API는 DB를 쓰지 않는다
+- 제안: `DB_POOL_SIZE=2`, `DB_MAX_OVERFLOW=2`(상한 8, 계속 남는 연결 최대 4). 지금 영향은 없고 비용 없는 예방책이다
+- 바꾸면 확인: 재시작 뒤 DB의 백엔드 연결 수가 2~4개 안이고, 통계 조회·flush에 풀 대기 시간 초과(`pool_timeout` 10초) 오류가 없다
+- 백엔드 할 일 문서: `newmantle-game`의 `docs/todo/db-pool-settings.md`
