@@ -52,7 +52,7 @@ export default function NewMantleForm({ showProgressViewTooltip = false, onProgr
   } = useGameScreen(gameDate, "excel", barMode ? "bar" : "card");
   const { sharedAttempts, sharerHintCount, isLoadingSharerStats, share } = useShareLink({
     gameDate,
-    attempts: gameLogic.correctAttempts,
+    game: gameLogic,
   });
 
   useEffect(() => {

@@ -162,7 +162,8 @@ describe("포기", () => {
     expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
   });
 
-  it("입력 3개 후 포기 → 결과 창 3, 공유 링크 shared_attempts=3", async () => {
+  // 공유 텍스트의 포기 시도 횟수는 src/utils/shareText.test.ts에서 본다
+  it("입력 3개 후 포기 → 결과 창 3", async () => {
     const { user } = await setup();
     for (const w of ["하나", "둘", "셋"]) await submitWord(user, w, -1);
     await giveUpViaDialog(user, { keepResultOpen: true });
@@ -170,14 +171,6 @@ describe("포기", () => {
     // 결과창에 시도 횟수 3이 보임 (다른 숫자와 붙어 있지 않은 3)
     const result = screen.getByRole("dialog", { name: "게임 결과" });
     expect(within(result).getByText(/(^|\D)3(\D|$)/)).toBeInTheDocument();
-
-    await user.click(screen.getByRole("button", { name: /공유하기/ }));
-    const link = await waitFor(async () => {
-      const text = await navigator.clipboard.readText();
-      expect(text).toContain("shared_attempts");
-      return text;
-    });
-    expect(new URL(link).searchParams.get("shared_attempts")).toBe("3");
   });
 
   it("친구 공유 링크(shared_attempts=5)로 진입, 입력 3개 후 포기 → 친구 비교에 내 시도 3", async () => {

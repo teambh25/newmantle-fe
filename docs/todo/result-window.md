@@ -43,5 +43,5 @@
 
 - `docs/tasks/ui/result-box/plan.md` (결과창 요구사항, 디자인 가이드 7)
 - `docs/tasks/ui/result-box/decision.md` (상자 정리와 색 결정 이력)
-- `docs/todo/share.md` (자랑형 공유 카드가 결과창 디자인과 같은 그림을 쓸 수 있음)
+- `docs/specs/share/` (자랑형 공유 카드가 결과창 디자인과 같은 그림을 쓸 수 있음)
 - `docs/todo/ranking.md` (결과창에 랭킹이 추가될 자리)

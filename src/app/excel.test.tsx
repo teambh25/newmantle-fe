@@ -1,6 +1,6 @@
 // 화면 레벨: excel 테마 메인 화면 (docs/specs/excel-ui)
 // 문구는 검증하지 않는다. 요소는 역할과 접근 가능한 이름으로 찾는다.
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Home from "./page";
@@ -124,6 +124,26 @@ describe("게임 결과와 피드백 행", () => {
     expect(screen.getByRole("textbox", { name: "피드백 내용" })).toHaveFocus();
     await user.click(feedbackButton);
     expect(screen.queryByRole("textbox", { name: "피드백 내용" })).not.toBeInTheDocument();
+  });
+});
+
+describe("공유", () => {
+  afterEach(() => {
+    Reflect.deleteProperty(navigator, "share");
+  });
+
+  it("정답 후 공유 행 → classic과 같은 공유 텍스트 하나가 공유 시트로 넘어감", async () => {
+    const share = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "share", { value: share, configurable: true });
+    const { user } = await renderExcelHome();
+    await user.type(gameInput(), `${ANSWER.word}{Enter}`);
+
+    await user.click(await screen.findByRole("button", { name: /링크 복사|공유/ }));
+
+    await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
+    const data = share.mock.calls[0][0];
+    expect(Object.keys(data)).toEqual(["text"]);
+    expect(data.text).toContain("utm_content=brag");
   });
 });
 

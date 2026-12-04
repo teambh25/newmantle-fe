@@ -1,12 +1,13 @@
 "use client";
-// 대결형 공유: 친구 공유 링크로 들어왔을 때 읽기, 내 공유 링크 만들어 보내기 (docs/todo/share.md A)
+// 공유: 결과 텍스트(흐름 + 일반 링크) 보내기, 기존 대결 링크로 들어왔을 때 읽기 (docs/specs/share/)
+// 기존 링크 읽기는 Phase 2에서 공개 id 대결로 교체한다 (Dec-29)
 // classic·excel이 같이 쓴다 (docs/specs/excel-ui Dec-2)
 import { useEffect, useState } from "react";
 import { useToast } from "@/components/ui/use-toast";
 import * as Sentry from "@sentry/nextjs";
 import { logEvent } from "@/utils/amplitude";
 import { fetchSharerStats } from "@/utils/api";
-import { createClient } from "@/utils/supabase/client";
+import { buildShareLink, buildShareText, summarizeShare, type ShareGame } from "@/utils/shareText";
 
 /** Sentry 알림 제목만 보고 공유 실패인지 알아보게 이름과 메시지를 붙인다. 원래 오류는 cause로 남긴다 (docs/specs/dev-mode Dec-11) */
 class ShareError extends Error {
@@ -18,11 +19,11 @@ class ShareError extends Error {
 
 interface ShareLinkOptions {
   gameDate: string;
-  /** 공유 링크에 담을 내 시도 횟수 */
-  attempts: number;
+  /** 공유 텍스트를 만들 내 게임 기록 */
+  game: ShareGame;
 }
 
-export function useShareLink({ gameDate, attempts }: ShareLinkOptions) {
+export function useShareLink({ gameDate, game }: ShareLinkOptions) {
   const [sharedAttempts, setSharedAttempts] = useState<number | null>(null);
   const [sharerHintCount, setSharerHintCount] = useState<number | null>(null);
   const [isLoadingSharerStats, setIsLoadingSharerStats] = useState(false);
@@ -59,32 +60,17 @@ export function useShareLink({ gameDate, attempts }: ShareLinkOptions) {
     }
   }, [gameDate]);
 
-  /** 내 공유 링크를 네이티브 공유 시트로, 안 되면 클립보드로 */
+  /** 공유 텍스트 하나를 공유 시트로, 없거나 실패하면 클립보드로 (Dec-18) */
   const share = async () => {
-    const supabase = createClient();
-    const { data: { session } } = await supabase.auth.getSession();
-    let sharerId: string | null = null;
-    let sharerType: "guest" | "user" = "guest";
-    if (session?.user?.id) {
-      sharerId = session.user.id;
-      sharerType = "user";
-    } else {
-      sharerId = localStorage.getItem("newmantle_guest_id");
-    }
-
-    const utmParams = new URLSearchParams({
-      utm_source: "newmantle",
-      utm_medium: "share",
-      utm_campaign: "game_completion",
-      shared_attempts: attempts.toString(),
-      game_date: gameDate,
-      ...(sharerId ? { sharer_type: sharerType, sharer_id: sharerId } : {}),
+    const text = buildShareText({
+      gameDate,
+      summary: summarizeShare(game),
+      link: buildShareLink(window.location.origin),
     });
-    const link = `${window.location.origin}?${utmParams.toString()}`;
 
     if (navigator.share) {
       try {
-        await navigator.share({ url: link });
+        await navigator.share({ text });
         logEvent("Result Shared", { quiz_date: gameDate, method: "native_share" });
         return; // 네이티브 공유는 토스트 없음
       } catch (err) {
@@ -93,18 +79,18 @@ export function useShareLink({ gameDate, attempts }: ShareLinkOptions) {
       }
     }
 
-    navigator.clipboard.writeText(link).then(
+    navigator.clipboard.writeText(text).then(
       () => {
         toast({
-          title: "링크가 복사되었습니다!",
+          title: "결과가 복사되었습니다!",
           description: "친구들에게 공유해보세요.",
         });
-        logEvent("Result Shared", { quiz_date: gameDate, method: "link_copy" });
+        logEvent("Result Shared", { quiz_date: gameDate, method: "text_copy" });
       },
       (error: unknown) => {
-        toast({ title: "링크 복사 실패", variant: "destructive" });
+        toast({ title: "결과 복사 실패", variant: "destructive" });
         // 오류는 Amplitude가 아니라 Sentry로 (docs/specs/amplitude-migration Dec-17)
-        Sentry.captureException(new ShareError("링크 복사 실패", error), { tags: { feature: "share", method: "link_copy" } });
+        Sentry.captureException(new ShareError("결과 복사 실패", error), { tags: { feature: "share", method: "text_copy" } });
       }
     );
   };

@@ -50,7 +50,7 @@
   - 개인정보처리방침·이용약관 페이지 작성 (`docs/todo/privacy-terms.md`)
   - 로그인 화면 동의 문구, 푸터 링크 변경 (처리방침 작업 범위)
   - 백엔드 엔드포인트 구현 (백엔드에 요청만 한다)
-  - `sharer_id` 노출 방식 변경 (`docs/todo/share.md`)
+  - `sharer_id` 노출 방식 변경 (`docs/specs/share/`)
   - 탈퇴 사유 설문
   - 로그아웃 동작 변경, 안 쓰는 `signOut` 서버 액션 정리
 
