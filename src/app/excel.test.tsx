@@ -1,6 +1,6 @@
 // 화면 레벨: excel 테마 메인 화면 (docs/specs/excel-ui)
 // 문구는 검증하지 않는다. 요소는 역할과 접근 가능한 이름으로 찾는다.
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Home from "./page";
@@ -97,7 +97,7 @@ describe("새 공지 알림 / 공지 읽음", () => {
     const legacy = "2026-01-01T00:00:00.000Z";
     localStorage.setItem(LAST_SEEN_KEY, olderId);
     localStorage.setItem(LEGACY_CHECK_KEY, legacy);
-    // setTimeout까지 가짜 타이머로 바꾸고 가짜 시계를 흘린다. 기존 공지 목록은 마운트 100ms 뒤 기존 키를 덮어썼다 (src/test/README.md 시간)
+    // setTimeout까지 가짜 타이머로 바꾸고 가짜 시계를 흘린다. 기존 공지 목록은 마운트 100ms 뒤 기존 키를 덮어썼다
     vi.useRealTimers();
     vi.useFakeTimers({
       toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"],
@@ -116,7 +116,7 @@ describe("게임 결과와 피드백 행", () => {
     await user.type(gameInput(), `${ANSWER.word}{Enter}`);
 
     const feedbackButton = await screen.findByRole("button", { name: /의견 보내기/ });
-    expect(screen.getByRole("button", { name: /링크 복사/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /기록 보내기/ })).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
     await user.click(feedbackButton);
@@ -127,9 +127,29 @@ describe("게임 결과와 피드백 행", () => {
   });
 });
 
+describe("공유", () => {
+  afterEach(() => {
+    Reflect.deleteProperty(navigator, "share");
+  });
+
+  it("정답 후 공유 행 → classic과 같은 공유 텍스트 하나가 공유 시트로 넘어감", async () => {
+    const share = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "share", { value: share, configurable: true });
+    const { user } = await renderExcelHome();
+    await user.type(gameInput(), `${ANSWER.word}{Enter}`);
+
+    await user.click(await screen.findByRole("button", { name: /기록 보내기/ }));
+
+    await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
+    const data = share.mock.calls[0][0];
+    expect(Object.keys(data)).toEqual(["text"]);
+    expect(data.text).toContain("utm_content=brag");
+  });
+});
+
 describe("결과·그래프 전환", () => {
   const chart = () => screen.queryByRole("img", { name: "순위 그래프" });
-  const shareButton = () => screen.queryByRole("button", { name: /링크 복사/ });
+  const shareButton = () => screen.queryByRole("button", { name: /기록 보내기/ });
 
   it("진행 중에는 그래프가 보이고 전환 탭은 없음", async () => {
     await renderExcelHome();

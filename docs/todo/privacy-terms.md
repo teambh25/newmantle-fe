@@ -77,7 +77,7 @@
 
 ### 2-3. 같이 볼 것
 
-- `sharer_id`가 user id 그대로 노출: 처리방침에 기재하고, 공유 방식 변경은 `docs/todo/share.md`에서
+- `sharer_id`가 user id 그대로 노출: 처리방침에 기재하고, 공유 방식 변경은 `docs/specs/share/`에서
 - 피드백: Apps Script 웹앱 주소가 클라이언트에 공개돼 아무나 요청 가능. 형식이 틀린 요청은 시트·디스코드에 남지 않음. Amplitude 쪽 본문은 제거됨. 시트 보유 기간(언제 지울지)은 정해야 함
 
 ---

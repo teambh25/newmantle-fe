@@ -167,7 +167,7 @@ export const getRecentAnswer = async (gameDate: string): Promise<AnswerData> => 
   }
 };
 
-import { StatOverviewResp, SharerStats } from "../types/stats";
+import { StatOverviewResp } from "../types/stats";
 
 export const linkGuestStats = async (guestId: string): Promise<void> => {
   const authHeader = await getAuthHeader();
@@ -181,22 +181,17 @@ export const linkGuestStats = async (guestId: string): Promise<void> => {
   }
 };
 
-export const fetchSharerStats = async (
-  sharerType: "guest" | "user",
-  sharerId: string,
-  date: string
-): Promise<SharerStats> => {
+/** 회원의 현재 연속 정답 일수. 오늘(KST) 정답이 바로 반영된다 */
+export const fetchStreak = async (): Promise<number> => {
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 3000);
+  const timeoutId = setTimeout(() => controller.abort(), 5000);
   try {
-    const response = await fetch(
-      `${API_BASE_URL}/v2/stats/${sharerType}/${sharerId}/${date}`,
-      { signal: controller.signal }
-    );
+    const authHeader = await getAuthHeader();
+    const response = await fetch(`${API_BASE_URL}/v2/stats/streak`, { signal: controller.signal, headers: { ...authHeader } });
     clearTimeout(timeoutId);
-    if (response.status === 404) throw new Error("STATS_NOT_FOUND");
-    if (!response.ok) throw new Error(`fetchSharerStats failed: ${response.status}`);
-    return await response.json() as SharerStats;
+    if (!response.ok) throw new Error(`fetchStreak failed: ${response.status}`);
+    const body = (await response.json()) as { current_streak: number };
+    return body.current_streak;
   } catch (error) {
     if ((error as Error).name === "AbortError") throw new Error("Request timeout");
     throw error;

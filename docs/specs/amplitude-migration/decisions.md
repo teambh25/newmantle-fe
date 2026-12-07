@@ -523,7 +523,8 @@
   (B) 방문 이벤트를 세션을 읽은 뒤로 미룬다
 선택 — A
 근거 — 방문 이벤트는 테마 identify 뒤 게임 화면이 그려지고 퀴즈 날짜가 정해진 다음 렌더에서 나가므로, 세션 읽기가 보통 먼저 끝난다. B는 게임 상태 훅이 Supabase에 기대게 되고 방문 기록이 비동기가 된다. 순서가 어긋나는지는 배포 후 Verification("처음 들어온 사용자의 `Game Page Visited`에 `logged_in`이 비어 있지 않다")으로 보고, 비어 있으면 B를 다시 본다
-영향 — `AmplitudeInitializer`, Verification, Dec-29, Dec-39
+배포 후 결과 (2026-12-01 확인, 11-26 ~ 12-01) — 사용자의 첫 `Game Page Visited` 6,031건 중 225건(약 4%)에서 `logged_in`이 `(none)`이었다. `(none)` 전체 235건 중 225건이 첫 방문이다. 날짜별 비율은 3~7%로 고르다. 같은 이벤트의 `theme`에는 `(none)`이 없었다. 그래도 A를 유지한다. 비는 값은 첫 방문 한 건뿐이고, 처음 온 사용자는 거의 게스트다(첫 방문 중 `true`는 57건). 분석에서는 게스트를 `logged_in is not true`로 잡으면 된다. B는 DAU·리텐션의 기준 이벤트인 방문 기록을 세션 확인에 기대게 만들어서, 속성 하나가 일부 비는 문제보다 손해가 크다(사용자 선택)
+영향 — `AmplitudeInitializer`, `docs/rules/amplitude.md` 3장, Verification, Dec-29, Dec-39
 상태 — active
 
 ### Dec-43. 게임이 끝난 뒤의 첫 제출을 `Post Game Word Submitted`로 남김

@@ -49,7 +49,7 @@ beforeEach(() => {
 });
 
 /**
- * setTimeout까지 가짜 타이머로 바꾼다. setup.ts가 setInterval만 가짜로 깔아 두었으므로 한 번 풀고 다시 깐다 (src/test/README.md 시간).
+ * setTimeout까지 가짜 타이머로 바꾼다. setup.ts가 setInterval만 가짜로 깔아 두었으므로 한 번 풀고 다시 깐다.
  * 실제 시간도 같이 흐르게 해 두어(shouldAdvanceTime) waitFor·userEvent·가짜 서버가 멈추지 않는다
  */
 function fakeTimeouts() {

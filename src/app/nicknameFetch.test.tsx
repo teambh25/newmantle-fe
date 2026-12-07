@@ -58,7 +58,7 @@ beforeEach(() => {
   localStorage.setItem("newmantle_rule_modal_seen", "1");
 });
 
-/** 닉네임 중복 확인은 입력 뒤 0.5초 지나 나간다. setTimeout까지 가짜로 바꾸고 실제 시간도 흐르게 둔다 (src/test/README.md 시간) */
+/** 닉네임 중복 확인은 입력 뒤 0.5초 지나 나간다. setTimeout까지 가짜로 바꾸고 실제 시간도 흐르게 둔다 */
 function fakeTimeouts() {
   vi.useRealTimers();
   vi.useFakeTimers({

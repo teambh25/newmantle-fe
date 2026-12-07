@@ -9,6 +9,7 @@ import { ANSWER, gameServer } from "@/test/fakeGameServer";
 export type User = ReturnType<typeof userEvent.setup>;
 
 export async function setup() {
+  // Radix 확인 창이 body에 pointer-events: none을 걸어서 검사를 끈다
   const user = userEvent.setup({ pointerEventsCheck: 0 });
   const view = render(<NewMantleForm />);
   // 게임 날짜가 정해진 뒤(마운트 직후) 조작한다

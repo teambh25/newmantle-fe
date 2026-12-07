@@ -28,7 +28,7 @@ const gameInput = () => screen.getByRole("textbox");
 const graphSwitch = () => screen.getByRole("switch", { name: "그래프 보기" });
 const chart = () => screen.queryByRole("img", { name: "순위 그래프" });
 const topBar = () => screen.queryByRole("table", { name: "방금 입력" });
-const shareButton = () => screen.queryByRole("button", { name: /링크 복사/ });
+const shareButton = () => screen.queryByRole("button", { name: /기록 보내기/ });
 
 beforeEach(() => {
   localStorage.setItem("newmantle-ui-theme", "excel");
