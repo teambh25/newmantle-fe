@@ -1,4 +1,4 @@
-// 로직: 공유 실패를 Sentry로 보고 (docs/specs/dev-mode Dec-11)
+// 로직: 공유 실패를 Sentry로 보고
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import * as Sentry from "@sentry/nextjs";
@@ -7,6 +7,7 @@ import { useShareLink } from "./useShareLink";
 const SOLVED_GAME = {
   submittedWords: [{ word: "정답", similarity: 100, rank: 0, attempt: 1, correct: true }],
   solvedAttempts: 1,
+  gameCompleted: true,
   givenUp: false,
   initialConsonantHintUsed: false,
   shareFlow: [],

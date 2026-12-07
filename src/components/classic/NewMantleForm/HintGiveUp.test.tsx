@@ -3,7 +3,6 @@
 import { describe, expect, it } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import { ANSWER, gameServer } from "@/test/fakeGameServer";
-import { GAME_DATE } from "@/test/gameHarness";
 import {
   setup,
   hintButton,
@@ -171,16 +170,6 @@ describe("포기", () => {
     // 결과창에 시도 횟수 3이 보임 (다른 숫자와 붙어 있지 않은 3)
     const result = screen.getByRole("dialog", { name: "게임 결과" });
     expect(within(result).getByText(/(^|\D)3(\D|$)/)).toBeInTheDocument();
-  });
-
-  it("친구 공유 링크(shared_attempts=5)로 진입, 입력 3개 후 포기 → 친구 비교에 내 시도 3", async () => {
-    window.history.replaceState(null, "", `/?shared_attempts=5&game_date=${GAME_DATE}`);
-    const { user } = await setup();
-    for (const w of ["하나", "둘", "셋"]) await submitWord(user, w, -1);
-    await giveUpViaDialog(user);
-
-    const myLabel = await screen.findByText("나의 시도");
-    expect(myLabel.parentElement).toHaveTextContent(/(^|\D)3(\D|$)/);
   });
 
   it("포기 후 → 힌트·포기 버튼 비활성, 입력창·제출 버튼 활성", async () => {

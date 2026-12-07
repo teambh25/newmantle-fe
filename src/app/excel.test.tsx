@@ -116,7 +116,7 @@ describe("게임 결과와 피드백 행", () => {
     await user.type(gameInput(), `${ANSWER.word}{Enter}`);
 
     const feedbackButton = await screen.findByRole("button", { name: /의견 보내기/ });
-    expect(screen.getByRole("button", { name: /링크 복사/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /기록 보내기/ })).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
     await user.click(feedbackButton);
@@ -138,7 +138,7 @@ describe("공유", () => {
     const { user } = await renderExcelHome();
     await user.type(gameInput(), `${ANSWER.word}{Enter}`);
 
-    await user.click(await screen.findByRole("button", { name: /링크 복사|공유/ }));
+    await user.click(await screen.findByRole("button", { name: /기록 보내기/ }));
 
     await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
     const data = share.mock.calls[0][0];
@@ -149,7 +149,7 @@ describe("공유", () => {
 
 describe("결과·그래프 전환", () => {
   const chart = () => screen.queryByRole("img", { name: "순위 그래프" });
-  const shareButton = () => screen.queryByRole("button", { name: /링크 복사/ });
+  const shareButton = () => screen.queryByRole("button", { name: /기록 보내기/ });
 
   it("진행 중에는 그래프가 보이고 전환 탭은 없음", async () => {
     await renderExcelHome();

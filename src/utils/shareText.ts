@@ -1,67 +1,113 @@
-// 공유 텍스트: 요약 줄 + 최고 순위 흐름 + 링크 (docs/specs/share/plan.md, Dec-3~Dec-9, Dec-29, Dec-32~Dec-35)
-// classic·excel이 같이 쓴다 (Dec-20)
+// 공유 텍스트: 날짜·게임 이름, 결과, 스파크라인, 시도 줄과 결과 문장, 도전 문장과 링크. classic·excel이 같이 쓴다
 import type { SubmittedWord } from "@/utils/api";
 import type { GameData, ShareFlowEntry } from "@/hooks/useGameState";
 
 export type ShareGame = Pick<GameData, "submittedWords" | "solvedAttempts" | "givenUp" | "initialConsonantHintUsed" | "shareFlow">;
+type Outcome = "solved" | "givenUp";
 
-/** 흐름 한 칸: 스스로 갱신한 순위, 힌트로 받은 순위, 초성 힌트, 생략 표시, 끝(정답 / 포기) */
-export type FlowStep = ShareFlowEntry | "skip" | "solved" | "givenUp";
+/** 입력 막대가 이보다 많으면 묶는다 */
+const MAX_BARS = 15;
+/** 끝 표시를 뺀 스파크라인 칸 수 상한. 폰 메신저에서 한 줄에 들어가는 길이 */
+const MAX_CELLS = 15;
+const HINT_CELL = "💡";
+const CONSONANT_CELL = "🔤";
+const SKIP_CELL = "⋯";
+const END_CELL: Record<Outcome, string> = { solved: "🎯", givenUp: "🏳️" };
 
-export interface ShareSummary {
-  outcome: "solved" | "givenUp";
-  /** 정답(포기) 시점 시도 횟수 */
-  attempts: number;
-  /** 화면 기록의 일반 힌트 개수 (Dec-9) */
-  hintCount: number;
-  consonantHintUsed: boolean;
-  /** 최고 순위가 갱신된 순간의 순위들과 힌트, 끝. 마지막 순위가 정답(포기) 시점 순위 (Dec-5, Dec-32). 모르면 null (Dec-35) */
-  flow: FlowStep[] | null;
+// ▄·█는 PC 디스코드 웹에서 다른 글꼴로 그려져 다른 막대와 바닥이 어긋나서 쓰지 않는다
+function bar(rank: number): string {
+  if (rank <= 0) return "▁"; // 순위 밖
+  if (rank > 300) return "▂";
+  if (rank > 100) return "▃";
+  if (rank > 20) return "▅";
+  return "▇";
 }
 
-const isHint = (w: SubmittedWord) => w.attempt === -1 && !w.correct && w.rank > 0;
+/** 묶인 입력은 그중 가장 높은 순위로 그린다 */
+function binBar(ranks: number[]): string {
+  const ranked = ranks.filter((r) => r > 0);
+  return bar(ranked.length ? Math.min(...ranked) : -1);
+}
 
-/** 끝난 게임의 흐름과 요약. 흐름은 게임 중에 쌓은 것(Dec-35), 횟수는 화면 기록(Dec-9) */
-export function summarizeShare(game: ShareGame): ShareSummary {
-  const outcome = game.givenUp ? "givenUp" : "solved";
-  return {
-    outcome,
-    attempts: game.solvedAttempts ?? 0,
-    hintCount: game.submittedWords.filter(isHint).length,
-    consonantHintUsed: game.initialConsonantHintUsed,
-    flow: game.shareFlow ? [...game.shareFlow, outcome] : null,
+/** 입력마다 한 칸, 힌트·초성은 받은 자리에. 길면 첫 칸과 최근 칸만 남긴다 */
+export function sparkline(flow: ShareFlowEntry[], outcome: Outcome): string {
+  const guessCount = flow.filter((e) => typeof e === "number").length;
+  const perBar = Math.max(1, Math.ceil(guessCount / MAX_BARS));
+  const cells: string[] = [];
+  let bin: number[] = [];
+  const flush = () => {
+    if (bin.length) cells.push(binBar(bin));
+    bin = [];
   };
+  for (const e of flow) {
+    if (e === "answer") continue;
+    if (typeof e === "number") {
+      bin.push(e);
+      if (bin.length === perBar) flush();
+      continue;
+    }
+    flush();
+    const cell = e === "consonant" ? CONSONANT_CELL : HINT_CELL;
+    // 이어진 힌트는 한 칸. 횟수는 시도 줄에 있다
+    if (!(cell === HINT_CELL && cells.at(-1) === HINT_CELL)) cells.push(cell);
+  }
+  flush();
+  // 힌트·순위 밖이 번갈아 오면 묶어도 줄지 않아서 앞을 생략한다
+  const shown = cells.length <= MAX_CELLS ? cells : [cells[0], SKIP_CELL, ...cells.slice(-(MAX_CELLS - 2))];
+  return shown.join("") + END_CELL[outcome];
 }
 
-/** 흐름의 순위가 이보다 많으면 줄인다 */
-const MAX_FLOW_RANKS = 10;
-/** 줄일 때 끝에 남기는 순위 개수 (앞에는 첫 순위 하나) */
-const KEPT_LAST_RANKS = 8;
-
-/** 긴 흐름은 첫 순위와 마지막 순위들만 남기고 사이를 생략 표시로 (Dec-32) */
-export function compactFlow(flow: FlowStep[]): FlowStep[] {
-  const ranks = flow.slice(0, -1);
-  if (ranks.length <= MAX_FLOW_RANKS) return flow;
-  return [ranks[0], "skip", ...ranks.slice(-KEPT_LAST_RANKS), flow[flow.length - 1]];
+/** 이 기기에서 처음부터 끝까지 기록한 흐름인지. 제출 칸 수가 시도 횟수와 같아야 한다 */
+function completeFlow(game: ShareGame): ShareFlowEntry[] | null {
+  const flow = game.shareFlow;
+  if (!flow) return null;
+  const submissions = flow.filter((e) => typeof e === "number" || e === "answer").length;
+  return submissions === (game.solvedAttempts ?? 0) ? flow : null;
 }
 
-function flowText(step: FlowStep): string {
-  if (typeof step === "number") return String(step);
-  if (typeof step === "object") return `💡${step.hint}`;
-  return step === "consonant" ? "🔤" : "…";
+/** 끝나기 전 가장 높은 순위. 힌트로 받은 순위도 들어간다. 순위권 단어가 없으면 null */
+function bestRank(game: ShareGame): { rank: number; byHint: boolean } | null {
+  const end = game.solvedAttempts ?? 0;
+  let best: SubmittedWord | null = null;
+  for (const w of game.submittedWords) {
+    if (w.correct || w.rank == null || w.rank <= 0) continue;
+    const byHint = w.attempt === -1;
+    if (!byHint && w.attempt > end) continue; // 끝난 뒤 입력
+    if (!best || w.rank < best.rank) best = w;
+  }
+  return best && { rank: best.rank, byHint: best.attempt === -1 };
 }
 
-const rankOf = (step: FlowStep) => (typeof step === "number" ? step : typeof step === "object" ? step.hint : null);
-
-/** 요약 줄의 힌트 괄호: 초성 힌트도 횟수에 넣는다 (Dec-33) */
-function hintNote({ hintCount, consonantHintUsed }: ShareSummary): string {
-  const total = hintCount + (consonantHintUsed ? 1 : 0);
-  if (total === 0) return "";
-  if (hintCount === 0) return " (초성 힌트 1회)";
-  return consonantHintUsed ? ` (초성 포함 힌트 ${total}회)` : ` (힌트 ${total}회)`;
+function streakEmoji(days: number): string {
+  if (days >= 100) return " 👑";
+  if (days >= 30) return " 🏆";
+  if (days >= 7) return " 🌟";
+  if (days >= 2) return " 🔥";
+  return "";
 }
 
-/** 일반 링크: UTM만 (Dec-19, Dec-29) */
+/** 연속 일수가 있으면 일수, 없으면(게스트, 포기, 못 받음) 오늘의 단어 결과 한 문장 */
+function outcomeLine(outcome: Outcome, streak: number | null): string {
+  // 포기한 날은 연속이 끊겨 일수를 붙이지 않는다
+  if (outcome === "solved" && streak !== null) return `${streak}일 연속 성공${streakEmoji(streak)}`;
+  return outcome === "solved" ? "오늘의 단어 맞추기 성공!" : "오늘의 단어 맞추기 실패...";
+}
+
+/** 일반 힌트 횟수는 초성을 빼고 센다 */
+function tryLine(game: ShareGame): string {
+  const hints = game.submittedWords.filter((w) => w.attempt === -1 && !w.correct && w.rank > 0).length;
+  const notes = [hints > 0 ? `힌트 ${hints}회` : null, game.initialConsonantHintUsed ? "초성 사용" : null].filter(Boolean);
+  return [`${game.solvedAttempts ?? 0}번 시도`, ...(notes.length ? notes : ["힌트 X"])].join(" · ");
+}
+
+/** 힌트로 받은 순위를 그냥 적으면 스스로 찾은 것처럼 읽혀서 힌트라고 밝힌다 */
+function resultLine(outcome: Outcome, best: ReturnType<typeof bestRank>): string | null {
+  const where = best && (best.byHint ? `${best.rank}위 힌트` : `${best.rank}위 단어`);
+  if (outcome === "solved") return where ? `${where}에서 정답` : "바로 정답";
+  return where ? `${where}에서 포기` : null;
+}
+
+/** 일반 링크: 공유자 정보 없이 UTM만 */
 export function buildShareLink(origin: string): string {
   const params = new URLSearchParams({
     utm_source: "newmantle",
@@ -72,26 +118,28 @@ export function buildShareLink(origin: string): string {
   return `${origin}/?${params.toString()}`;
 }
 
-/** 공유 텍스트. 입력한 단어는 넣지 않는다 (Dec-2) */
-export function buildShareText({ gameDate, summary, link }: { gameDate: string; summary: ShareSummary; link: string }): string {
+interface ShareTextInput {
+  gameDate: string;
+  game: ShareGame;
+  /** 회원의 연속 정답 일수. 게스트이거나 아직 못 받았으면 null */
+  streak: number | null;
+  /** null이면 링크와 도전 문장을 뺀다 */
+  link: string | null;
+}
+
+/** 입력한 단어는 넣지 않는다 */
+export function buildShareText({ gameDate, game, streak, link }: ShareTextInput): string {
+  const outcome: Outcome = game.givenUp ? "givenUp" : "solved";
   const [, month, day] = gameDate.split("-").map(Number);
-  const solved = summary.outcome === "solved";
-  // 끝(정답 / 포기)은 문장으로 따로 쓰므로 화살표 줄은 순위만 (Dec-33)
-  const ranks = summary.flow ? compactFlow(summary.flow).slice(0, -1) : [];
-  const lines = [
-    `${month}/${day} 뉴맨틀`,
-    (solved ? `${summary.attempts}번 만에 정답` : `${summary.attempts}번 시도 후 포기`) + hintNote(summary),
-  ];
-  // 순위권 단어 없이 끝났으면 흐름과 끝 문장 없이 요약 줄만 (요약 줄과 같은 말이 반복된다). 시작 순위는 🔤를 건너뛴다 (Dec-34)
-  const startRank = ranks.map(rankOf).find((r) => r !== null);
-  if (startRank !== undefined) {
-    lines.push(
-      "",
-      `${startRank}위부터 시작한 나의 도전`,
-      ranks.map(flowText).join(" → "),
-      solved ? "마침내 정답!" : "아쉽게 포기 🏳️"
-    );
-  }
-  lines.push("", "너도 오늘의 단어에 도전해봐!", link);
+  const lines = [`${month}월 ${day}일 뉴맨틀`, outcomeLine(outcome, streak)];
+
+  const flow = completeFlow(game);
+  if (flow) lines.push("", sparkline(flow, outcome));
+
+  lines.push("", tryLine(game));
+  const result = resultLine(outcome, bestRank(game));
+  if (result) lines.push(result);
+
+  if (link) lines.push("", "오늘의 단어 도전하기", link);
   return lines.join("\n");
 }
