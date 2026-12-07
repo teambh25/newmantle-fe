@@ -88,8 +88,8 @@ function streakEmoji(days: number): string {
 
 /** 첫 줄. 연속 일수가 있으면 일수, 없으면(게스트, 포기, 못 받음) 오늘의 단어 결과 한 문장 */
 function outcomeLine(outcome: Outcome, streak: number | null): string {
-  // 포기한 날은 연속이 끊겨 일수를 붙이지 않는다
-  if (outcome === "solved" && streak !== null) return `[뉴맨틀] ${streak}일 연속 성공${streakEmoji(streak)}`;
+  // 포기한 날은 연속이 끊겨 일수를 붙이지 않는다. 정답이어도 0이 올 수 있다(자정을 넘겨 어제 퀴즈를 맞혔는데 오늘은 포기 등)
+  if (outcome === "solved" && streak !== null && streak >= 1) return `[뉴맨틀] ${streak}일 연속 성공${streakEmoji(streak)}`;
   return outcome === "solved" ? "[뉴맨틀] 오늘의 단어 맞추기 성공" : "[뉴맨틀] 오늘의 단어 맞추기 실패";
 }
 

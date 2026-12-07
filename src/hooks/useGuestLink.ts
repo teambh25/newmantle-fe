@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect } from 'react';
-import { linkGuestStats } from '@/utils/api';
+import { LinkGuestStatsError, linkGuestStats } from '@/utils/api';
+import { createClient } from '@/utils/supabase/client';
 import { markStatsChanged } from '@/utils/statsCache';
 
 const PENDING_LINK_KEY = 'newmantle_pending_link';
@@ -11,7 +12,7 @@ const GUEST_ID_KEY = 'newmantle_guest_id';
 let linking = false;
 const settledListeners = new Set<() => void>();
 
-/** 로그인 직후 합칠 게스트 기록이 남아 있거나 합치는 중인지 */
+/** 합칠 게스트 기록이 남아 있거나(로그인 직후, 지난 방문의 합치기 실패) 합치는 중인지 */
 export function isGuestLinkPending(): boolean {
   if (linking) return true;
   try {
@@ -21,7 +22,7 @@ export function isGuestLinkPending(): boolean {
   }
 }
 
-/** 합치기가 끝나면(성공·실패 모두) 부른다. 구독을 푸는 함수를 돌려준다 */
+/** 합치기 시도가 끝나면(성공·실패 모두) 부른다. 실패면 기록이 남아 있어 isGuestLinkPending()이 계속 true다. 구독을 푸는 함수를 돌려준다 */
 export function onGuestLinkSettled(listener: () => void): () => void {
   settledListeners.add(listener);
   return () => {
@@ -34,37 +35,58 @@ function settle() {
   settledListeners.forEach((listener) => listener());
 }
 
-async function attemptLinkWithBackoff(guestId: string): Promise<boolean> {
+/** linked: 합침, retryLater: 다음 방문에 다시, rejected: 다시 보내도 같아 그만둔다 */
+type LinkResult = 'linked' | 'retryLater' | 'rejected';
+
+async function attemptLinkWithBackoff(guestId: string): Promise<LinkResult> {
   const delays = [1000, 2000, 4000];
-  for (let i = 0; i <= delays.length; i++) {
+  for (let i = 0; ; i++) {
     try {
       await linkGuestStats(guestId);
-      return true;
-    } catch {
-      if (i === delays.length) return false;
+      return 'linked';
+    } catch (error) {
+      // 게스트 id 형식 오류는 같은 id로 다시 보내도 같다
+      if (error instanceof LinkGuestStatsError && error.status === 422) return 'rejected';
+      if (i === delays.length) return 'retryLater';
       await new Promise((resolve) => setTimeout(resolve, delays[i]));
     }
   }
-  return false;
+}
+
+async function hasSession(): Promise<boolean> {
+  try {
+    const { data: { session } } = await createClient().auth.getSession();
+    return !!session;
+  } catch {
+    return false;
+  }
+}
+
+async function linkPendingGuest(guestId: string): Promise<void> {
+  // 합칠 계정은 요청의 로그인 세션이 정한다. 그 사이 로그아웃했으면 표시를 남겨 다음 로그인 방문에 합친다
+  if (!(await hasSession())) return;
+  const result = await attemptLinkWithBackoff(guestId);
+  if (result === 'linked') markStatsChanged();
+  // 실패하면 게스트 id와 표시를 남긴다. 지우면 이 기기가 id를 잊어 게스트 기록을 다시 합칠 수 없다
+  if (result !== 'retryLater') {
+    localStorage.removeItem(PENDING_LINK_KEY);
+    localStorage.removeItem(GUEST_ID_KEY);
+  }
 }
 
 export function useGuestLink() {
   useEffect(() => {
-    const pendingLink = localStorage.getItem(PENDING_LINK_KEY);
-    if (!pendingLink) return;
+    // 이미 합치는 중이면 두 번 보내지 않는다 (StrictMode의 effect 두 번 실행, 다른 마운트)
+    if (linking || !localStorage.getItem(PENDING_LINK_KEY)) return;
 
     const guestId = localStorage.getItem(GUEST_ID_KEY);
-    localStorage.removeItem(PENDING_LINK_KEY);
     if (!guestId) {
+      localStorage.removeItem(PENDING_LINK_KEY);
       settle();
       return;
     }
 
     linking = true;
-    attemptLinkWithBackoff(guestId).then((linked) => {
-      if (linked) markStatsChanged();
-      localStorage.removeItem(GUEST_ID_KEY);
-      settle();
-    });
+    linkPendingGuest(guestId).finally(settle);
   }, []);
 }
