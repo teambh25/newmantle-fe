@@ -1,4 +1,4 @@
-// 로직: 공유 텍스트(날짜·게임 이름, 결과, 스파크라인, 시도 줄, 결과 문장, 도전 링크)와 공유 링크
+// 로직: 공유 텍스트(게임 이름과 결과, 날짜 설명 줄과 스파크라인, 시도 줄, 결과 문장, 도전 링크)와 공유 링크
 // 흐름을 쌓는 규칙은 src/hooks/useGameState.shareFlow.test.ts
 import { describe, expect, it } from "vitest";
 import type { SubmittedWord } from "@/utils/api";
@@ -37,8 +37,8 @@ function played(flow: ShareFlowEntry[], end: "solved" | "givenUp" = "solved"): S
 const text = (game: ShareGame, { streak = null as number | null, link = LINK as string | null } = {}) =>
   buildShareText({ gameDate: "2026-12-03", game, streak, link });
 const lines = (t: string) => t.split("\n");
-/** 날짜·게임 이름 다음 줄: 연속 일수 또는 오늘의 단어 결과 */
-const headline = (t: string) => lines(t)[1];
+/** 첫 줄: 게임 이름과 결과(연속 일수 또는 오늘의 단어 결과) */
+const headline = (t: string) => lines(t)[0];
 const tryIndex = (t: string) => lines(t).findIndex((l) => /번 시도/.test(l));
 const tryLine = (t: string) => lines(t)[tryIndex(t)];
 /** 시도 줄 다음 줄. 결과 문장이 없으면 빈 줄 */
@@ -156,12 +156,12 @@ describe("공유 텍스트", () => {
     expect(headline(text(played([500, "answer"])))).not.toMatch(/\d/);
   });
 
-  it("흐름 기록 없음 / 기록 속 제출 수가 시도 횟수와 다름 → 스파크라인 줄 없이 나머지는 그대로", () => {
+  it("흐름 기록 없음 / 기록 속 제출 수가 시도 횟수와 다름 → 날짜 설명 줄과 스파크라인 없이 나머지는 그대로", () => {
     const complete = played([500, { hint: 400 }, 105, "answer"]);
     const full = lines(text(complete));
     const sparkAt = full.findIndex((l) => BARS.test(l));
-    // 스파크라인과 그 위 빈 줄을 뺀 나머지
-    const withoutSpark = full.filter((_, i) => i !== sparkAt && i !== sparkAt - 1);
+    // 스파크라인, 바로 위 날짜 설명 줄, 그 위 빈 줄을 뺀 나머지
+    const withoutSpark = full.filter((_, i) => i < sparkAt - 2 || i > sparkAt);
 
     const unknown = { ...complete, shareFlow: null };
     const mismatched = { ...complete, shareFlow: [105, "answer"] as ShareFlowEntry[] };
@@ -188,7 +188,7 @@ describe("공유 텍스트", () => {
 });
 
 describe("공유 링크", () => {
-  it("어느 경우든 → 링크에 공유자 정보·게임 날짜·시도 횟수가 없고 utm_content=brag, 첫 줄에 게임 날짜, 텍스트에 입력한 단어가 없음", () => {
+  it("어느 경우든 → 링크에 공유자 정보·게임 날짜·시도 횟수가 없고 utm_content=brag, 스파크라인 설명 줄에 게임 날짜, 텍스트에 입력한 단어가 없음", () => {
     const link = buildShareLink("https://newmantle.kr");
     const params = new URL(link).searchParams;
     for (const key of ["sharer_type", "sharer_id", "game_date", "shared_attempts"]) expect(params.has(key)).toBe(false);
@@ -196,7 +196,8 @@ describe("공유 링크", () => {
 
     const game = played([150, { hint: 113 }, "consonant", 105, "answer"]);
     const t = buildShareText({ gameDate: "2026-12-03", game, streak: 3, link });
-    expect(lines(t)[0]).toContain("12월 3일");
+    const sparkAt = lines(t).findIndex((l) => BARS.test(l));
+    expect(lines(t)[sparkAt - 1]).toContain("12/3");
     expect(t).toContain(link);
     for (const w of game.submittedWords) expect(t).not.toContain(w.word);
   });

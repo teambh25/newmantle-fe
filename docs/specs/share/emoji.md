@@ -1,6 +1,6 @@
 # 공유 텍스트 예시와 깨짐 점검
 
-> 공유 텍스트가 실제로 어떻게 보이는지 예시와, 메신저·기기에서 깨지지 않는지 확인하는 메모. 규칙과 그 이유는 `decisions.md`(Dec-36~Dec-49)에 있다.
+> 공유 텍스트가 실제로 어떻게 보이는지 예시와, 메신저·기기에서 깨지지 않는지 확인하는 메모. 규칙과 그 이유는 `decisions.md`(Dec-36~Dec-52)에 있다.
 > 문구는 코드가 기준이다. 코드에서 문구를 바꾸면 이 예시는 달라질 수 있다.
 > 예시는 최근 7일 실제 게임 로그(11/26~12/2, 끝난 판 8,191개 중 32판)로 만든 출력이다. 연속 일수는 로그에 없어 임의로 넣었다.
 
@@ -8,9 +8,9 @@
 
 ### 회원, 12일 연속 · 힌트 7번 (가운데 생략)
 ```
-12월 3일 뉴맨틀
-12일 연속 성공 🌟
+[뉴맨틀] 12일 연속 성공 🌟
 
+12/3 플레이 기록
 ▁⋯💡▁💡▁💡▃▁💡▇▇▁▃▁🎯
 
 80번 시도 · 힌트 7회
@@ -22,9 +22,9 @@ https://newmantle.kr/?utm_source=newmantle&utm_medium=share&utm_campaign=game_co
 
 ### 회원, 첫날 · 힌트 안 씀 (116번)
 ```
-12월 3일 뉴맨틀
-1일 연속 성공
+[뉴맨틀] 1일 연속 성공
 
+12/3 플레이 기록
 ▁▁▁▁▁▁▂▂▂▁▂▁▁▇▅🎯
 
 116번 시도 · 힌트 X
@@ -33,9 +33,9 @@ https://newmantle.kr/?utm_source=newmantle&utm_medium=share&utm_campaign=game_co
 
 ### 게스트 · 힌트 안 씀 (31번)
 ```
-12월 3일 뉴맨틀
-오늘의 단어 맞추기 성공!
+[뉴맨틀] 오늘의 단어 맞추기 성공
 
+12/3 플레이 기록
 ▁▁▁▁▁▃▃▁▁▁▁▁▅▅▁🎯
 
 31번 시도 · 힌트 X
@@ -44,9 +44,9 @@ https://newmantle.kr/?utm_source=newmantle&utm_medium=share&utm_campaign=game_co
 
 ### 게스트 · 힌트 많이 + 초성 (가장 가까운 순위가 힌트)
 ```
-12월 3일 뉴맨틀
-오늘의 단어 맞추기 성공!
+[뉴맨틀] 오늘의 단어 맞추기 성공
 
+12/3 플레이 기록
 ▁⋯▁💡▂💡▂▃▃▃▃▂▅▅🔤🎯
 
 147번 시도 · 힌트 15회 · 초성 사용
@@ -55,9 +55,9 @@ https://newmantle.kr/?utm_source=newmantle&utm_medium=share&utm_campaign=game_co
 
 ### 짧은 판 (2번)
 ```
-12월 3일 뉴맨틀
-12일 연속 성공 🌟
+[뉴맨틀] 12일 연속 성공 🌟
 
+12/3 플레이 기록
 ▅🎯
 
 2번 시도 · 힌트 X
@@ -66,9 +66,9 @@ https://newmantle.kr/?utm_source=newmantle&utm_medium=share&utm_campaign=game_co
 
 ### 순위권 단어 없이 정답 (손으로 쓴 예시)
 ```
-12월 3일 뉴맨틀
-오늘의 단어 맞추기 성공!
+[뉴맨틀] 오늘의 단어 맞추기 성공
 
+12/3 플레이 기록
 ▁▁🎯
 
 3번 시도 · 힌트 X
@@ -77,9 +77,9 @@ https://newmantle.kr/?utm_source=newmantle&utm_medium=share&utm_campaign=game_co
 
 ### 포기
 ```
-12월 3일 뉴맨틀
-오늘의 단어 맞추기 실패...
+[뉴맨틀] 오늘의 단어 맞추기 실패
 
+12/3 플레이 기록
 ▁⋯▁▁▂▂▃▁▃▁💡▅💡▇▁🏳️
 
 420번 시도 · 힌트 2회
@@ -88,9 +88,9 @@ https://newmantle.kr/?utm_source=newmantle&utm_medium=share&utm_campaign=game_co
 
 ### 포기 · 힌트로 받은 순위까지
 ```
-12월 3일 뉴맨틀
-오늘의 단어 맞추기 실패...
+[뉴맨틀] 오늘의 단어 맞추기 실패
 
+12/3 플레이 기록
 ▁⋯▁▁▁▁▁▁▁▁💡▁💡▁🔤🏳️
 
 14번 시도 · 힌트 15회 · 초성 사용
@@ -99,9 +99,9 @@ https://newmantle.kr/?utm_source=newmantle&utm_medium=share&utm_campaign=game_co
 
 ### 링크를 뺐을 때
 ```
-12월 3일 뉴맨틀
-오늘의 단어 맞추기 성공!
+[뉴맨틀] 오늘의 단어 맞추기 성공
 
+12/3 플레이 기록
 ▁▁▁▁▁▃▃▁▁▁▁▁▅▅▁🎯
 
 31번 시도 · 힌트 X

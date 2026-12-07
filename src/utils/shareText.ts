@@ -1,4 +1,4 @@
-// 공유 텍스트: 날짜·게임 이름, 결과, 스파크라인, 시도 줄과 결과 문장, 도전 문장과 링크. classic·excel이 같이 쓴다
+// 공유 텍스트: 게임 이름과 결과, 날짜 설명 줄과 스파크라인, 시도 줄과 결과 문장, 도전 문장과 링크. classic·excel이 같이 쓴다
 import type { SubmittedWord } from "@/utils/api";
 import type { GameData, ShareFlowEntry } from "@/hooks/useGameState";
 
@@ -86,11 +86,11 @@ function streakEmoji(days: number): string {
   return "";
 }
 
-/** 연속 일수가 있으면 일수, 없으면(게스트, 포기, 못 받음) 오늘의 단어 결과 한 문장 */
+/** 첫 줄. 연속 일수가 있으면 일수, 없으면(게스트, 포기, 못 받음) 오늘의 단어 결과 한 문장 */
 function outcomeLine(outcome: Outcome, streak: number | null): string {
   // 포기한 날은 연속이 끊겨 일수를 붙이지 않는다
-  if (outcome === "solved" && streak !== null) return `${streak}일 연속 성공${streakEmoji(streak)}`;
-  return outcome === "solved" ? "오늘의 단어 맞추기 성공!" : "오늘의 단어 맞추기 실패...";
+  if (outcome === "solved" && streak !== null) return `[뉴맨틀] ${streak}일 연속 성공${streakEmoji(streak)}`;
+  return outcome === "solved" ? "[뉴맨틀] 오늘의 단어 맞추기 성공" : "[뉴맨틀] 오늘의 단어 맞추기 실패";
 }
 
 /** 일반 힌트 횟수는 초성을 빼고 센다 */
@@ -130,11 +130,14 @@ interface ShareTextInput {
 /** 입력한 단어는 넣지 않는다 */
 export function buildShareText({ gameDate, game, streak, link }: ShareTextInput): string {
   const outcome: Outcome = game.givenUp ? "givenUp" : "solved";
-  const [, month, day] = gameDate.split("-").map(Number);
-  const lines = [`${month}월 ${day}일 뉴맨틀`, outcomeLine(outcome, streak)];
+  const lines = [outcomeLine(outcome, streak)];
 
+  // 막대와 이모지만 있으면 무엇인지 알 수 없어 날짜와 함께 설명 줄을 둔다
   const flow = completeFlow(game);
-  if (flow) lines.push("", sparkline(flow, outcome));
+  if (flow) {
+    const [, month, day] = gameDate.split("-").map(Number);
+    lines.push("", `${month}/${day} 플레이 기록`, sparkline(flow, outcome));
+  }
 
   lines.push("", tryLine(game));
   const result = resultLine(outcome, bestRank(game));
