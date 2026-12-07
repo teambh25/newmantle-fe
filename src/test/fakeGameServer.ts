@@ -2,7 +2,8 @@
 // 응답 형태는 docs/api/game-v2.md 기준. 앱 내부 함수가 아니라 HTTP 경계에서 가로채므로
 // API 클라이언트 구현이 바뀌어도 테스트는 그대로 쓸 수 있다.
 
-export type RequestKind = "guess" | "hint" | "give-up" | "stats";
+/** stats: 개인 통계(`/v2/stats?start_date&end_date`), stats-link: 게스트 기록 합치기, sharer-stats: 공유자 일별 통계 */
+export type RequestKind = "guess" | "hint" | "give-up" | "stats" | "stats-link" | "sharer-stats";
 
 export interface RecordedRequest {
   kind: RequestKind;
@@ -136,7 +137,9 @@ class FakeGameServer {
     m = path.match(/^\/v2\/quizzes\/[^/]*\/hint\/(-?\d+)$/);
     if (m) return { kind: "hint", path, rank: Number(m[1]) };
     if (/^\/v2\/quizzes\/[^/]*\/give-up$/.test(path)) return { kind: "give-up", path };
-    if (path.startsWith("/v2/stats")) return { kind: "stats", path };
+    if (path === "/v2/stats/link") return { kind: "stats-link", path };
+    if (path.startsWith("/v2/stats?")) return { kind: "stats", path };
+    if (path.startsWith("/v2/stats/")) return { kind: "sharer-stats", path };
     throw new Error(`fakeGameServer: 알 수 없는 요청 ${path}`);
   }
 
@@ -156,6 +159,19 @@ class FakeGameServer {
       case "give-up":
         return ANSWER;
       case "stats":
+        return {
+          calendar: [],
+          summary: {
+            total_success_days: 0,
+            current_streak: 0,
+            max_streak: 0,
+            avg_guess_when_correct: 0,
+            avg_hints_when_correct: 0,
+          },
+        };
+      case "stats-link":
+        return null;
+      case "sharer-stats":
         return { hint_count: 0 };
     }
   }

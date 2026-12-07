@@ -18,6 +18,7 @@ import {
   WORD_SUBMITTED_LOGGED_KEY,
 } from "@/utils/analytics";
 import { triggerConfetti } from "@/utils/confetti";
+import { markStatsChanged } from "@/utils/statsCache";
 import { getKSTDateString, toLegacyDateString } from "@/utils/date";
 import { compareByRank, getNextHintRank, getTopRank, isHintDisabled } from "@/utils/gameRules";
 
@@ -278,6 +279,7 @@ export function useGameState(gameDate: string, { onRequestError }: GameStateOpti
 
       // 이미 끝난 게임(정답 후·포기 후)의 추가 제출은 solved가 아니다
       const solved = newWord.correct && !gameState.gameCompleted && !gameState.givenUp;
+      if (solved) markStatsChanged();
       return solved ? { solved } : {}; // success
     } catch (error) {
       if (error instanceof Error) {
@@ -414,6 +416,7 @@ export function useGameState(gameDate: string, { onRequestError }: GameStateOpti
           solvedAttempts: prev.solvedAttempts ?? currentAttempts,
         };
       });
+      markStatsChanged();
       logEvent("Game Given Up", {
         quiz_date: gameDate,
         attempts: gameState.attempts,
