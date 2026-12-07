@@ -136,7 +136,7 @@ export function buildShareText({ gameDate, game, streak, link }: ShareTextInput)
   const flow = completeFlow(game);
   if (flow) {
     const [, month, day] = gameDate.split("-").map(Number);
-    lines.push("", `${month}/${day} 플레이 기록`, sparkline(flow, outcome));
+    lines.push("", `${month}월 ${day}일 플레이 기록`, sparkline(flow, outcome));
   }
 
   lines.push("", tryLine(game));

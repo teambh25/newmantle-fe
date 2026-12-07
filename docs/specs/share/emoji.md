@@ -10,7 +10,7 @@
 ```
 [뉴맨틀] 12일 연속 성공 🌟
 
-12/3 플레이 기록
+12월 3일 플레이 기록
 ▁⋯💡▁💡▁💡▃▁💡▇▇▁▃▁🎯
 
 80번 시도 · 힌트 7회
@@ -24,7 +24,7 @@ https://newmantle.kr/?utm_source=newmantle&utm_medium=share&utm_campaign=game_co
 ```
 [뉴맨틀] 1일 연속 성공
 
-12/3 플레이 기록
+12월 3일 플레이 기록
 ▁▁▁▁▁▁▂▂▂▁▂▁▁▇▅🎯
 
 116번 시도 · 힌트 X
@@ -35,7 +35,7 @@ https://newmantle.kr/?utm_source=newmantle&utm_medium=share&utm_campaign=game_co
 ```
 [뉴맨틀] 오늘의 단어 맞추기 성공
 
-12/3 플레이 기록
+12월 3일 플레이 기록
 ▁▁▁▁▁▃▃▁▁▁▁▁▅▅▁🎯
 
 31번 시도 · 힌트 X
@@ -46,7 +46,7 @@ https://newmantle.kr/?utm_source=newmantle&utm_medium=share&utm_campaign=game_co
 ```
 [뉴맨틀] 오늘의 단어 맞추기 성공
 
-12/3 플레이 기록
+12월 3일 플레이 기록
 ▁⋯▁💡▂💡▂▃▃▃▃▂▅▅🔤🎯
 
 147번 시도 · 힌트 15회 · 초성 사용
@@ -57,7 +57,7 @@ https://newmantle.kr/?utm_source=newmantle&utm_medium=share&utm_campaign=game_co
 ```
 [뉴맨틀] 12일 연속 성공 🌟
 
-12/3 플레이 기록
+12월 3일 플레이 기록
 ▅🎯
 
 2번 시도 · 힌트 X
@@ -68,7 +68,7 @@ https://newmantle.kr/?utm_source=newmantle&utm_medium=share&utm_campaign=game_co
 ```
 [뉴맨틀] 오늘의 단어 맞추기 성공
 
-12/3 플레이 기록
+12월 3일 플레이 기록
 ▁▁🎯
 
 3번 시도 · 힌트 X
@@ -79,7 +79,7 @@ https://newmantle.kr/?utm_source=newmantle&utm_medium=share&utm_campaign=game_co
 ```
 [뉴맨틀] 오늘의 단어 맞추기 실패
 
-12/3 플레이 기록
+12월 3일 플레이 기록
 ▁⋯▁▁▂▂▃▁▃▁💡▅💡▇▁🏳️
 
 420번 시도 · 힌트 2회
@@ -90,7 +90,7 @@ https://newmantle.kr/?utm_source=newmantle&utm_medium=share&utm_campaign=game_co
 ```
 [뉴맨틀] 오늘의 단어 맞추기 실패
 
-12/3 플레이 기록
+12월 3일 플레이 기록
 ▁⋯▁▁▁▁▁▁▁▁💡▁💡▁🔤🏳️
 
 14번 시도 · 힌트 15회 · 초성 사용
@@ -101,7 +101,7 @@ https://newmantle.kr/?utm_source=newmantle&utm_medium=share&utm_campaign=game_co
 ```
 [뉴맨틀] 오늘의 단어 맞추기 성공
 
-12/3 플레이 기록
+12월 3일 플레이 기록
 ▁▁▁▁▁▃▃▁▁▁▁▁▅▅▁🎯
 
 31번 시도 · 힌트 X

@@ -197,7 +197,7 @@ describe("공유 링크", () => {
     const game = played([150, { hint: 113 }, "consonant", 105, "answer"]);
     const t = buildShareText({ gameDate: "2026-12-03", game, streak: 3, link });
     const sparkAt = lines(t).findIndex((l) => BARS.test(l));
-    expect(lines(t)[sparkAt - 1]).toContain("12/3");
+    expect(lines(t)[sparkAt - 1]).toContain("12월 3일");
     expect(t).toContain(link);
     for (const w of game.submittedWords) expect(t).not.toContain(w.word);
   });
