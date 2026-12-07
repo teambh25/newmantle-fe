@@ -19,7 +19,6 @@ import { useGameDate } from "@/hooks/useGameDate";
 import { excelFileName } from "@/utils/date";
 import HintButton from "../HintButton";
 import GiveUpButton from "../GiveUpButton";
-import CompetitiveBar from "@/components/CompetitiveBar";
 
 /** 기록 아래 빈 행 수 */
 const SHEET_FILLER_ROWS = 30;
@@ -50,9 +49,9 @@ export default function NewMantleForm({ showProgressViewTooltip = false, onProgr
     requestError,
     clearRequestError,
   } = useGameScreen(gameDate, "excel", barMode ? "bar" : "card");
-  const { sharedAttempts, sharerHintCount, isLoadingSharerStats, share } = useShareLink({
+  const { share } = useShareLink({
     gameDate,
-    attempts: gameLogic.correctAttempts,
+    game: gameLogic,
   });
 
   useEffect(() => {
@@ -84,7 +83,6 @@ export default function NewMantleForm({ showProgressViewTooltip = false, onProgr
   if (resultRow !== null) row += resultRowCount(result.answer);
   const feedbackRow = showResult && feedbackOpen ? row++ : null;
   const chartRow = !showResult && !barMode && viewReady ? row++ : null;
-  const competitiveRow = sharedAttempts !== null ? row++ : null;
   const headerRow = row++;
   const topBarRow = barMode && viewReady ? row++ : null;
   const historyStart = row;
@@ -143,22 +141,6 @@ export default function NewMantleForm({ showProgressViewTooltip = false, onProgr
           words={gameLogic.submittedWords}
           end={board.end}
         />
-      )}
-
-      {competitiveRow !== null && sharedAttempts !== null && (
-        <div className="excel-row">
-          <div className="sheet-cell-header">{competitiveRow}</div>
-          <div className="excel-cell col-span-4 p-0 bg-white border-b border-[#d4d4d4]">
-            <CompetitiveBar
-              currentAttempts={result.attempts}
-              sharedAttempts={sharedAttempts}
-              sharedHintCount={sharerHintCount}
-              isLoadingSharerStats={isLoadingSharerStats}
-              theme="excel"
-              gameCompleted={result.over}
-            />
-          </div>
-        </div>
       )}
 
       {/* 리본 글꼴·크기 칸 자리의 시도 횟수 (Dec-59) */}

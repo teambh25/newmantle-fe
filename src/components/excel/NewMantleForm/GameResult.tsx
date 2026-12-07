@@ -61,7 +61,7 @@ export function GameResult({ startRow, givenUp, attempts, answer, onShare, feedb
       <Row row={row++} label="공유" valueClass={LINK_CELL}>
         <button type="button" onClick={onShare} className={LINK}>
           <Share2 size={12} className="shrink-0" aria-hidden="true" />
-          링크 복사
+          오늘 기록 보내기
         </button>
       </Row>
       <Row row={row++} label="피드백" valueClass={LINK_CELL}>

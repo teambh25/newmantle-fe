@@ -60,6 +60,7 @@ const pretendard = localFont({
 
 export function generateMetadata(): Metadata {
   return {
+    metadataBase: new URL("https://www.newmantle.kr"),
     title: "뉴맨틀",
     description: "단어 맞히기 게임",
     openGraph: {
