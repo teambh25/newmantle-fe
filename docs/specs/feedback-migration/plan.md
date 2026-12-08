@@ -43,7 +43,7 @@
 ## 2. Scope
 - In:
   - Apps Script 웹앱: 새 스프레드시트 파일에 행 추가, 디스코드 알림, 내부 오류 시 디스코드 오류 메시지 (Dec-5, Dec-6, Dec-12)
-  - Apps Script 코드를 저장소에 파일로 둔다 (Dec-13)
+  - Apps Script 코드를 저장소에 파일로 두고 clasp로 올린다 (Dec-13, Dec-23)
   - `useFeedback`의 전송을 Apps Script로 바꾸고, 응답을 기다리지 않게 한다 (Dec-2, Dec-3)
   - 전송 실패(오류 응답, 네트워크 오류)를 Sentry로 보낸다 (Dec-4, Dec-19)
   - 오프라인이면 보내기 전에 막는다 (Dec-20, Dec-21)

@@ -2,14 +2,19 @@
  * 뉴맨틀 피드백 웹앱 (docs/specs/feedback-migration)
  * 브라우저가 보낸 피드백 한 건을 시트에 한 행으로 적고, 디스코드로 알린다.
  *
- * 배포 (저장소의 이 파일이 원본이다. 편집기에서 고치지 말고 여기서 고쳐 붙여 넣는다, Dec-13)
+ * 처음 만들 때 (편집기에서)
  * 1. 새 스프레드시트 파일을 만들고 탭 이름을 SHEET_NAME으로 바꾼다. 1행에 HEADERS 값을 적는다 (순서·추가 컬럼은 자유)
  *    처리 완료는 DONE_HEADER 이름의 컬럼을 두면 새 행마다 빈 체크박스가 들어간다. 체크박스를 아래로 미리 깔아 두지 않는다 (새 행이 그 아래에 붙는다)
  * 2. 파일 → 설정 → 일반 → 시간대를 "(GMT+09:00) 서울"로 둔다 (received_at 표시용)
- * 3. 확장 프로그램 → Apps Script에 이 파일 내용을 붙여 넣는다
+ * 3. 확장 프로그램 → Apps Script를 열고, 프로젝트 설정의 스크립트 ID를 이 폴더 .clasp.json에 적는다
  * 4. 프로젝트 설정 → 스크립트 속성에 DISCORD_WEBHOOK_URL을 넣는다 (저장소에 두지 않는다, Dec-6)
- * 5. 배포 → 새 배포 → 웹앱. 실행 계정: 나, 액세스: 모든 사용자
- *    코드를 고친 뒤에는 "배포 관리"에서 기존 배포의 버전을 올린다. 새 배포를 만들면 URL이 바뀐다
+ * 5. 아래 "코드 올리기"를 한 뒤, 배포 → 새 배포 → 웹앱. 실행 계정: 나, 액세스: 모든 사용자
+ *
+ * 코드 올리기 (이 폴더의 파일이 원본이다. 편집기에서 고치지 않는다, Dec-23)
+ * - 처음 한 번: npx @google/clasp login (시트를 소유한 계정, 동의 화면의 권한을 모두 체크)
+ * - 이 폴더에서: npx @google/clasp push → 편집기 코드를 이 폴더 내용으로 덮어쓴다
+ * - 이어서: npx @google/clasp create-deployment -i <배포 ID> -d "<바꾼 내용>"
+ *   배포 ID는 .env NEXT_PUBLIC_FEEDBACK_URL의 /macros/s/ 뒤 값이다. -i 없이 배포하면 새 배포가 생겨 URL이 바뀐다
  *
  * 요청: POST, Content-Type text/plain, 본문은 JSON 문자열 (Dec-2)
  *   { feedback, quiz_date, game_status, user_type, subject_id }
