@@ -109,7 +109,7 @@
 - 완료 기준:
   - 4. Verification의 해당 화면 테스트가 통과하고, `npm test`, `npm run lint`, `npm run build`가 통과한다
   - 고친 `Code.gs`가 배포되고 Apps Script 확인의 원문 로그 항목이 통과한다
-- 진행상황: [~] 진행 중 (2026-12-08) — 테스트 작성·실패 확인, 구현, `npm test`·`npm run lint`·`tsc`·`npm run build` 통과. 남은 것: `Code.gs` 배포와 원문 로그 확인, 오프라인 화면 확인
+- 진행상황: [~] 진행 중 (2026-12-08) — 테스트 작성·실패 확인, 구현, `npm test`·`npm run lint`·`tsc`·`npm run build` 통과. `Code.gs` 배포(2026-12-08, 기존 배포 버전 4, 이번에는 clasp로 올림), 형식이 틀린 요청에 `{ ok: false }` 응답 확인. 남은 것: 실행 기록의 원문 로그 확인, 오프라인 화면 확인
 
 ## 4. Verification
 - 테스트 방식은 CLAUDE.md의 Testing 규칙을 따른다. 화면 테스트는 `src/app/feedback.test.tsx`를 고친다
