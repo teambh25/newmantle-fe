@@ -57,7 +57,7 @@ const Cell = ({ level, className }: { level: Level; className?: string }) => {
 type BubbleAnchor = { top: number; right: number } | null;
 
 export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range }) => {
-  const { weeks, endDate: today } = range;
+  const { weeks, today } = range;
   const statusByDate = new Map(calendar.map((e) => [e.date, e.status]));
   const [dismissed, setDismissed] = useState(false);
   // 서버에 오늘 기록이 있으면(장애일 포함) 채울 칸이 없으므로 띄우지 않는다

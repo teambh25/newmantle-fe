@@ -15,11 +15,11 @@ const CYCLE: (CalendarStatus | null)[] = [
 
 /** 오늘을 뺀 범위에 단계가 고루 섞인 가짜 기록. 오늘에서 3·12일 전은 장애일 */
 function fakeCalendar(): CalendarEntry[] {
-  const { weeks, endDate } = calendarRange();
-  const outages = new Set([3, 12].map((n) => format(addDays(parseISO(endDate), -n), "yyyy-MM-dd")));
+  const { weeks, today } = calendarRange();
+  const outages = new Set([3, 12].map((n) => format(addDays(parseISO(today), -n), "yyyy-MM-dd")));
   return weeks
     .flat()
-    .filter((d) => d >= STATS_START && d < endDate)
+    .filter((d) => d >= STATS_START && d < today)
     .flatMap((date, i): CalendarEntry[] => {
       if (outages.has(date)) return [{ date, status: "OUTAGE" }];
       const status = CYCLE[(i * 7) % CYCLE.length];
@@ -35,7 +35,7 @@ export default function DevCalendarPage() {
 
   const calendar = fakeCalendar();
   const range = calendarRange();
-  const today = range.endDate;
+  const today = range.today;
   return (
     <main className="mx-auto w-full max-w-2xl space-y-8 p-4 sm:p-6 md:p-8">
       <section className="space-y-2" data-scene="no-record">

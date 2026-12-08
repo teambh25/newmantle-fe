@@ -9,7 +9,7 @@ describe("캘린더 범위", () => {
     const range = calendarRange();
 
     expect(range.startDate).toBe("2025-12-07");
-    expect(range.endDate).toBe("2026-12-08");
+    expect(range.today).toBe("2026-12-08");
     expect(range.weeks).toHaveLength(53);
     expect(range.weeks[0]).toEqual([
       "2025-12-07", "2025-12-08", "2025-12-09", "2025-12-10", "2025-12-11", "2025-12-12", "2025-12-13",
@@ -37,7 +37,7 @@ describe("캘린더 범위", () => {
     setClock("UTC", "2026-12-07T16:00:00Z");
     const range = calendarRange();
 
-    expect(range.endDate).toBe("2026-12-08");
+    expect(range.today).toBe("2026-12-08");
     expect(range.weeks.at(-1)?.at(-1)).toBe("2026-12-08");
   });
 });
