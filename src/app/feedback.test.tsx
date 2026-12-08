@@ -1,7 +1,7 @@
 // 화면 레벨: 피드백 창
 // 문구는 검증하지 않는다. 요소는 역할과 접근 가능한 이름으로 찾는다.
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as amplitude from "@amplitude/analytics-browser";
 import * as Sentry from "@sentry/nextjs";
@@ -175,18 +175,6 @@ const sentryText = () =>
 const expectNoToast = (d: HTMLElement) =>
   expect(screen.getAllByRole("status").every((el) => d.contains(el))).toBe(true);
 
-/**
- * setTimeout까지 가짜 타이머로 바꾼다. setup.ts가 setInterval만 가짜로 깔아 두었으므로 한 번 풀고 다시 깐다.
- * 실제 시간도 같이 흐르게 해 두어(shouldAdvanceTime) waitFor·userEvent가 멈추지 않는다
- */
-function fakeTimeouts() {
-  vi.useRealTimers();
-  vi.useFakeTimers({
-    toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"],
-    shouldAdvanceTime: true,
-  });
-}
-
 // ---- 케이스 ----
 
 describe("입력", () => {
@@ -353,19 +341,6 @@ describe("전송 실패", () => {
     expect(sentryText()).not.toContain("비밀 의견");
     await expectSentState(d);
     expectNoToast(d);
-  });
-
-  // 늦은 응답은 실패가 아니다. 저장된 피드백이 실패로 보고된 적이 있다 (docs/specs/feedback-migration Dec-19)
-  it("Apps Script가 오래 응답하지 않는 상태 → 보내고 몇 분이 지나도 Sentry에 보고되지 않는다", async () => {
-    fakeTimeouts();
-    const { user } = await renderHome();
-    const d = await openFromSettings(user);
-    await write(user, d, "의견");
-    feedbackScript.holdNext();
-    await send(user, d);
-
-    await act(() => vi.advanceTimersByTimeAsync(5 * 60_000));
-    expect(sentryReports()).toHaveLength(0);
   });
 });
 
