@@ -6,6 +6,7 @@ import userEvent from "@testing-library/user-event";
 import Home from "./page";
 import { notifications } from "@/static/notifications";
 import { ANSWER, gameServer } from "@/test/fakeGameServer";
+import { useTouchDevice } from "@/test/device";
 import { getLatestNotification } from "@/utils/notifications";
 
 // 로그인 여부를 케이스마다 바꾼다 (기본: 비로그인)
@@ -132,7 +133,8 @@ describe("공유", () => {
     Reflect.deleteProperty(navigator, "share");
   });
 
-  it("정답 후 공유 행 → classic과 같은 공유 텍스트 하나가 공유 시트로 넘어감", async () => {
+  it("터치 기기, 정답 후 공유 행 → classic과 같은 공유 텍스트 하나가 공유 시트로 넘어감", async () => {
+    useTouchDevice();
     const share = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "share", { value: share, configurable: true });
     const { user } = await renderExcelHome();

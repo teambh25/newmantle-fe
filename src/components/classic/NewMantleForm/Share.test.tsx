@@ -1,4 +1,4 @@
-// 화면 레벨: 결과창 공유하기 → 공유 시트 / 클립보드로 공유 텍스트 하나, 링크 포함 설정, 예전 대결 링크 안내
+// 화면 레벨: 결과창 공유하기 → 터치 기기는 공유 시트, PC는 클립보드로 공유 텍스트 하나, 링크 포함 설정, 예전 대결 링크 안내
 // 텍스트 내용(헤드라인·스파크라인 등)은 src/utils/shareText.test.ts에서 본다. 여기서는 전달 경로·연결·이벤트만
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, renderHook, screen, waitFor, within } from "@testing-library/react";
@@ -6,6 +6,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { amplitudeEvents, GAME_DATE } from "@/test/gameHarness";
 import { ANSWER, gameServer } from "@/test/fakeGameServer";
 import { setup, submitWord, input, findResultDialog } from "@/test/formHarness";
+import { useTouchDevice } from "@/test/device";
 
 // 회원 흐름만 로그인 세션을 준다. 나머지는 게스트
 const auth = vi.hoisted(() => ({ session: null as null | { access_token: string; user: { id: string } } }));
@@ -43,7 +44,8 @@ async function solve(stub: () => void) {
 const shareButton = (result: HTMLElement) => within(result).getByRole("button", { name: /공유/ });
 
 describe("공유하기", () => {
-  it("게스트, 공유 시트가 있음, 정답 후 → 공유하기 → 공유 시트에 텍스트 하나만 넘어가고(링크는 텍스트 안), 연속 일수가 없고, Result Shared가 native_share로 나감", async () => {
+  it("게스트, 터치 기기, 공유 시트가 있음, 정답 후 → 공유하기 → 공유 시트에 텍스트 하나만 넘어가고(링크는 텍스트 안), 연속 일수가 없고, Result Shared가 native_share로 나감", async () => {
+    useTouchDevice();
     const share = vi.fn().mockResolvedValue(undefined);
     const { user, result } = await solve(() => stubNavigator("share", share));
     await user.click(shareButton(result));
@@ -59,9 +61,27 @@ describe("공유하기", () => {
     );
   });
 
+  it("PC, 공유 시트가 있음, 정답 후 → 공유하기 → 공유 시트를 부르지 않고 같은 텍스트가 클립보드에 복사되고 Result Shared가 text_copy로 나감", async () => {
+    const share = vi.fn().mockResolvedValue(undefined);
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    const { user, result } = await solve(() => {
+      stubNavigator("share", share);
+      stubNavigator("clipboard", { writeText });
+    });
+    await user.click(shareButton(result));
+
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
+    expect(share).not.toHaveBeenCalled();
+    expect(writeText.mock.calls[0][0]).toContain("utm_content=brag");
+    await waitFor(() =>
+      expect(amplitudeEvents("Result Shared")).toEqual([expect.objectContaining({ method: "text_copy", link_included: true })])
+    );
+  });
+
   it("로그인 회원, 정답 후 연속 일수를 받음 → 공유하기 → 넘어간 텍스트에 연속 일수가 들어감", async () => {
     auth.session = { access_token: "test-token", user: { id: "user-1" } };
     gameServer.setStreak(12);
+    useTouchDevice();
     const share = vi.fn().mockResolvedValue(undefined);
     const { user, result } = await solve(() => stubNavigator("share", share));
     expect(gameServer.count("streak")).toBe(1);
@@ -71,7 +91,8 @@ describe("공유하기", () => {
     expect(share.mock.calls[0][0].text).toMatch(/12일 연속/);
   });
 
-  it("공유 시트가 없음 → 공유하기 → 같은 텍스트가 클립보드에 복사되고 Result Shared가 text_copy로 나감", async () => {
+  it("터치 기기, 공유 시트가 없음 → 공유하기 → 같은 텍스트가 클립보드에 복사되고 Result Shared가 text_copy로 나감", async () => {
+    useTouchDevice();
     const writeText = vi.fn().mockResolvedValue(undefined);
     const { user, result } = await solve(() => stubNavigator("clipboard", { writeText }));
     await user.click(shareButton(result));
@@ -81,7 +102,8 @@ describe("공유하기", () => {
     await waitFor(() => expect(amplitudeEvents("Result Shared")).toEqual([expect.objectContaining({ method: "text_copy" })]));
   });
 
-  it("공유 시트가 실패(취소 아님) → 공유하기 → 같은 텍스트가 클립보드에 복사됨", async () => {
+  it("터치 기기, 공유 시트가 실패(취소 아님) → 공유하기 → 같은 텍스트가 클립보드에 복사됨", async () => {
+    useTouchDevice();
     const share = vi.fn().mockRejectedValue(new DOMException("blocked", "NotAllowedError"));
     const writeText = vi.fn().mockResolvedValue(undefined);
     const { user, result } = await solve(() => {
@@ -97,6 +119,7 @@ describe("공유하기", () => {
   it("링크 포함 설정이 꺼져 있음 → 공유하기 → 링크 없는 텍스트가 넘어가고 Result Shared에 링크 포함 여부가 실림", async () => {
     // 설정창 개편 전이라 끄는 화면이 없다. 설정창이 생기면 그 화면에서 끄는 흐름으로 바꾼다
     localStorage.setItem("newmantle_share_include_link", "0");
+    useTouchDevice();
     const share = vi.fn().mockResolvedValue(undefined);
     const { user, result } = await solve(() => stubNavigator("share", share));
     await user.click(shareButton(result));
