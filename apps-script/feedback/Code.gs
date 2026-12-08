@@ -8,6 +8,7 @@
  * 2. 파일 → 설정 → 일반 → 시간대를 "(GMT+09:00) 서울"로 둔다 (received_at 표시용)
  * 3. 확장 프로그램 → Apps Script를 열고, 프로젝트 설정의 스크립트 ID를 이 폴더 .clasp.json에 적는다
  * 4. 프로젝트 설정 → 스크립트 속성에 DISCORD_WEBHOOK_URL을 넣는다 (저장소에 두지 않는다, Dec-6)
+ *    프로젝트 설정 → Google Cloud Platform 프로젝트에 표준 GCP 프로젝트 번호를 넣는다 (로그를 보려면 필요, Dec-24)
  * 5. 아래 "코드 올리기"를 한 뒤, 배포 → 새 배포 → 웹앱. 실행 계정: 나, 액세스: 모든 사용자
  *
  * 코드 올리기 (이 폴더의 파일이 원본이다. 편집기에서 고치지 않는다, Dec-23)
@@ -21,8 +22,8 @@
  * 응답: { "ok": true } 또는 { "ok": false }. 프론트는 ok가 아니면 Sentry로 보고한다 (Dec-4)
  *
  * 시트에 없는 피드백 되찾기 (Dec-22)
- * Sentry나 디스코드로 실패 알림이 오면, 편집기 → 실행 기록에서 그 시각의 doPost를 열어 "받은 요청" 로그의 원문을 시트에 옮겨 적는다.
- * 실행 기록은 보관 기간이 정해져 있어 알림을 받으면 바로 옮긴다
+ * Sentry나 디스코드로 실패 알림이 오면, 연결된 GCP 프로젝트의 로그 탐색기에서 그 시각의 "받은 요청" 로그를 찾아 원문을 시트에 옮겨 적는다.
+ * 편집기의 실행 기록에는 익명 요청의 로그가 보이지 않는다 (Dec-24). 로그 보관 기간(기본 30일)이 지나기 전에 옮긴다
  */
 
 const SHEET_NAME = "feedback";
@@ -69,8 +70,8 @@ function doPost(e) {
 }
 
 /**
- * 저장에 실패하거나 형식에서 거절돼도 본문을 되찾을 수 있게, 검증 전에 원문을 실행 기록에 남긴다.
- * 실행 기록은 소유자만 본다. 실행이 강제로 끝나도 남도록 맨 앞에서 남긴다 (Dec-22)
+ * 저장에 실패하거나 형식에서 거절돼도 본문을 되찾을 수 있게, 검증 전에 원문을 로그에 남긴다.
+ * 로그는 GCP 프로젝트 권한이 있는 사람만 본다. 실행이 강제로 끝나도 남도록 맨 앞에서 남긴다 (Dec-22)
  */
 function logRequest(e) {
   const contents = e && e.postData ? String(e.postData.contents) : null;
@@ -108,7 +109,7 @@ function parseInput(e) {
   };
 }
 
-/** 거절 이유는 Apps Script 실행 기록에만 남긴다. 원문은 logRequest가 이미 남겼다 */
+/** 거절 이유는 로그(GCP 로그 탐색기)에만 남긴다. 원문은 logRequest가 이미 남겼다 */
 function reject(reason) {
   console.warn("요청 거절: " + reason);
   return null;
@@ -174,7 +175,7 @@ function formatNotification(input) {
   return message.length > DISCORD_MAX_LENGTH ? message.slice(0, DISCORD_MAX_LENGTH - 1) + "…" : message;
 }
 
-/** 실패해도 던지지 않는다. 원인은 Apps Script 실행 기록에서 본다 */
+/** 실패해도 던지지 않는다. 원인은 GCP 로그 탐색기에서 본다 */
 function notifyDiscord(content) {
   const url = PropertiesService.getScriptProperties().getProperty("DISCORD_WEBHOOK_URL");
   if (!url) {
