@@ -44,7 +44,7 @@ const OVERVIEW: StatOverviewResp = {
 };
 
 describe("통계 화면", () => {
-  it("KST 오늘 2026-12-08 → 조회 범위는 캘린더 첫 칸 2025-12-07 ~ 2026-12-08", async () => {
+  it("KST 오늘 2026-12-08 → 조회 시작일은 캘린더 첫 칸 2025-12-07, 종료일은 보내지 않음", async () => {
     setClock("Asia/Seoul", "2026-12-08T05:00:00Z");
     const statsUrls: string[] = [];
     vi.stubGlobal(
@@ -65,7 +65,7 @@ describe("통계 화면", () => {
     await waitFor(() => expect(statsUrls.some((u) => u.includes("/v2/stats"))).toBe(true));
     const url = new URL(statsUrls.find((u) => u.includes("/v2/stats"))!, "http://localhost");
     expect(url.searchParams.get("start_date")).toBe("2025-12-07");
-    expect(url.searchParams.get("end_date")).toBe("2026-12-08");
+    expect(url.searchParams.has("end_date")).toBe(false);
   });
 });
 

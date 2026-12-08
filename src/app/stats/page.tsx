@@ -62,7 +62,7 @@ export default function StatsPage() {
   // 통계는 게임 종료·기록 합치기·날짜 변경 때만 바뀌므로 시간으로 만료하지 않고, 그 표시와 날짜를 키에 넣는다
   const { data: overview, isLoading: overviewLoading, error: queryError } = useQuery({
     queryKey: ["statsOverview", userId, endDate, statsChangedMarker()],
-    queryFn: () => fetchStatsOverview(startDate, endDate),
+    queryFn: () => fetchStatsOverview(startDate),
     enabled: !!userId,
     staleTime: Infinity,
     gcTime: Infinity,
