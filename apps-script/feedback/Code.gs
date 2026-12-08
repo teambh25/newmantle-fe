@@ -14,11 +14,17 @@
  * 요청: POST, Content-Type text/plain, 본문은 JSON 문자열 (Dec-2)
  *   { feedback, quiz_date, game_status, user_type, subject_id }
  * 응답: { "ok": true } 또는 { "ok": false }. 프론트는 ok가 아니면 Sentry로 보고한다 (Dec-4)
+ *
+ * 시트에 없는 피드백 되찾기 (Dec-22)
+ * Sentry나 디스코드로 실패 알림이 오면, 편집기 → 실행 기록에서 그 시각의 doPost를 열어 "받은 요청" 로그의 원문을 시트에 옮겨 적는다.
+ * 실행 기록은 보관 기간이 정해져 있어 알림을 받으면 바로 옮긴다
  */
 
 const SHEET_NAME = "feedback";
 const MAX_LENGTH = 500;
 const DISCORD_MAX_LENGTH = 2000;
+/** 공개 주소라 아주 큰 요청이 올 수 있다. 정상 요청(본문 500자 + 필드)은 잘리지 않는 길이 (Dec-22) */
+const LOG_MAX_LENGTH = 2000;
 
 /** 시트 1행의 헤더 이름. 값은 헤더 이름을 찾아 넣으므로 컬럼 순서를 바꾸거나 사람이 채우는 컬럼을 더해도 된다 (Dec-12) */
 const HEADERS = {
@@ -41,6 +47,7 @@ const USER_TYPES = ["user", "guest"];
 const GAME_STATUS_LABELS = { playing: "진행 중", solved: "정답", given_up: "포기" };
 
 function doPost(e) {
+  logRequest(e);
   const input = parseInput(e);
   // 형식이 틀린 요청은 디스코드에 알리지 않는다. 누구나 보낼 수 있는 주소라 알림이 스팸 통로가 된다 (Dec-5)
   if (!input) return respond(false);
@@ -54,6 +61,20 @@ function doPost(e) {
   // 알림이 실패해도 저장은 성공으로 본다 (Dec-6)
   notifyDiscord(formatNotification(input));
   return respond(true);
+}
+
+/**
+ * 저장에 실패하거나 형식에서 거절돼도 본문을 되찾을 수 있게, 검증 전에 원문을 실행 기록에 남긴다.
+ * 실행 기록은 소유자만 본다. 실행이 강제로 끝나도 남도록 맨 앞에서 남긴다 (Dec-22)
+ */
+function logRequest(e) {
+  const contents = e && e.postData ? String(e.postData.contents) : null;
+  if (contents === null) {
+    console.log("받은 요청: 본문 없음");
+    return;
+  }
+  const truncated = contents.length > LOG_MAX_LENGTH;
+  console.log("받은 요청" + (truncated ? " (앞 " + LOG_MAX_LENGTH + "자)" : "") + ": " + contents.slice(0, LOG_MAX_LENGTH));
 }
 
 /** 형식이 맞으면 값을 돌려주고, 아니면 null. 값 자체가 참인지는 검증하지 않는다 (Dec-11) */
@@ -82,7 +103,7 @@ function parseInput(e) {
   };
 }
 
-/** 거절 이유는 Apps Script 실행 기록에만 남긴다. 값은 남기지 않는다 */
+/** 거절 이유는 Apps Script 실행 기록에만 남긴다. 원문은 logRequest가 이미 남겼다 */
 function reject(reason) {
   console.warn("요청 거절: " + reason);
   return null;

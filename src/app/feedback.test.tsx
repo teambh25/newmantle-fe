@@ -10,6 +10,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { ANSWER } from "@/test/fakeGameServer";
 import { feedbackScript } from "@/test/fakeFeedbackScript";
 import { amplitudeEvents } from "@/test/gameHarness";
+import { goOffline } from "@/test/network";
 import { KST_AFTERNOON, KST_BEFORE_MIDNIGHT, KST_MIDNIGHT, setClock } from "@/test/clock";
 import { getKSTDateString } from "@/utils/date";
 
@@ -354,29 +355,35 @@ describe("전송 실패", () => {
     expectNoToast(d);
   });
 
-  it("Apps Script가 제한 시간 넘게 응답하지 않음 → 제한 시간이 지나면 Sentry에 한 번 보고된다", async () => {
+  // 늦은 응답은 실패가 아니다. 저장된 피드백이 실패로 보고된 적이 있다 (docs/specs/feedback-migration Dec-19)
+  it("Apps Script가 오래 응답하지 않는 상태 → 보내고 몇 분이 지나도 Sentry에 보고되지 않는다", async () => {
     fakeTimeouts();
     const { user } = await renderHome();
     const d = await openFromSettings(user);
     await write(user, d, "의견");
     feedbackScript.holdNext();
     await send(user, d);
+
+    await act(() => vi.advanceTimersByTimeAsync(5 * 60_000));
     expect(sentryReports()).toHaveLength(0);
-
-    await act(() => vi.advanceTimersByTimeAsync(10_000));
-    await waitFor(() => expect(sentryReports()).toHaveLength(1));
-    expect(sentryReports()[0][0]).toMatchObject({ name: "FeedbackSendError" });
   });
+});
 
-  it("Apps Script가 성공을 돌려줌 → 보내기 → 제한 시간이 지나도 Sentry에 보고되지 않는다", async () => {
-    fakeTimeouts();
+// 보내기 전에 막는다. 기록도 남기지 않는다 (docs/specs/feedback-migration Dec-20, Dec-21)
+describe("오프라인", () => {
+  it("오프라인 상태 → 피드백을 입력하고 보내기 → 요청이 나가지 않고 입력이 그대로이며, 토스트가 뜨고, 저장값과 Feedback Submitted가 없다", async () => {
     const { user } = await renderHome();
     const d = await openFromSettings(user);
     await write(user, d, "의견");
-    await send(user, d);
-    await expectSentState(d);
-    await act(() => vi.advanceTimersByTimeAsync(10_000));
-    expect(sentryReports()).toHaveLength(0);
+    goOffline();
+    await user.click(sendButton(d)!);
+
+    await waitFor(() => expect(screen.getAllByRole("status").some((el) => !d.contains(el))).toBe(true));
+    expectInputState(d);
+    expect(input(d)).toHaveValue("의견");
+    expect(feedbackScript.requests).toHaveLength(0);
+    expect(localStorage.getItem(SENT_KEY)).toBeNull();
+    expect(amplitudeEvents("Feedback Submitted")).toHaveLength(0);
   });
 });
 
