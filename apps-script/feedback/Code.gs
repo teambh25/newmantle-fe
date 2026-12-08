@@ -9,6 +9,9 @@
  * 3. 확장 프로그램 → Apps Script를 열고, 프로젝트 설정의 스크립트 ID를 이 폴더 .clasp.json에 적는다
  * 4. 프로젝트 설정 → 스크립트 속성에 DISCORD_WEBHOOK_URL을 넣는다 (저장소에 두지 않는다, Dec-6)
  *    프로젝트 설정 → Google Cloud Platform 프로젝트에 표준 GCP 프로젝트 번호를 넣는다 (로그를 보려면 필요, Dec-24)
+ *    로그인용 GCP 프로젝트와 다른 피드백 전용 프로젝트를 쓴다. 그 프로젝트의 OAuth 동의 화면을 외부로 만들고 "앱 게시"로 프로덕션에 둔다
+ *    (테스트 상태면 승인이 7일 뒤 만료돼 웹앱이 멈춘다, Dec-25)
+ *    GCP 프로젝트를 바꾸면 기존 승인이 풀린다. 편집기에서 authorize를 실행해 다시 승인받는다 ("확인하지 않은 앱" → 고급 → 이동)
  * 5. 아래 "코드 올리기"를 한 뒤, 배포 → 새 배포 → 웹앱. 실행 계정: 나, 액세스: 모든 사용자
  *
  * 코드 올리기 (이 폴더의 파일이 원본이다. 편집기에서 고치지 않는다, Dec-23)
@@ -16,6 +19,7 @@
  * - 이 폴더에서: npx @google/clasp push → 편집기 코드를 이 폴더 내용으로 덮어쓴다
  * - 이어서: npx @google/clasp create-deployment -i <배포 ID> -d "<바꾼 내용>"
  *   배포 ID는 .env NEXT_PUBLIC_FEEDBACK_URL의 /macros/s/ 뒤 값이다. -i 없이 배포하면 새 배포가 생겨 URL이 바뀐다
+ * - 배포나 GCP 변경 뒤에는 정상 피드백 하나를 보내 시트 행과 디스코드 알림을 확인한다. 형식이 틀린 요청은 권한이 없어도 거절 응답이 와서 장애를 가린다 (Dec-25)
  *
  * 요청: POST, Content-Type text/plain, 본문은 JSON 문자열 (Dec-2)
  *   { feedback, quiz_date, game_status, user_type, subject_id }
@@ -196,6 +200,16 @@ function notifyDiscord(content) {
   } catch (error) {
     console.error("디스코드 알림 실패: " + error.message);
   }
+}
+
+/**
+ * 편집기에서 한 번 실행해 웹앱 권한(시트, 외부 요청)을 승인받는다. GCP 프로젝트를 바꾸면 승인이 풀린다 (Dec-25).
+ * 시트 이름만 읽고, 디스코드 요청은 만들기만 하고 보내지 않는다
+ */
+function authorize() {
+  console.log("시트: " + SpreadsheetApp.getActiveSpreadsheet().getName());
+  UrlFetchApp.getRequest("https://discord.com/api/webhooks");
+  console.log("권한 승인 완료");
 }
 
 function respond(ok) {
