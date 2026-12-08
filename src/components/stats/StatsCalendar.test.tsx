@@ -3,19 +3,20 @@ import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { setClock } from "@/test/clock";
+import { calendarRange } from "@/utils/statsCalendar";
 import { StatsCalendar } from "./StatsCalendar";
 
 describe("통계 캘린더 오늘 말풍선", () => {
   it("서버 캘린더에 오늘 기록이 없음 → 말풍선이 보이고, 누르면 오늘 게임(홈)으로 감", () => {
     setClock("Asia/Seoul", "2026-12-08T05:00:00Z");
-    render(<StatsCalendar calendar={[{ date: "2026-12-07", status: "SUCCESS_WITHOUT_HINT" }]} />);
+    render(<StatsCalendar calendar={[{ date: "2026-12-07", status: "SUCCESS_WITHOUT_HINT" }]} range={calendarRange()} />);
 
     expect(screen.getByRole("link")).toHaveAttribute("href", "/");
   });
 
-  it("서버 캘린더에 오늘 기록이 있음(장애일) → 말풍선 없음", () => {
+  it("서버 캘린더에 오늘 기록이 있음(실패) → 말풍선 없음", () => {
     setClock("Asia/Seoul", "2026-12-08T05:00:00Z");
-    render(<StatsCalendar calendar={[{ date: "2026-12-08", status: "OUTAGE" }]} />);
+    render(<StatsCalendar calendar={[{ date: "2026-12-08", status: "FAIL" }]} range={calendarRange()} />);
 
     expect(screen.queryByRole("link")).toBeNull();
   });
@@ -23,7 +24,7 @@ describe("통계 캘린더 오늘 말풍선", () => {
   it("서버 캘린더에 오늘 기록이 없고 말풍선이 보임 → 닫기를 누르면 말풍선이 사라짐", async () => {
     setClock("Asia/Seoul", "2026-12-08T05:00:00Z");
     const user = userEvent.setup();
-    render(<StatsCalendar calendar={[]} />);
+    render(<StatsCalendar calendar={[]} range={calendarRange()} />);
 
     await user.click(screen.getByRole("button", { name: "말풍선 닫기" }));
 

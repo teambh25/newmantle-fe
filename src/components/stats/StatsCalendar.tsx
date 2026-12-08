@@ -4,12 +4,14 @@ import React, { useCallback, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { X } from "lucide-react";
 import { CalendarEntry, CalendarStatus } from "@/types/stats";
-import { calendarRange } from "@/utils/statsCalendar";
+import type { CalendarRange } from "@/utils/statsCalendar";
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface StatsCalendarProps {
   calendar: CalendarEntry[];
+  /** 조회에 쓴 범위. 캘린더가 스스로 오늘을 다시 구하면 자정을 넘긴 뒤 다시 그릴 때 데이터와 어긋난다 */
+  range: CalendarRange;
 }
 
 type Level = "NONE" | CalendarStatus;
@@ -31,10 +33,14 @@ const OUTAGE_STYLE: React.CSSProperties = {
 
 const WEEKDAY_LABELS = ["", "월", "", "수", "", "금", ""];
 
-/** 그 달 1일이 든 열에만 월 이름을 붙인다 */
-function monthLabel(week: string[]): string | null {
-  const first = week.find((d) => d.endsWith("-01"));
-  return first ? `${Number(first.slice(5, 7))}월` : null;
+/**
+ * 그 달 날짜로만 찬 첫 주(그 달 첫 일요일이 시작하는 열)에 월 이름을 붙여, 이름 아래가 모두 그 달이 되게 한다.
+ * 이름은 두 열 폭이 필요해서 마지막 열이면 그리드 밖으로 나가므로 붙이지 않는다
+ */
+function monthLabel(weeks: string[][], i: number): string | null {
+  if (i > weeks.length - 2) return null;
+  const sunday = weeks[i][0];
+  return Number(sunday.slice(8, 10)) <= 7 ? `${Number(sunday.slice(5, 7))}월` : null;
 }
 
 const Cell = ({ level, className }: { level: Level; className?: string }) => {
@@ -50,8 +56,8 @@ const Cell = ({ level, className }: { level: Level; className?: string }) => {
 /** 카드 기준 오늘 칸의 위치. 가로 스크롤로 오늘 칸이 가려지면 null */
 type BubbleAnchor = { top: number; right: number } | null;
 
-export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar }) => {
-  const { weeks, endDate: today } = calendarRange();
+export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range }) => {
+  const { weeks, endDate: today } = range;
   const statusByDate = new Map(calendar.map((e) => [e.date, e.status]));
   const [dismissed, setDismissed] = useState(false);
   // 서버에 오늘 기록이 있으면(장애일 포함) 채울 칸이 없으므로 띄우지 않는다
@@ -71,7 +77,9 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar }) => {
     const cell = todayRef.current?.getBoundingClientRect();
     if (!card || !scroller || !cell) return setAnchor(null);
     const visible = cell.left >= scroller.left - 1 && cell.right <= scroller.right + 1;
-    setAnchor(visible ? { top: cell.top - card.top, right: card.right - cell.right } : null);
+    const next = visible ? { top: cell.top - card.top, right: card.right - cell.right } : null;
+    // 스크롤마다 불리므로, 위치가 그대로면 상태를 바꾸지 않아 그리드 전체가 다시 그려지지 않게 한다
+    setAnchor((prev) => (prev && next && prev.top === next.top && prev.right === next.right ? prev : next));
   }, []);
 
   const onScroll = useCallback(() => {
@@ -102,17 +110,17 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar }) => {
       {/* 칸 사이를 옮겨 다니는 툴팁이라 기다리지 않고, 툴팁 위로 지나가도 아래 칸으로 바로 바뀌게 한다 */}
       <TooltipProvider delayDuration={0} disableHoverableContent>
         <div ref={scrollRef} className="overflow-x-auto" onScroll={onScroll}>
-          {/* 모바일은 10px 칸으로 가로 스크롤, sm 이상은 카드 폭에 53열을 다 맞춘다. 오른쪽 여백은 오늘 테두리가 잘리지 않게 둔다 */}
+          {/* 모바일은 10px 칸으로 가로 스크롤, sm 이상은 카드 폭에 53열을 다 맞춘다. 오른쪽·아래 여백은 오늘 테두리가 잘리지 않게 둔다 */}
           <div
-            className="grid w-max gap-[2px] pr-1 [grid-template-columns:auto_repeat(var(--weeks),10px)] sm:w-auto sm:[grid-template-columns:auto_repeat(var(--weeks),minmax(0,1fr))]"
+            className="grid w-max gap-[2px] pb-0.5 pr-1 [grid-template-columns:auto_repeat(var(--weeks),10px)] sm:w-auto sm:[grid-template-columns:auto_repeat(var(--weeks),minmax(0,1fr))]"
             style={{ "--weeks": weeks.length } as React.CSSProperties}
           >
             {/* 월 라벨 줄 */}
             <div className="sticky left-0 z-10 bg-white" />
-            {weeks.map((week) => (
+            {weeks.map((week, i) => (
               <div key={`m-${week[0]}`} className="relative h-4">
                 <span className="absolute left-0 top-0 whitespace-nowrap text-[10px] leading-4 text-gray-500">
-                  {monthLabel(week)}
+                  {monthLabel(weeks, i)}
                 </span>
               </div>
             ))}
@@ -135,7 +143,7 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar }) => {
                         <div ref={isToday ? todayRef : undefined}>
                           <Cell
                             level={level}
-                            className={isToday ? "ring-[1.5px] ring-gray-900 ring-offset-1" : undefined}
+                            className={isToday && showBubble ? "ring-1 ring-gray-900 ring-offset-1" : undefined}
                           />
                         </div>
                       </TooltipTrigger>
@@ -172,7 +180,7 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar }) => {
       )}
 
       {/* 범례는 가로 스크롤 밖에 두어 늘 보이게 한다 */}
-      <ul className="mt-3 flex flex-wrap justify-end gap-x-3 gap-y-1 text-[11px] text-gray-600">
+      <ul className="mt-2 flex flex-wrap justify-end gap-x-3 gap-y-1 text-[11px] text-gray-600">
         {LEVELS.map(({ level, label }) => (
           <li key={level} className="flex items-center gap-1">
             <span className="w-2.5">

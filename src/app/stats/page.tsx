@@ -57,7 +57,8 @@ export default function StatsPage() {
 
   // 2. Fetch Overview Stats
   // 캘린더 첫 칸부터 KST 오늘까지 조회해야 앞 칸이 비지 않는다
-  const { startDate, endDate } = calendarRange();
+  const range = calendarRange();
+  const { startDate, endDate } = range;
   // 통계는 게임 종료·기록 합치기·날짜 변경 때만 바뀌므로 시간으로 만료하지 않고, 그 표시와 날짜를 키에 넣는다
   const { data: overview, isLoading: overviewLoading, error: queryError } = useQuery({
     queryKey: ["statsOverview", userId, endDate, statsChangedMarker()],
@@ -115,7 +116,7 @@ export default function StatsPage() {
               
               <section className="space-y-4">
                 <h2 className="text-lg sm:text-xl font-bold text-gray-800 border-b pb-2">최근 활동 기록</h2>
-                <StatsCalendar calendar={overview.calendar} />
+                <StatsCalendar calendar={overview.calendar} range={range} />
               </section>
             </div>
           ) : null}

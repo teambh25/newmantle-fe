@@ -34,16 +34,17 @@ export default function DevCalendarPage() {
   if (!mounted) return null;
 
   const calendar = fakeCalendar();
-  const today = calendarRange().endDate;
+  const range = calendarRange();
+  const today = range.endDate;
   return (
     <main className="mx-auto w-full max-w-2xl space-y-8 p-4 sm:p-6 md:p-8">
       <section className="space-y-2" data-scene="no-record">
         <h2 className="text-sm font-semibold text-gray-600">오늘 기록 없음</h2>
-        <StatsCalendar calendar={calendar} />
+        <StatsCalendar calendar={calendar} range={range} />
       </section>
       <section className="space-y-2" data-scene="played">
         <h2 className="text-sm font-semibold text-gray-600">오늘 기록 있음 (힌트 없이 정답)</h2>
-        <StatsCalendar calendar={[...calendar, { date: today, status: "SUCCESS_WITHOUT_HINT" }]} />
+        <StatsCalendar calendar={[...calendar, { date: today, status: "SUCCESS_WITHOUT_HINT" }]} range={range} />
       </section>
     </main>
   );
