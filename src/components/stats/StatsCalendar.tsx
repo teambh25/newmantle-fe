@@ -1,87 +1,187 @@
-import React from "react";
-import { format, subDays, startOfWeek, addDays, differenceInDays } from "date-fns";
+"use client";
+
+import React, { useCallback, useLayoutEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { X } from "lucide-react";
 import { CalendarEntry, CalendarStatus } from "@/types/stats";
-import { getKSTToday } from "@/utils/date";
+import { calendarRange } from "@/utils/statsCalendar";
+import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface StatsCalendarProps {
   calendar: CalendarEntry[];
 }
 
-const colorMap = {
-  SUCCESS_WITHOUT_HINT: "bg-blue-600 dark:bg-blue-600", // 진한 파란색
-  SUCCESS_WITH_HINT: "bg-blue-300 dark:bg-blue-400",    // 연한 파란색
-  FAIL: "bg-gray-100 dark:bg-gray-800",                 // 기록 없음과 동일
-  OUTAGE: "bg-gray-200 dark:bg-gray-700",
-  NONE: "bg-gray-100 dark:bg-gray-800",                 // 빈 칸 색상
+type Level = "NONE" | CalendarStatus;
+
+// 범례 순서: 회색 계열(기록 없음, 휴식일) 뒤로 도전부터 파랑이 고르게 진해지고, 가장 진한 칸이 브랜드 색(blue-600)이다
+const LEVELS: { level: Level; label: string; className: string }[] = [
+  { level: "NONE", label: "기록 없음", className: "bg-gray-200" },
+  { level: "OUTAGE", label: "휴식일", className: "" },
+  { level: "FAIL", label: "도전", className: "bg-blue-200" },
+  { level: "SUCCESS_WITH_HINT", label: "정답", className: "bg-blue-400" },
+  { level: "SUCCESS_WITHOUT_HINT", label: "노힌트 정답", className: "bg-blue-600" },
+];
+const LEVEL_BY_KEY = new Map(LEVELS.map((l) => [l.level, l]));
+
+// 장애일은 단계가 아니라서 색 대신 빗금으로 구분한다
+const OUTAGE_STYLE: React.CSSProperties = {
+  backgroundImage: "repeating-linear-gradient(135deg, #9ca3af 0 1px, #f3f4f6 1px 3px)",
 };
 
-const labelMap = {
-  SUCCESS_WITHOUT_HINT: "정답 (힌트 X)",
-  SUCCESS_WITH_HINT: "정답 (힌트 O)",
-  FAIL: "실패",
-  OUTAGE: "이용 불가",
-  NONE: "기록 없음",
+const WEEKDAY_LABELS = ["", "월", "", "수", "", "금", ""];
+
+/** 그 달 1일이 든 열에만 월 이름을 붙인다 */
+function monthLabel(week: string[]): string | null {
+  const first = week.find((d) => d.endsWith("-01"));
+  return first ? `${Number(first.slice(5, 7))}월` : null;
+}
+
+const Cell = ({ level, className }: { level: Level; className?: string }) => {
+  const meta = LEVEL_BY_KEY.get(level)!;
+  return (
+    <div
+      className={cn("aspect-square w-full rounded-[2px]", meta.className, className)}
+      style={level === "OUTAGE" ? OUTAGE_STYLE : undefined}
+    />
+  );
 };
+
+/** 카드 기준 오늘 칸의 위치. 가로 스크롤로 오늘 칸이 가려지면 null */
+type BubbleAnchor = { top: number; right: number } | null;
 
 export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar }) => {
-  // 퀴즈 날짜는 KST 기준이므로 기기 타임존과 무관하게 KST 오늘까지 표시한다.
-  const today = getKSTToday();
-  
-  // Show exactly 15 weeks
-  const WEEKS_TO_SHOW = 15;
-  // Start on the Sunday 15 weeks ago
-  const startDate = startOfWeek(subDays(today, WEEKS_TO_SHOW * 7), { weekStartsOn: 0 }); // 0 = Sunday
-  const daysDiff = differenceInDays(today, startDate) + 1;
+  const { weeks, endDate: today } = calendarRange();
+  const statusByDate = new Map(calendar.map((e) => [e.date, e.status]));
+  const [dismissed, setDismissed] = useState(false);
+  // 서버에 오늘 기록이 있으면(장애일 포함) 채울 칸이 없으므로 띄우지 않는다
+  const showBubble = !statusByDate.has(today) && !dismissed;
 
-  // Generate all dates from startDate to today
-  const dates = Array.from({ length: daysDiff }).map((_, i) => addDays(startDate, i));
+  const cardRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const todayRef = useRef<HTMLDivElement>(null);
+  const [anchor, setAnchor] = useState<BubbleAnchor>(null);
+  // 사용자가 직접 왼쪽으로 넘기기 전까지는 오른쪽 끝(오늘)에 붙여 둔다
+  const pinnedRight = useRef(true);
 
-  const entryMap = new Map<string, CalendarStatus>();
-  calendar.forEach((entry) => {
-    entryMap.set(entry.date, entry.status);
-  });
+  // 말풍선은 카드 높이를 바꾸지 않도록 스크롤 영역 밖에 두고, 오늘 칸 위치를 재서 붙인다
+  const placeBubble = useCallback(() => {
+    const card = cardRef.current?.getBoundingClientRect();
+    const scroller = scrollRef.current?.getBoundingClientRect();
+    const cell = todayRef.current?.getBoundingClientRect();
+    if (!card || !scroller || !cell) return setAnchor(null);
+    const visible = cell.left >= scroller.left - 1 && cell.right <= scroller.right + 1;
+    setAnchor(visible ? { top: cell.top - card.top, right: card.right - cell.right } : null);
+  }, []);
+
+  const onScroll = useCallback(() => {
+    const el = scrollRef.current;
+    if (el) pinnedRight.current = el.scrollLeft + el.clientWidth >= el.scrollWidth - 2;
+    placeBubble();
+  }, [placeBubble]);
+
+  useLayoutEffect(() => {
+    // 좁은 화면에서는 오늘이 있는 오른쪽 끝을 보여 준다. 글꼴이 늦게 들어오거나 폭이 바뀌어
+    // 내용 폭이 달라져도 끝에 붙어 있게, 크기가 바뀔 때마다 다시 맞춘다
+    const el = scrollRef.current;
+    const sync = () => {
+      if (el && pinnedRight.current) el.scrollLeft = el.scrollWidth;
+      placeBubble();
+    };
+    sync();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(sync);
+    if (el) {
+      observer?.observe(el);
+      if (el.firstElementChild) observer?.observe(el.firstElementChild);
+    }
+    return () => observer?.disconnect();
+  }, [placeBubble]);
 
   return (
-    <div className="flex flex-col space-y-2 w-full">
-      <div className="p-4 bg-white dark:bg-background rounded-lg border shadow-sm w-full overflow-x-auto excel-theme-border">
-        {/* GitHub style exact layout: columns=weeks, rows=days. We use flex-col for rows if flex, or grid-rows-7 */}
-        <div className="min-w-max flex gap-1">
-          {Array.from({ length: Math.ceil(daysDiff / 7) }).map((_, weekIndex) => (
-            <div key={`week-${weekIndex}`} className="flex flex-col gap-1">
-              {Array.from({ length: 7 }).map((_, dayIndex) => {
-                const dateIndex = weekIndex * 7 + dayIndex;
-                const date = dates[dateIndex];
-                
-                // If it's outside the [startDate, today] range, show an invisible block to keep exact grid alignment
-                if (!date || date > today) {
-                  return <div key={`empty-${weekIndex}-${dayIndex}`} className="w-3.5 h-3.5 sm:w-4 sm:h-4 opacity-0 pointer-events-none" />;
-                }
+    <div ref={cardRef} className="relative w-full rounded-lg border bg-white p-3 shadow-sm sm:p-4 excel-theme-border">
+      {/* 칸 사이를 옮겨 다니는 툴팁이라 기다리지 않고, 툴팁 위로 지나가도 아래 칸으로 바로 바뀌게 한다 */}
+      <TooltipProvider delayDuration={0} disableHoverableContent>
+        <div ref={scrollRef} className="overflow-x-auto" onScroll={onScroll}>
+          {/* 모바일은 10px 칸으로 가로 스크롤, sm 이상은 카드 폭에 53열을 다 맞춘다. 오른쪽 여백은 오늘 테두리가 잘리지 않게 둔다 */}
+          <div
+            className="grid w-max gap-[2px] pr-1 [grid-template-columns:auto_repeat(var(--weeks),10px)] sm:w-auto sm:[grid-template-columns:auto_repeat(var(--weeks),minmax(0,1fr))]"
+            style={{ "--weeks": weeks.length } as React.CSSProperties}
+          >
+            {/* 월 라벨 줄 */}
+            <div className="sticky left-0 z-10 bg-white" />
+            {weeks.map((week) => (
+              <div key={`m-${week[0]}`} className="relative h-4">
+                <span className="absolute left-0 top-0 whitespace-nowrap text-[10px] leading-4 text-gray-500">
+                  {monthLabel(week)}
+                </span>
+              </div>
+            ))}
 
-                const dateStr = format(date, "yyyy-MM-dd");
-                const status = entryMap.get(dateStr) || "NONE";
-                const colorClass = colorMap[status as keyof typeof colorMap];
-
-                return (
-                  <TooltipProvider key={dateStr}>
-                    <Tooltip>
+            {/* 요일 줄: 일요일부터 토요일까지 */}
+            {WEEKDAY_LABELS.map((weekday, row) => (
+              <React.Fragment key={`r-${row}`}>
+                <div className="sticky left-0 z-10 flex items-center bg-white pr-1 text-[10px] leading-none text-gray-500">
+                  {weekday}
+                </div>
+                {weeks.map((week) => {
+                  const date = week[row];
+                  // 오늘 뒤의 날은 칸을 그리지 않는다
+                  if (!date) return <div key={`e-${week[0]}-${row}`} />;
+                  const level: Level = statusByDate.get(date) ?? "NONE";
+                  const isToday = date === today;
+                  return (
+                    <Tooltip key={date}>
                       <TooltipTrigger asChild>
-                        <div
-                          className={`w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-sm transition-transform hover:ring-1 hover:ring-black ${colorClass} ${status === "NONE" || status === "OUTAGE" ? "hover:ring-0" : ""}`}
-                        />
+                        <div ref={isToday ? todayRef : undefined}>
+                          <Cell
+                            level={level}
+                            className={isToday ? "ring-[1.5px] ring-gray-900 ring-offset-1" : undefined}
+                          />
+                        </div>
                       </TooltipTrigger>
-                      <TooltipContent>
-                        <p className="text-xs font-semibold">{dateStr}</p>
-                        <p className="text-xs text-muted-foreground">{labelMap[status as keyof typeof labelMap]}</p>
+                      <TooltipContent className="pointer-events-none !animate-none px-2 py-1 text-xs">
+                        {date} {LEVEL_BY_KEY.get(level)!.label}
                       </TooltipContent>
                     </Tooltip>
-                  </TooltipProvider>
-                );
-              })}
-            </div>
-          ))}
+                  );
+                })}
+              </React.Fragment>
+            ))}
+          </div>
         </div>
-      </div>
+      </TooltipProvider>
+
+      {showBubble && anchor && (
+        <div
+          className="absolute z-20 -translate-y-full rounded-md bg-gray-900 text-xs font-medium text-white shadow-md after:absolute after:right-[6px] after:top-full after:border-4 after:border-transparent after:border-t-gray-900"
+          style={{ top: anchor.top - 6, right: anchor.right - 4 }}
+        >
+          <Link href="/" className="block whitespace-nowrap px-2.5 py-1 hover:underline">
+            오늘 칸을 채워보세요
+          </Link>
+          {/* 오늘 게임으로 가는 게 목적이라, 닫기는 구석에 작게 두어 문구보다 덜 눈에 띄게 한다 */}
+          <button
+            type="button"
+            aria-label="말풍선 닫기"
+            onClick={() => setDismissed(true)}
+            className="absolute -right-1.5 -top-1.5 flex h-3.5 w-3.5 items-center justify-center rounded-full border border-white bg-gray-500 text-white hover:bg-gray-700"
+          >
+            <X className="h-2 w-2" strokeWidth={3} />
+          </button>
+        </div>
+      )}
+
+      {/* 범례는 가로 스크롤 밖에 두어 늘 보이게 한다 */}
+      <ul className="mt-3 flex flex-wrap justify-end gap-x-3 gap-y-1 text-[11px] text-gray-600">
+        {LEVELS.map(({ level, label }) => (
+          <li key={level} className="flex items-center gap-1">
+            <span className="w-2.5">
+              <Cell level={level} />
+            </span>
+            {label}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 };

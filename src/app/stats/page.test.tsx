@@ -1,8 +1,8 @@
-// 화면 레벨: 통계 화면의 조회 범위가 KST 오늘 기준인지 (docs/tasks/kst-date-fix/problem.md)
+// 화면 레벨: 통계 화면의 조회 범위가 캘린더 범위와 같은지. KST 날짜 계산은 utils/statsCalendar.test.ts에서 검증한다
 import { describe, expect, it, vi } from "vitest";
 import { render, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { KST_AFTERNOON, setClock } from "@/test/clock";
+import { setClock } from "@/test/clock";
 import type { StatOverviewResp } from "@/types/stats";
 import { amplitudeEvents } from "@/test/gameHarness";
 import StatsPage from "./page";
@@ -44,8 +44,8 @@ const OVERVIEW: StatOverviewResp = {
 };
 
 describe("통계 화면", () => {
-  it("기기 로컬 날짜가 KST보다 하루 늦어도(LA 11/9) 조회 범위는 2026-08-12 ~ 2026-11-10", async () => {
-    setClock("America/Los_Angeles", KST_AFTERNOON);
+  it("KST 오늘 2026-12-08 → 조회 범위는 캘린더 첫 칸 2025-12-07 ~ 2026-12-08", async () => {
+    setClock("Asia/Seoul", "2026-12-08T05:00:00Z");
     const statsUrls: string[] = [];
     vi.stubGlobal(
       "fetch",
@@ -64,8 +64,8 @@ describe("통계 화면", () => {
 
     await waitFor(() => expect(statsUrls.some((u) => u.includes("/v2/stats"))).toBe(true));
     const url = new URL(statsUrls.find((u) => u.includes("/v2/stats"))!, "http://localhost");
-    expect(url.searchParams.get("start_date")).toBe("2026-08-12");
-    expect(url.searchParams.get("end_date")).toBe("2026-11-10");
+    expect(url.searchParams.get("start_date")).toBe("2025-12-07");
+    expect(url.searchParams.get("end_date")).toBe("2026-12-08");
   });
 });
 

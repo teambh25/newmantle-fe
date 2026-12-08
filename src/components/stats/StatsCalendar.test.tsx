@@ -1,15 +1,32 @@
-// 화면 레벨: 통계 달력이 KST 오늘까지 표시하는지 (docs/tasks/kst-date-fix/problem.md)
+// 화면 레벨: 서버 캘린더에 오늘 기록이 있는지에 따라 오늘 칸 말풍선을 띄운다
 import { describe, expect, it } from "vitest";
-import { render } from "@testing-library/react";
-import { KST_AFTERNOON, setClock } from "@/test/clock";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { setClock } from "@/test/clock";
 import { StatsCalendar } from "./StatsCalendar";
 
-describe("통계 달력", () => {
-  it("기기 로컬 날짜가 KST보다 하루 늦어도(LA 11/9) KST 오늘(11/10) 칸이 표시됨", () => {
-    setClock("America/Los_Angeles", KST_AFTERNOON);
-    const { container } = render(
-      <StatsCalendar calendar={[{ date: "2026-11-10", status: "SUCCESS_WITHOUT_HINT" }]} />
-    );
-    expect(container.querySelectorAll(".bg-blue-600")).toHaveLength(1);
+describe("통계 캘린더 오늘 말풍선", () => {
+  it("서버 캘린더에 오늘 기록이 없음 → 말풍선이 보이고, 누르면 오늘 게임(홈)으로 감", () => {
+    setClock("Asia/Seoul", "2026-12-08T05:00:00Z");
+    render(<StatsCalendar calendar={[{ date: "2026-12-07", status: "SUCCESS_WITHOUT_HINT" }]} />);
+
+    expect(screen.getByRole("link")).toHaveAttribute("href", "/");
+  });
+
+  it("서버 캘린더에 오늘 기록이 있음(장애일) → 말풍선 없음", () => {
+    setClock("Asia/Seoul", "2026-12-08T05:00:00Z");
+    render(<StatsCalendar calendar={[{ date: "2026-12-08", status: "OUTAGE" }]} />);
+
+    expect(screen.queryByRole("link")).toBeNull();
+  });
+
+  it("서버 캘린더에 오늘 기록이 없고 말풍선이 보임 → 닫기를 누르면 말풍선이 사라짐", async () => {
+    setClock("Asia/Seoul", "2026-12-08T05:00:00Z");
+    const user = userEvent.setup();
+    render(<StatsCalendar calendar={[]} />);
+
+    await user.click(screen.getByRole("button", { name: "말풍선 닫기" }));
+
+    expect(screen.queryByRole("link")).toBeNull();
   });
 });

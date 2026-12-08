@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { format, subDays } from "date-fns";
 import { fetchStatsOverview } from "@/utils/api";
 import { statsChangedMarker } from "@/utils/statsCache";
-import { getKSTDateString, getKSTToday } from "@/utils/date";
+import { getKSTDateString } from "@/utils/date";
+import { calendarRange } from "@/utils/statsCalendar";
 import { logEvent } from "@/utils/amplitude";
 import { shouldLogPageVisit, STATS_VISIT_LOGGED_KEY } from "@/utils/analytics";
 import { StatOverviewResp } from "@/types/stats";
@@ -56,10 +56,8 @@ export default function StatsPage() {
   const userId = session?.user?.id;
 
   // 2. Fetch Overview Stats
-  // 퀴즈 날짜는 KST 기준이므로 기기 타임존과 무관하게 KST 오늘을 끝으로 잡는다.
-  const today = getKSTToday();
-  const endDate = format(today, "yyyy-MM-dd");
-  const startDate = format(subDays(today, 90), "yyyy-MM-dd");
+  // 캘린더 첫 칸부터 KST 오늘까지 조회해야 앞 칸이 비지 않는다
+  const { startDate, endDate } = calendarRange();
   // 통계는 게임 종료·기록 합치기·날짜 변경 때만 바뀌므로 시간으로 만료하지 않고, 그 표시와 날짜를 키에 넣는다
   const { data: overview, isLoading: overviewLoading, error: queryError } = useQuery({
     queryKey: ["statsOverview", userId, endDate, statsChangedMarker()],
