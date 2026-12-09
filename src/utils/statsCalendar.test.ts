@@ -4,17 +4,17 @@ import { setClock } from "@/test/clock";
 import { calendarRange } from "./statsCalendar";
 
 describe("캘린더 범위", () => {
-  it("KST 오늘 2026-12-08(화) → 2025-12-07(일)부터 2026-12-08까지 53열", () => {
+  it("KST 오늘 2026-12-08(화) → 2025-12-14(일)부터 2026-12-08까지 52열", () => {
     setClock("Asia/Seoul", "2026-12-08T05:00:00Z");
     const range = calendarRange();
 
-    expect(range.startDate).toBe("2025-12-07");
+    expect(range.startDate).toBe("2025-12-14");
     expect(range.today).toBe("2026-12-08");
-    expect(range.weeks).toHaveLength(53);
+    expect(range.weeks).toHaveLength(52);
     expect(range.weeks[0]).toEqual([
-      "2025-12-07", "2025-12-08", "2025-12-09", "2025-12-10", "2025-12-11", "2025-12-12", "2025-12-13",
+      "2025-12-14", "2025-12-15", "2025-12-16", "2025-12-17", "2025-12-18", "2025-12-19", "2025-12-20",
     ]);
-    expect(range.weeks[52]).toEqual(["2026-12-06", "2026-12-07", "2026-12-08"]);
+    expect(range.weeks[51]).toEqual(["2026-12-06", "2026-12-07", "2026-12-08"]);
   });
 
   it("KST 오늘이 토요일(2026-12-12) → 마지막 열이 일~토 7칸으로 참", () => {

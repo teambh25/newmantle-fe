@@ -2,10 +2,11 @@
 
 import React, { useCallback, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { X } from "lucide-react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { CalendarEntry, CalendarStatus } from "@/types/stats";
 import type { CalendarRange } from "@/utils/statsCalendar";
 import { cn } from "@/lib/utils";
+import { TooltipPortal } from "@radix-ui/react-tooltip";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface StatsCalendarProps {
@@ -33,6 +34,12 @@ const OUTAGE_STYLE: React.CSSProperties = {
 
 const WEEKDAY_LABELS = ["", "월", "", "수", "", "금", ""];
 
+// 한 화면에 6개월(26주)씩 보여 주고 이전·다음 버튼으로 오간다
+const PAGE_WEEKS = 26;
+
+/** "2026-06-14" → "2026.06" */
+const monthOf = (date: string) => date.slice(0, 7).replace("-", ".");
+
 /**
  * 그 달 날짜로만 찬 첫 주(그 달 첫 일요일이 시작하는 열)에 월 이름을 붙여, 이름 아래가 모두 그 달이 되게 한다.
  * 이름은 두 열 폭이 필요해서 마지막 열이면 그리드 밖으로 나가므로 붙이지 않는다
@@ -47,17 +54,22 @@ const Cell = ({ level, className }: { level: Level; className?: string }) => {
   const meta = LEVEL_BY_KEY.get(level)!;
   return (
     <div
-      className={cn("aspect-square w-full rounded-[2px]", meta.className, className)}
+      className={cn("aspect-square w-full rounded-[3px]", meta.className, className)}
       style={level === "OUTAGE" ? OUTAGE_STYLE : undefined}
     />
   );
 };
 
-/** 카드 기준 오늘 칸의 위치. 가로 스크롤로 오늘 칸이 가려지면 null */
+/** 카드 기준 오늘 칸의 위치. 오늘 칸이 화면에 없으면 null */
 type BubbleAnchor = { top: number; right: number } | null;
 
 export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range }) => {
-  const { weeks, today } = range;
+  const { today } = range;
+  // 0이 오늘이 든 최근 6개월, 1이 그 앞 6개월
+  const [page, setPage] = useState(0);
+  const lastPage = Math.ceil(range.weeks.length / PAGE_WEEKS) - 1;
+  const end = range.weeks.length - page * PAGE_WEEKS;
+  const weeks = range.weeks.slice(Math.max(0, end - PAGE_WEEKS), end);
   const statusByDate = new Map(calendar.map((e) => [e.date, e.status]));
   const [dismissed, setDismissed] = useState(false);
   // 서버에 오늘 기록이 있으면(장애일 포함) 채울 칸이 없으므로 띄우지 않는다
@@ -89,8 +101,8 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range })
   }, [placeBubble]);
 
   useLayoutEffect(() => {
-    // 좁은 화면에서는 오늘이 있는 오른쪽 끝을 보여 준다. 글꼴이 늦게 들어오거나 폭이 바뀌어
-    // 내용 폭이 달라져도 끝에 붙어 있게, 크기가 바뀔 때마다 다시 맞춘다
+    // 6개월이 다 들어가지 않는 아주 좁은 화면에서만 스크롤이 생긴다. 그때도 오늘이 있는 오른쪽 끝을 보여 주고,
+    // 글꼴이 늦게 들어오거나 폭이 바뀌어 내용 폭이 달라져도 끝에 붙어 있게 크기가 바뀔 때마다 다시 맞춘다
     const el = scrollRef.current;
     const sync = () => {
       if (el && pinnedRight.current) el.scrollLeft = el.scrollWidth;
@@ -103,23 +115,24 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range })
       if (el.firstElementChild) observer?.observe(el.firstElementChild);
     }
     return () => observer?.disconnect();
-  }, [placeBubble]);
+  }, [placeBubble, page]);
 
   return (
-    <div ref={cardRef} className="relative w-full rounded-lg border bg-white p-3 shadow-sm sm:p-4 excel-theme-border">
+    <div ref={cardRef} className="relative mx-auto w-fit max-w-full rounded-lg border bg-white p-2.5 shadow-sm sm:p-4 excel-theme-border">
       {/* 칸 사이를 옮겨 다니는 툴팁이라 기다리지 않고, 툴팁 위로 지나가도 아래 칸으로 바로 바뀌게 한다 */}
       <TooltipProvider delayDuration={0} disableHoverableContent>
         <div ref={scrollRef} className="overflow-x-auto" onScroll={onScroll}>
-          {/* 모바일은 10px 칸으로 가로 스크롤, sm 이상은 카드 폭에 53열을 다 맞춘다. 오른쪽·아래 여백은 오늘 테두리가 잘리지 않게 둔다 */}
+          {/* 칸은 고정 크기이고 카드가 칸에 맞춰 줄어든다. 모바일 10px은 390px 폭에 26주가 들어가는 크기다.
+              아래 여백은 오늘 테두리가, 오른쪽 여백은 끝에서 두 번째 열의 월 이름이 잘리지 않게 둔다 */}
           <div
-            className="grid w-max gap-[2px] pb-0.5 pr-1 [grid-template-columns:auto_repeat(var(--weeks),10px)] sm:w-auto sm:[grid-template-columns:auto_repeat(var(--weeks),minmax(0,1fr))]"
+            className="grid w-max gap-[2px] pb-0.5 pr-1 [grid-template-columns:20px_repeat(var(--weeks),10px)] sm:gap-1 sm:pr-2 sm:[grid-template-columns:24px_repeat(var(--weeks),16px)]"
             style={{ "--weeks": weeks.length } as React.CSSProperties}
           >
             {/* 월 라벨 줄 */}
             <div className="sticky left-0 z-10 bg-white" />
             {weeks.map((week, i) => (
-              <div key={`m-${week[0]}`} className="relative h-4">
-                <span className="absolute left-0 top-0 whitespace-nowrap text-[10px] leading-4 text-gray-500">
+              <div key={`m-${week[0]}`} className="relative h-5">
+                <span className="absolute left-0 top-0 whitespace-nowrap text-xs leading-5 text-gray-700 sm:text-sm">
                   {monthLabel(weeks, i)}
                 </span>
               </div>
@@ -128,8 +141,11 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range })
             {/* 요일 줄: 일요일부터 토요일까지 */}
             {WEEKDAY_LABELS.map((weekday, row) => (
               <React.Fragment key={`r-${row}`}>
-                <div className="sticky left-0 z-10 flex items-center bg-white pr-1 text-[10px] leading-none text-gray-500">
-                  {weekday}
+                {/* 글자가 칸보다 커서, 줄 높이를 늘리지 않게 칸 가운데에 겹쳐 띄운다 */}
+                <div className="sticky left-0 z-10 bg-white">
+                  <span className="absolute right-1 top-1/2 -translate-y-1/2 text-xs leading-none text-gray-700 sm:right-2 sm:text-sm">
+                    {weekday}
+                  </span>
                 </div>
                 {weeks.map((week) => {
                   const date = week[row];
@@ -147,9 +163,12 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range })
                           />
                         </div>
                       </TooltipTrigger>
-                      <TooltipContent className="pointer-events-none !animate-none px-2 py-1 text-xs">
-                        {date} {LEVEL_BY_KEY.get(level)!.label}
-                      </TooltipContent>
+                      {/* 스크롤 영역에 잘리거나 위치 기준이 바뀌지 않게 body로 뺀다 */}
+                      <TooltipPortal>
+                        <TooltipContent className="pointer-events-none !animate-none px-2 py-1 text-[13px]">
+                          {date} {LEVEL_BY_KEY.get(level)!.label}
+                        </TooltipContent>
+                      </TooltipPortal>
                     </Tooltip>
                   );
                 })}
@@ -161,7 +180,7 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range })
 
       {showBubble && anchor && (
         <div
-          className="absolute z-20 -translate-y-full rounded-md bg-gray-900 text-xs font-medium text-white shadow-md after:absolute after:right-[6px] after:top-full after:border-4 after:border-transparent after:border-t-gray-900"
+          className="absolute z-20 -translate-y-full rounded-md bg-gray-900 text-[13px] font-medium text-white shadow-md after:absolute after:right-[6px] after:top-full after:border-4 after:border-transparent after:border-t-gray-900"
           style={{ top: anchor.top - 6, right: anchor.right - 4 }}
         >
           <Link href="/" className="block whitespace-nowrap px-2.5 py-1 hover:underline">
@@ -179,17 +198,40 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range })
         </div>
       )}
 
-      {/* 범례는 가로 스크롤 밖에 두어 늘 보이게 한다 */}
-      <ul className="mt-2 flex flex-wrap justify-end gap-x-3 gap-y-1 text-[11px] text-gray-600">
+      {/* 범례와 이전·다음 줄은 각각 가운데에 둔다. 위쪽 오른편은 말풍선 자리라 피한다 */}
+      <ul className="mt-3 flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs text-gray-600 sm:text-[13px]">
         {LEVELS.map(({ level, label }) => (
           <li key={level} className="flex items-center gap-1">
-            <span className="w-2.5">
+            <span className="w-3">
               <Cell level={level} />
             </span>
             {label}
           </li>
         ))}
       </ul>
+      <div className="mt-2 flex items-center justify-center gap-2 text-xs text-gray-700 sm:text-[13px]">
+        <button
+          type="button"
+          aria-label="이전 6개월"
+          disabled={page >= lastPage}
+          onClick={() => setPage((p) => p + 1)}
+          className="flex h-6 w-6 items-center justify-center rounded border text-gray-600 hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent"
+        >
+          <ChevronLeft className="h-4 w-4" />
+        </button>
+        <span className="tabular-nums">
+          {monthOf(weeks[0][0])} ~ {monthOf(weeks[weeks.length - 1].at(-1)!)}
+        </span>
+        <button
+          type="button"
+          aria-label="다음 6개월"
+          disabled={page === 0}
+          onClick={() => setPage((p) => p - 1)}
+          className="flex h-6 w-6 items-center justify-center rounded border text-gray-600 hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent"
+        >
+          <ChevronRight className="h-4 w-4" />
+        </button>
+      </div>
     </div>
   );
 };

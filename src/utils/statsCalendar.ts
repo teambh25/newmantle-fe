@@ -1,7 +1,7 @@
 import { addDays, differenceInCalendarDays, format, startOfWeek, subWeeks } from "date-fns";
 import { getKSTToday } from "./date";
 
-const WEEKS = 53;
+const WEEKS = 52;
 
 export interface CalendarRange {
   startDate: string;
@@ -11,7 +11,7 @@ export interface CalendarRange {
   weeks: string[][];
 }
 
-/** 캘린더 칸과 서버 조회가 같이 쓰는 범위. 오늘(KST)이 든 주를 포함해 일요일 시작 53주 */
+/** 캘린더 칸과 서버 조회가 같이 쓰는 범위. 오늘(KST)이 든 주를 포함해 일요일 시작 52주(6개월씩 두 화면) */
 export function calendarRange(now: Date = new Date()): CalendarRange {
   const today = getKSTToday(now);
   const start = subWeeks(startOfWeek(today, { weekStartsOn: 0 }), WEEKS - 1);

@@ -1,4 +1,4 @@
-// 화면 레벨: 서버 캘린더에 오늘 기록이 있는지에 따라 오늘 칸 말풍선을 띄운다
+// 화면 레벨: 서버 캘린더에 오늘 기록이 있는지에 따라 오늘 칸 말풍선을 띄우고, 6개월씩 넘겨 본다
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -29,5 +29,22 @@ describe("통계 캘린더 오늘 말풍선", () => {
     await user.click(screen.getByRole("button", { name: "말풍선 닫기" }));
 
     expect(screen.queryByRole("link")).toBeNull();
+  });
+
+  it("서버 캘린더에 오늘 기록이 없음 → 이전 6개월로 넘기면 말풍선이 없고, 다음으로 돌아오면 다시 보임", async () => {
+    setClock("Asia/Seoul", "2026-12-08T05:00:00Z");
+    const user = userEvent.setup();
+    render(<StatsCalendar calendar={[]} range={calendarRange()} />);
+    const prev = screen.getByRole("button", { name: "이전 6개월" });
+    const next = screen.getByRole("button", { name: "다음 6개월" });
+    expect(next).toBeDisabled();
+
+    await user.click(prev);
+    expect(screen.queryByRole("link")).toBeNull();
+    expect(prev).toBeDisabled();
+
+    await user.click(next);
+    expect(screen.getByRole("link")).toHaveAttribute("href", "/");
+    expect(next).toBeDisabled();
   });
 });
