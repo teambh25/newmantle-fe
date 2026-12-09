@@ -3,7 +3,6 @@ import { afterEach, beforeEach, vi } from "vitest";
 import { cleanup } from "@testing-library/react";
 import { gameServer } from "./fakeGameServer";
 import { feedbackScript } from "./fakeFeedbackScript";
-import { resetSessionCheck } from "@/utils/sessionCheck";
 
 // 피드백 웹앱 주소. Vitest는 .env를 읽지 않아 테스트용 값을 둔다 (가짜 웹앱이 이 접두어로 가로챈다)
 process.env.NEXT_PUBLIC_FEEDBACK_URL = "https://script.google.com/macros/s/test/exec";
@@ -88,9 +87,11 @@ beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
-afterEach(() => {
+afterEach(async () => {
   cleanup();
-  // 세션 확인이 멈춰 묻던 질문과 임시 게스트 (모듈 상태라 테스트 사이에 남는다)
+  // 세션 확인이 멈춰 묻던 질문과 임시 게스트 (모듈 상태라 테스트 사이에 남는다).
+  // 여기서 먼저 불러오면 이 모듈이 테스트 파일의 Supabase mock 대신 위 기본 mock을 쓰게 되어 늦게 불러온다
+  const { resetSessionCheck } = await import("@/utils/sessionCheck");
   resetSessionCheck();
   vi.clearAllTimers();
   vi.useRealTimers();

@@ -1,7 +1,7 @@
 // 게임 요청 전 세션 확인이 멈출 때: 기다리는 시간, 묻는 조건, 다시 시도
 import { describe, expect, it, vi } from "vitest";
 import { getHint, getRecentAnswer, submitWord } from "@/utils/api";
-import { chooseOnSessionStall, isSessionStalled } from "@/utils/sessionCheck";
+import { chooseOnSessionStall, isLoginAvailable, isSessionStalled } from "@/utils/sessionCheck";
 import { gameServer } from "@/test/fakeGameServer";
 import * as amplitude from "@amplitude/analytics-browser";
 
@@ -191,6 +191,29 @@ describe("기록 없이 게스트로 계속 (임시 게스트)", () => {
 
     expect(guesses()[0].auth?.guestId).toBe("aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee");
     expect(localStorage.getItem("newmantle_guest_id")).toBe("stored-guest-id");
+  });
+
+  it("임시 게스트, 세션 확인이 계속 멈춤 → 로그인 가능으로 바뀌지 않는다", async () => {
+    await chooseGuest();
+    await vi.advanceTimersByTimeAsync(120_000);
+    expect(isLoginAvailable()).toBe(false);
+  });
+
+  it("임시 게스트, 세션 확인이 끝났지만 세션이 지워짐 → 로그인 가능으로 바뀌지 않는다 (새로고침해도 회원이 아니다)", async () => {
+    await chooseGuest();
+    auth.getSession.mockResolvedValue(NO_SESSION);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(isLoginAvailable()).toBe(false);
+  });
+
+  it("임시 게스트, 회원 세션이 돌아옴 → 다음 확인(30초) 때 로그인 가능으로 바뀐다", async () => {
+    await chooseGuest();
+    auth.getSession.mockResolvedValue(MEMBER);
+    await vi.advanceTimersByTimeAsync(29_999);
+    expect(isLoginAvailable()).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    await vi.advanceTimersByTimeAsync(0); // 세션 확인 응답 처리
+    expect(isLoginAvailable()).toBe(true);
   });
 
   it("임시 게스트에서 새로고침 → 회원으로 다시 세션을 확인한다", async () => {
