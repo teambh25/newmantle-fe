@@ -19,7 +19,7 @@
   - 게스트 id 만들기: `src/utils/guestId.ts`의 `ensureGuestId` (임시 게스트에서는 쓰지 않는다, Dec-5)
   - 요청 실패 안내: `src/hooks/useGameState.ts`의 `notifyRequestError`, classic은 입력창 아래 안내
   - 오프라인 확인: `src/hooks/useFeedback.ts` (`navigator.onLine`)
-  - 서버 장애일: 관리자 API `/admin/outage-dates`. 장애일은 연속 정답 계산에서 건너뛴다 (`docs/api/stats.md`)
+  - 서버 장애일: DB 테이블 `outage_dates`에 넣고 관리자 API `POST /admin/outage-dates/refresh`로 캐시를 비운다. 장애일은 연속 정답 계산에서 건너뛴다 (`docs/api/stats.md`, `docs/rules/auth-outage.md` D)
   - 개발용 실패 주입: `/dev` 페이지가 다음 게임 요청 한 번을 실패시킨다 (`src/app/dev/faults.ts`)
 - 현재 동작 (Phase 0, 2026-12-09 확인):
   - 세션 확인을 거치는 곳
@@ -66,11 +66,11 @@
 - Phase 2: 임시 게스트 모드
   - 목표: "기록 없이 게스트로 계속"을 고르면 그 페이지에서 임시 게스트로 플레이한다
   - 완료 기준: Verification의 임시 게스트 케이스 통과, 화면 확인 항목 통과
-  - 진행상황: [~] 진행 중 (2026-12-10) — 코드 테스트 통과. 표시 위치(Dec-15 → Dec-17), 연속 정답 일수(Dec-16)를 정함. 화면 확인 남음
+  - 진행상황: [x] 완료 (2026-12-10) — 표시 위치(Dec-15 → Dec-17), 연속 정답 일수(Dec-16)를 정함. 맨 위 띠 화면 확인 완료(사용자)
 - Phase 3: 운영 기준과 문서
   - 목표: 장애일 지정 기준과 임시 게스트 규칙을 `docs/rules/`에 남긴다
   - 완료 기준: 규칙 문서 작성, 이 문서의 TODO가 모두 정리됨
-  - 진행상황: [ ] 대기
+  - 진행상황: [x] 완료 (2026-12-10) — `docs/rules/auth-outage.md` 작성. 서버의 장애일 동작을 확인해 반영. 지정 기준(Dec-18), 공지(Dec-19)를 정함
 
 ## 4. Verification
 코드 테스트 (precondition / action / expected)
@@ -92,12 +92,12 @@
 | --- | --- | --- |
 | 세션 확인을 기다리는 동안 사용자가 멈췄다고 느끼지 않는다 (진행 표시) | 데스크톱 + 모바일 | 대기 |
 | 안내의 두 선택지가 구분되고, 게스트로 계속을 고르면 회원 계정에 기록이 남지 않는다는 걸 알 수 있다 | 데스크톱 + 모바일 | 대기 |
-| 맨 위 회색 띠가 공지 띠와 구분되고, 플레이를 가리지 않고 계속 보인다. excel은 화면 높이를 넘겨 스크롤이 생기지 않는다 | 데스크톱 + 모바일 | 대기 |
+| 맨 위 회색 띠가 공지 띠와 구분되고, 플레이를 가리지 않고 계속 보인다. excel은 화면 높이를 넘겨 스크롤이 생기지 않는다 | 데스크톱 + 모바일 | 확인 (2026-12-10) |
 | classic, excel 테마 모두 (excel은 같은 창·띠를 띄우기만 해서 코드 테스트는 classic만) | 데스크톱 | 대기 |
 
 ## 5. Prerequisites
 - 세션 확인이 멈추는 상황을 재현할 방법. 테스트에서는 Supabase mock의 세션 확인을 응답하지 않게 한다. 화면 확인에서는 `/dev` 페이지의 실패 주입에 "세션 확인 멈춤"을 더해 쓴다 (Dec-7)
-- 장애일 지정 권한(관리자 API 인증 정보)
+- 장애일 지정 권한: `outage_dates` 테이블을 고칠 Supabase 접근과, 캐시를 비울 관리자 API 인증 정보(게임 서버 `ADMIN_ID`·`ADMIN_PW`)
 
 ## 6. Glossary
 - 세션 확인: 게임 요청 전에 로그인 상태를 확인하는 일. 토큰 만료가 가까우면 Supabase에 토큰 갱신을 요청한다
