@@ -1,4 +1,4 @@
-// 세션 확인이 멈출 때 묻는 창: 단어 제출에서 열리고, 다시 시도하면 회원으로, 게스트로 계속하면 임시 게스트로 보낸다
+// 세션 확인이 멈출 때 묻는 창: 단어 제출에서 열리고, 다시 시도하면 회원으로 보낸다 (게스트로 계속은 src/app/tempGuest.test.tsx)
 import { expect, it, vi } from "vitest";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -40,9 +40,6 @@ async function submitWhileStalled() {
   return { user, options };
 }
 
-/** 회원 계정에 기록이 남지 않는다는 임시 게스트 표시 */
-const tempGuestNotice = () => screen.queryByRole("status", { name: "임시 게스트" });
-
 it("세션이 저장된 회원의 세션 확인이 멈춤 → 단어 제출 → 다시 시도·게스트로 계속을 묻고, 다시 시도하면 회원으로 보낸다", async () => {
   const { user, options } = await submitWhileStalled();
   expect(options.map((b) => b.textContent)).toEqual([
@@ -57,17 +54,4 @@ it("세션이 저장된 회원의 세션 확인이 멈춤 → 단어 제출 → 
   await waitFor(() => expect(gameServer.count("guess")).toBe(1));
   expect(gameServer.requests[0].auth).toEqual({ token: "member-token" });
   expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
-  expect(tempGuestNotice()).not.toBeInTheDocument();
-});
-
-it("묻는 창에서 게스트로 계속 → 임시 게스트 표시가 보이고 멈췄던 단어가 게스트로 간다", async () => {
-  const { user, options } = await submitWhileStalled();
-  expect(tempGuestNotice()).not.toBeInTheDocument();
-
-  await user.click(options[1]);
-
-  await waitFor(() => expect(gameServer.count("guess")).toBe(1));
-  expect(gameServer.requests[0].auth?.guestId).toEqual(expect.any(String));
-  expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
-  expect(tempGuestNotice()).toBeInTheDocument();
 });

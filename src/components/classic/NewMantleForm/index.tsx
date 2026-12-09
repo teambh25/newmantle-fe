@@ -17,7 +17,6 @@ import { formatGameDate } from "@/utils/date";
 import HintButton from "../HintButton";
 import GiveUpButton from "../GiveUpButton";
 import SessionStallDialog from "@/components/SessionStallDialog";
-import TempGuestNotice from "@/components/TempGuestNotice";
 
 /** 정답·포기 후 결과창을 여는 지연 (ms). 화면을 보며 정한다 */
 const RESULT_OPEN_DELAY_MS = 700;
@@ -132,7 +131,6 @@ export default function NewMantleForm({
         )}
         <FeedbackDialog open={feedbackOpen} onOpenChange={handleFeedbackOpenChange} />
         <SessionStallDialog />
-        <TempGuestNotice variant="classic" />
 
         <GameForm
           submitAction={async (word) => {

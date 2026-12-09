@@ -1,18 +1,15 @@
 "use client";
-// 임시 게스트로 플레이 중이라는 표시. 새로고침할 때까지 계속 보인다. classic·excel 게임 화면이 같이 쓴다
+// 임시 게스트로 플레이 중이라는 표시. 페이지 맨 위 회색 띠로, 새로고침할 때까지 계속 보인다 (docs/specs/auth-outage-guest Dec-17)
+// 아래쪽은 입력하다 보면 모바일 키보드·목록에 가려서 위에 둔다
 import { useSyncExternalStore } from "react";
 import { isTempGuest, subscribeSessionStall } from "@/utils/sessionCheck";
 
-export default function TempGuestNotice({ variant }: { variant: "classic" | "excel" }) {
+export default function TempGuestNotice() {
   const tempGuest = useSyncExternalStore(subscribeSessionStall, isTempGuest, () => false);
   if (!tempGuest) return null;
-  const style =
-    variant === "classic"
-      ? "w-full mb-3 rounded-md bg-amber-50 border border-amber-200 px-3 py-2 text-sm text-amber-900"
-      : "w-full bg-[#fff4ce] border-b border-[#d4d4d4] px-3 py-1 text-xs text-[#6b4f00]";
   return (
-    <div role="status" aria-label="임시 게스트" className={style}>
-      <span className="font-bold">게스트로 플레이 중</span> · 이번 플레이는 계정 기록에 남지 않아요. 새로고침하면 다시 로그인을 확인해요.
+    <div role="status" aria-label="임시 게스트" className="w-full shrink-0 bg-gray-600 text-white text-xs text-center px-4 py-1.5">
+      게스트 모드입니다 · 플레이 기록은 계정에 저장되지 않아요
     </div>
   );
 }
