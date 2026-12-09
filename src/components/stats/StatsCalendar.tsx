@@ -78,7 +78,8 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range })
   const [paging, setPaging] = useState({ pageWeeks, page: 0 });
   const page = paging.pageWeeks === pageWeeks ? paging.page : 0;
   const setPage = (next: number) => setPaging({ pageWeeks, page: next });
-  // 열린 툴팁의 날짜. Radix 툴팁은 터치를 무시하고 클릭하면 닫아서, 누르면 열리게 직접 관리한다
+  // 열린 툴팁의 날짜. Radix 툴팁은 터치를 무시하고 클릭하면 닫아서, 누르면 열리게 직접 관리한다.
+  // StatsSummaryHelp와 같은 처리다. 다른 곳에 한 번 더 필요해지면 공통 훅으로 뽑는다
   const [openDate, setOpenDate] = useState<string | null>(null);
   // click 이벤트만으로는 터치인지 알 수 없는 브라우저가 있어 직전 pointerdown의 종류를 기억한다
   const pointerTypeRef = useRef("");

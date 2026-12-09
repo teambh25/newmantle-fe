@@ -7,6 +7,9 @@ export interface CalendarEntry {
 
 export interface StatSummary {
   total_success_days: number;
+  total_played_days: number;
+  /** 0~100 퍼센트 */
+  success_rate: number;
   current_streak: number;
   max_streak: number;
   avg_guess_when_correct: number;
