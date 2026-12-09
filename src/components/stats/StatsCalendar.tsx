@@ -37,8 +37,6 @@ const WEEKDAY_LABELS = ["", "월", "", "수", "", "금", ""];
 // 한 화면에 6개월(26주)씩 보여 주고 이전·다음 버튼으로 오간다
 const PAGE_WEEKS = 26;
 
-/** "2026-06-14" → "2026.06" */
-const monthOf = (date: string) => date.slice(0, 7).replace("-", ".");
 
 /**
  * 그 달 날짜로만 찬 첫 주(그 달 첫 일요일이 시작하는 열)에 월 이름을 붙여, 이름 아래가 모두 그 달이 되게 한다.
@@ -125,6 +123,27 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range })
 
   return (
     <div ref={cardRef} className="relative mx-auto w-fit max-w-full rounded-lg border bg-white p-2.5 shadow-sm sm:p-4 excel-theme-border">
+      {/* 이전·다음 버튼은 위쪽 왼편에 둔다. 오른편은 오늘 칸 말풍선이 뜨는 자리다 */}
+      <div className="mb-1 flex gap-1">
+        <button
+          type="button"
+          aria-label="이전 6개월"
+          disabled={page >= lastPage}
+          onClick={() => setPage((p) => p + 1)}
+          className="flex h-6 w-6 items-center justify-center rounded border text-gray-600 hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent"
+        >
+          <ChevronLeft className="h-4 w-4" />
+        </button>
+        <button
+          type="button"
+          aria-label="다음 6개월"
+          disabled={page === 0}
+          onClick={() => setPage((p) => p - 1)}
+          className="flex h-6 w-6 items-center justify-center rounded border text-gray-600 hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent"
+        >
+          <ChevronRight className="h-4 w-4" />
+        </button>
+      </div>
       {/* 칸 사이를 옮겨 다니는 툴팁이라 기다리지 않고, 툴팁 위로 지나가도 아래 칸으로 바로 바뀌게 한다 */}
       <TooltipProvider delayDuration={0} disableHoverableContent>
         <div ref={scrollRef} className="overflow-x-auto" onScroll={onScroll}>
@@ -228,7 +247,7 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range })
         </div>
       )}
 
-      {/* 범례와 이전·다음 줄은 각각 가운데에 둔다. 위쪽 오른편은 말풍선 자리라 피한다 */}
+      {/* 범례는 별도 줄 가운데에 둔다 */}
       <ul className="mt-3 flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs text-gray-600 sm:text-[13px]">
         {LEVELS.map(({ level, label }) => (
           <li key={level} className="flex items-center gap-1">
@@ -239,29 +258,6 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range })
           </li>
         ))}
       </ul>
-      <div className="mt-2 flex items-center justify-center gap-2 text-xs text-gray-700 sm:text-[13px]">
-        <button
-          type="button"
-          aria-label="이전 6개월"
-          disabled={page >= lastPage}
-          onClick={() => setPage((p) => p + 1)}
-          className="flex h-6 w-6 items-center justify-center rounded border text-gray-600 hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent"
-        >
-          <ChevronLeft className="h-4 w-4" />
-        </button>
-        <span className="tabular-nums">
-          {monthOf(weeks[0][0])} ~ {monthOf(weeks[weeks.length - 1].at(-1)!)}
-        </span>
-        <button
-          type="button"
-          aria-label="다음 6개월"
-          disabled={page === 0}
-          onClick={() => setPage((p) => p - 1)}
-          className="flex h-6 w-6 items-center justify-center rounded border text-gray-600 hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent"
-        >
-          <ChevronRight className="h-4 w-4" />
-        </button>
-      </div>
     </div>
   );
 };
