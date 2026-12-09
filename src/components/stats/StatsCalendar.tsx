@@ -30,7 +30,7 @@ const LEVEL_BY_KEY = new Map(LEVELS.map((l) => [l.level, l]));
 
 // 장애일은 단계가 아니라서 색 대신 빗금으로 구분한다
 const OUTAGE_STYLE: React.CSSProperties = {
-  backgroundImage: "repeating-linear-gradient(135deg, #6b7280 0 1px, #f3f4f6 1px 3px)",
+  backgroundImage: "repeating-linear-gradient(135deg, #4b5563 0 1.25px, #e5e7eb 1.25px 3.5px)",
 };
 
 const WEEKDAY_LABELS = ["", "월", "", "수", "", "금", ""];
