@@ -81,7 +81,7 @@ src/
 
 ### API Integration
 - Base URL configured via `NEXT_PUBLIC_API_BASE_URL` environment variable
-- Spec: `docs/api/game-v2.md` (game API), `docs/api/openapi.json` (full OpenAPI schema). v1 `/quizzes/...` endpoints are deprecated; use v2 only
+- Spec: `docs/api/game-v2.md` (game API), `docs/api/stats.md` (stats API). v1 `/quizzes/...` endpoints are deprecated; use v2 only
 - Auth required: `Authorization: Bearer <Supabase JWT>` or `X-Guest-Id: <uuid>` (exactly one)
 - `{date}` is a KST `YYYY-MM-DD` string; only today and yesterday (KST) are accessible, others return 422
 - Game endpoints:

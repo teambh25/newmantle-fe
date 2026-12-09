@@ -1,0 +1,103 @@
+// 로직: 회원이 정답이면 연속 정답 일수를 한 번 받아 두고, 공유·결과창은 받아 둔 값만 쓴다
+import { describe, expect, it } from "vitest";
+import { renderHook } from "@testing-library/react";
+import { gameServer } from "@/test/fakeGameServer";
+import { useGuestLink } from "./useGuestLink";
+import { useStreak } from "./useStreak";
+
+const DATE = "2026-12-07";
+const SOLVED = { gameCompleted: true, givenUp: false };
+const PLAYING = { gameCompleted: false, givenUp: false };
+const GIVEN_UP = { gameCompleted: false, givenUp: true };
+
+type Props = { userId: string | null; game: typeof SOLVED; gameDate?: string };
+const open = (props: Props) =>
+  renderHook((p: Props) => useStreak({ gameDate: p.gameDate ?? DATE, userId: p.userId, game: p.game }), { initialProps: props });
+const streakRequests = () => gameServer.count("streak");
+/** 응답 처리가 끝날 틈을 준다 */
+const settle = () => new Promise((r) => setTimeout(r, 20));
+/** 값이 올 때까지 기다린다. setup.ts가 setInterval을 멈춰 waitFor의 반복 확인을 쓸 수 없다 */
+async function streakOf(h: { result: { current: number | null } }, expected: number) {
+  for (let i = 0; i < 50 && h.result.current !== expected; i++) await settle();
+  expect(h.result.current).toBe(expected);
+}
+
+describe("연속 정답 일수 조회", () => {
+  it("회원, 정답 → 연속 일수를 한 번 조회해 그 값을 준다", async () => {
+    gameServer.setStreak(12);
+    const h = open({ userId: "user-1", game: PLAYING });
+    await settle();
+    expect(streakRequests()).toBe(0);
+
+    h.rerender({ userId: "user-1", game: SOLVED });
+    await streakOf(h, 12);
+    expect(streakRequests()).toBe(1);
+  });
+
+  it("회원, 받아 둔 뒤 새로고침 → 다시 조회하지 않고 받아 둔 값을 준다", async () => {
+    gameServer.setStreak(12);
+    const first = open({ userId: "user-1", game: SOLVED });
+    await streakOf(first, 12);
+    first.unmount();
+
+    const h = open({ userId: "user-1", game: SOLVED });
+    await streakOf(h, 12);
+    await settle();
+    expect(streakRequests()).toBe(1);
+  });
+
+  it("회원, 받아 둔 값이 다른 날짜 / 다른 사용자 것 → 다시 조회한다", async () => {
+    gameServer.setStreak(3);
+    const yesterday = open({ userId: "user-1", game: SOLVED, gameDate: "2026-12-06" });
+    await streakOf(yesterday, 3);
+    yesterday.unmount();
+
+    gameServer.setStreak(4);
+    const today = open({ userId: "user-1", game: SOLVED });
+    await streakOf(today, 4);
+    today.unmount();
+
+    gameServer.setStreak(1);
+    const other = open({ userId: "user-2", game: SOLVED });
+    await streakOf(other, 1);
+    expect(streakRequests()).toBe(3);
+  });
+
+  it("게스트 정답 / 회원 포기 / 회원 진행 중 → 조회하지 않고 값 없음", async () => {
+    gameServer.setStreak(12);
+    const hooks = [open({ userId: null, game: SOLVED }), open({ userId: "user-1", game: GIVEN_UP }), open({ userId: "user-1", game: PLAYING })];
+    await settle();
+    expect(streakRequests()).toBe(0);
+    for (const h of hooks) expect(h.result.current).toBeNull();
+  });
+
+  it("게스트로 정답 뒤 로그인, 기록 합치기 중 → 합치기가 끝난 뒤 한 번 조회한다", async () => {
+    gameServer.setStreak(5);
+    localStorage.setItem("newmantle_pending_link", "1");
+    localStorage.setItem("newmantle_guest_id", "00000000-0000-4000-8000-000000000001");
+    const link = gameServer.holdNext("stats-link");
+    // 화면처럼 게임 쪽 훅이 먼저 마운트되고, 페이지의 합치기 훅이 뒤따른다
+    const h = open({ userId: "user-1", game: SOLVED });
+    renderHook(() => useGuestLink());
+    await settle();
+    expect(streakRequests()).toBe(0);
+
+    await link.release();
+    await streakOf(h, 5);
+    expect(streakRequests()).toBe(1);
+  });
+
+  it("조회 실패 → 값 없음, 다시 열면 다시 조회한다", async () => {
+    gameServer.setStreak(7);
+    gameServer.failNext("streak");
+    const first = open({ userId: "user-1", game: SOLVED });
+    await settle();
+    expect(first.result.current).toBeNull();
+    expect(streakRequests()).toBe(1);
+    first.unmount();
+
+    const h = open({ userId: "user-1", game: SOLVED });
+    await streakOf(h, 7);
+    expect(streakRequests()).toBe(2);
+  });
+});

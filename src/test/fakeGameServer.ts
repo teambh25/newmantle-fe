@@ -2,7 +2,8 @@
 // 응답 형태는 docs/api/game-v2.md 기준. 앱 내부 함수가 아니라 HTTP 경계에서 가로채므로
 // API 클라이언트 구현이 바뀌어도 테스트는 그대로 쓸 수 있다.
 
-export type RequestKind = "guess" | "hint" | "give-up" | "stats";
+/** stats: 개인 통계(`/v2/stats?start_date`), streak: 연속 정답 일수, stats-link: 게스트 기록 합치기, sharer-stats: 예전 대결 링크의 공유자 일별 통계 */
+export type RequestKind = "guess" | "hint" | "give-up" | "stats" | "streak" | "stats-link" | "sharer-stats";
 
 export interface RecordedRequest {
   kind: RequestKind;
@@ -46,6 +47,7 @@ class FakeGameServer {
   private unknownWords = new Set<string>();
   private failNextKinds: RequestKind[] = [];
   private holdNextGates = new Map<RequestKind, Gate[]>();
+  private currentStreak = 0;
 
   reset() {
     this.requests = [];
@@ -53,6 +55,12 @@ class FakeGameServer {
     this.unknownWords.clear();
     this.failNextKinds = [];
     this.holdNextGates.clear();
+    this.currentStreak = 0;
+  }
+
+  /** 연속 정답 일수 조회가 돌려줄 값 */
+  setStreak(days: number) {
+    this.currentStreak = days;
   }
 
   /** 게임 단어 목록에 없는 단어로 정한다 (guess → 404) */
@@ -136,7 +144,10 @@ class FakeGameServer {
     m = path.match(/^\/v2\/quizzes\/[^/]*\/hint\/(-?\d+)$/);
     if (m) return { kind: "hint", path, rank: Number(m[1]) };
     if (/^\/v2\/quizzes\/[^/]*\/give-up$/.test(path)) return { kind: "give-up", path };
-    if (path.startsWith("/v2/stats")) return { kind: "stats", path };
+    if (path === "/v2/stats/link") return { kind: "stats-link", path };
+    if (path === "/v2/stats/streak") return { kind: "streak", path };
+    if (path.startsWith("/v2/stats?")) return { kind: "stats", path };
+    if (path.startsWith("/v2/stats/")) return { kind: "sharer-stats", path };
     throw new Error(`fakeGameServer: 알 수 없는 요청 ${path}`);
   }
 
@@ -156,6 +167,23 @@ class FakeGameServer {
       case "give-up":
         return ANSWER;
       case "stats":
+        return {
+          calendar: [],
+          summary: {
+            total_success_days: 0,
+            total_played_days: 0,
+            success_rate: 0,
+            current_streak: 0,
+            max_streak: 0,
+            avg_guess_when_correct: 0,
+            avg_hints_when_correct: 0,
+          },
+        };
+      case "streak":
+        return { current_streak: this.currentStreak };
+      case "stats-link":
+        return null;
+      case "sharer-stats":
         return { hint_count: 0 };
     }
   }

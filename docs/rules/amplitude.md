@@ -30,7 +30,7 @@ Amplitude에 무엇을, 언제, 어떤 이름으로 보내는지 정한다. 이�
 | `Initial Consonant Hint Requested` | 초성 힌트 (하루 최대 1회) | `quiz_date`, `attempts`, `top_rank` |
 | `Game Completed` | 정답 | `quiz_date`, `attempts`, `time_to_solve`, `hint_count`, `initial_consonant_hint_used` |
 | `Game Given Up` | 포기 버튼으로 포기 | `quiz_date`, `attempts`, `time_to_give_up`, `hint_count`, `initial_consonant_hint_used` |
-| `Result Shared` | 공유에 성공할 때마다 | `quiz_date`, `method` |
+| `Result Shared` | 공유에 성공할 때마다 | `quiz_date`, `method`, `link_included` |
 | `Feedback Submitted` | 피드백 제출 | `quiz_date`, `entry` |
 | `Stats Page Visited` | 통계 페이지에 들어올 때, 하루(KST 날짜) 1회 | 없음 |
 
@@ -55,7 +55,8 @@ Amplitude에 무엇을, 언제, 어떤 이름으로 보내는지 정한다. 이�
 | `time_to_give_up` | 그날 첫 행동부터 포기까지 걸린 초 | 숫자(초) |
 | `hint_count` | 그날 쓴 일반 힌트 횟수 | 정수 |
 | `initial_consonant_hint_used` | 그날 초성 힌트를 썼는지 | true / false |
-| `method` | 공유 방식. 공유 방식이 늘면 값을 추가한다 | `native_share`(OS 공유 창), `link_copy`(링크 복사) |
+| `method` | 공유 방식. 공유 방식이 늘면 값을 추가한다 | `native_share`(OS 공유 창), `text_copy`(공유 텍스트 복사. 2026-12 공유 개편 전에는 `link_copy`) |
+| `link_included` | 공유 텍스트에 링크를 넣었는지 (링크 포함 체크박스) | true / false |
 | `entry` | 피드백을 보낸 곳 | `result`(결과창), `settings`(설정) |
 
 ## 3. 사용자 속성
@@ -81,19 +82,19 @@ identify로 보낸다. 월 이벤트 한도에 들어가지 않는다. Amplitude
 - `_chosen`이 false인 사용자는 기본값을 고른 것이 아니라 바꾼 적이 없는 것이다. "기본값을 선호한다"는 해석은 `_chosen = true`인 사용자로 한다
 - 로그인 사용자는 user_id로 Supabase user id(UUID)를 보낸다
 - `guest_id`는 문의 대응용이다. 분석 지표에 쓰지 않는다. 게스트 id는 첫 게임 요청이나 피드백 전송 때 만들어지므로, 둘 다 하지 않고 나간 첫 방문자에게는 없을 수 있다
-- 유입 경로(`utm_*`, `referrer`, `referring_domain`, `initial_*`)는 SDK가 자동으로 보낸다. 공유 링크에는 `utm_medium=share`가 붙어서, 공유로 들어온 사용자는 `initial_utm_medium = share`로 보인다
+- 유입 경로(`utm_*`, `referrer`, `referring_domain`, `initial_*`)는 SDK가 자동으로 보낸다. 공유 링크에는 `utm_medium=share`와 `utm_content=brag`가 붙어서, 공유로 들어온 사용자는 `initial_utm_medium = share`, `initial_utm_content = brag`로 보인다. 링크 종류가 늘면 `utm_content` 값을 추가한다
 
 ## 4. 보내지 않는 것
 
 - SDK 자동 수집: 요소 클릭·입력(autocapture), 폼, 페이지뷰, 파일 다운로드, 세션(`session_start` / `session_end`). 유입 경로만 켠다
 - 횟수·분포 정보(모든 제출, 모든 힌트, 단어, 유사도): 서버에서 본다
-- 오류: Sentry로 보낸다 (예: 공유 링크 복사 실패)
+- 오류: Sentry로 보낸다 (예: 공유 실패)
 - 피드백 창 열기, 테마·진행 상황 보기 전환 행동: 사용자 속성으로 충분하다
 
 ## 5. 이름 규칙
 
 - 이벤트 이름: Title Case, "대상 + 과거분사" (`Hint Requested`)
-- 속성 이름과 값: 소문자 snake_case (`time_to_solve`, `link_copy`)
+- 속성 이름과 값: 소문자 snake_case (`time_to_solve`, `text_copy`)
 - 직접 보내는 속성에 접두사를 붙이지 않는다. 자동 속성과의 구분은 Amplitude 데이터 관리 화면의 설명으로 한다
 
 ## 6. 지표

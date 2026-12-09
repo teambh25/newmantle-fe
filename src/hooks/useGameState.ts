@@ -18,6 +18,7 @@ import {
   WORD_SUBMITTED_LOGGED_KEY,
 } from "@/utils/analytics";
 import { triggerConfetti } from "@/utils/confetti";
+import { markStatsChanged } from "@/utils/statsCache";
 import { getKSTDateString, toLegacyDateString } from "@/utils/date";
 import { compareByRank, getNextHintRank, getTopRank, isHintDisabled } from "@/utils/gameRules";
 
@@ -32,6 +33,9 @@ function moveWordToTop(words: SubmittedWord[], index: number): SubmittedWord[] {
   return [words[index], ...words.filter((_, i) => i !== index)];
 }
 
+/** 공유 흐름 한 칸: 새 단어 제출의 순위(순위 밖 -1), 정답 제출, 일반 힌트 순위, 초성 힌트 */
+export type ShareFlowEntry = number | "answer" | { hint: number } | "consonant";
+
 export interface GameData {
   submittedWords: SubmittedWord[];
   attempts: number;
@@ -43,6 +47,8 @@ export interface GameData {
   initialConsonantHintUsed: boolean;
   // 그날 첫 행동(단어 제출·일반 힌트·초성 힌트 성공) 시각, ms. 새로고침해도 유지된다.
   firstActionAt: number | null;
+  // 공유 스파크라인의 재료. 정답(포기) 전까지 쌓는다. null = 이 필드가 생기기 전에 시작한 게임이라 흐름을 모름
+  shareFlow: ShareFlowEntry[] | null;
 }
 
 function createEmptyGameState(): GameData {
@@ -57,7 +63,13 @@ function createEmptyGameState(): GameData {
     givenUp: false,
     initialConsonantHintUsed: false,
     firstActionAt: null,
+    shareFlow: [],
   };
+}
+
+/** 흐름 기록을 모르는 게임(null)이면 쌓지 않는다 */
+function appendShareFlow(flow: ShareFlowEntry[] | null, entry: ShareFlowEntry): ShareFlowEntry[] | null {
+  return flow ? [...flow, entry] : null;
 }
 
 // 저장된 기록을 읽는다. 저장소 차단·깨진 JSON·형식이 다른 값이면 null.
@@ -88,8 +100,12 @@ function getInitialGameState(): GameData {
   const storedData = readStoredGame();
   if (storedData) {
     const today = getKSTDateString();
-    // 구버전 기록에 없는 필드는 기본값으로 채운다.
-    const restored = { ...createEmptyGameState(), ...storedData };
+    // 구버전 기록에 없는 필드는 기본값으로 채운다. 흐름은 처음부터 쌓지 않았으면 알 수 없으므로 null
+    const restored = {
+      ...createEmptyGameState(),
+      ...storedData,
+      shareFlow: Array.isArray(storedData.shareFlow) ? storedData.shareFlow : null,
+    };
     if (storedData.lastPlayedDate === today) {
       return restored;
     }
@@ -231,9 +247,13 @@ export function useGameState(gameDate: string, { onRequestError }: GameStateOpti
           ? prev.solvedAttempts
           : (isCorrect ? prev.attempts + 1 : null);
 
+        // 흐름에는 끝나기 전 제출만. 이미 낸 단어는 위에서 걸러져 여기 오지 않는다
+        const flowEntry: ShareFlowEntry = isCorrect ? "answer" : newWord.rank;
+
         return {
           ...prev,
           submittedWords: [newWord, ...prev.submittedWords],
+          shareFlow: alreadyCompleted ? prev.shareFlow : appendShareFlow(prev.shareFlow, flowEntry),
           attempts: prev.attempts + 1,
           gameCompleted: prev.gameCompleted || isCorrect,
           solvedAttempts: newSolvedAttempts,
@@ -258,6 +278,7 @@ export function useGameState(gameDate: string, { onRequestError }: GameStateOpti
 
       // 이미 끝난 게임(정답 후·포기 후)의 추가 제출은 solved가 아니다
       const solved = newWord.correct && !gameState.gameCompleted && !gameState.givenUp;
+      if (solved) markStatsChanged();
       return solved ? { solved } : {}; // success
     } catch (error) {
       if (error instanceof Error) {
@@ -295,6 +316,7 @@ export function useGameState(gameDate: string, { onRequestError }: GameStateOpti
       setGameState((prev) => ({
         ...prev,
         submittedWords: [newHintWord, ...prev.submittedWords],
+        shareFlow: appendShareFlow(prev.shareFlow, { hint: hintRank }),
         hintUsed: prev.hintUsed + 1,
         firstActionAt: prev.firstActionAt ?? Date.now(),
       }));
@@ -339,6 +361,7 @@ export function useGameState(gameDate: string, { onRequestError }: GameStateOpti
       setGameState((prev) => ({
         ...prev,
         submittedWords: [newHintWord, ...prev.submittedWords],
+        shareFlow: appendShareFlow(prev.shareFlow, "consonant"),
         initialConsonantHintUsed: true,
         firstActionAt: prev.firstActionAt ?? Date.now(),
       }));
@@ -392,6 +415,7 @@ export function useGameState(gameDate: string, { onRequestError }: GameStateOpti
           solvedAttempts: prev.solvedAttempts ?? currentAttempts,
         };
       });
+      markStatsChanged();
       logEvent("Game Given Up", {
         quiz_date: gameDate,
         attempts: gameState.attempts,
@@ -431,5 +455,6 @@ export function useGameState(gameDate: string, { onRequestError }: GameStateOpti
     giveUpPending,
     initialConsonantHintUsed: gameState.initialConsonantHintUsed,
     requestInitialConsonantHint,
+    shareFlow: gameState.shareFlow,
   };
 }

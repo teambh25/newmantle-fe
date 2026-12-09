@@ -30,7 +30,7 @@ type User = ReturnType<typeof userEvent.setup>;
 const gameInput = () => screen.getByRole("textbox");
 const chart = () => screen.queryByRole("img", { name: "순위 그래프" });
 const topBar = () => screen.queryByRole("table", { name: "방금 입력" });
-const shareButton = () => screen.queryByRole("button", { name: /링크 복사/ });
+const shareButton = () => screen.queryByRole("button", { name: /기록 보내기/ });
 const viewGroup = () => screen.queryByRole("radiogroup", { name: "보기 방식" });
 
 beforeEach(() => {

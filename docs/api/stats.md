@@ -19,19 +19,22 @@ Base URL: `/v2/stats`
 
 ## 1. GET `/v2/stats` - 통계 Overview (캘린더 + 요약)
 
-회원의 지정한 날짜 범위의 캘린더 항목과 요약 통계를 반환합니다. (게스트는 사용 불가)
+회원의 `start_date`부터 오늘까지의 캘린더 항목과 요약 통계를 반환합니다. (게스트는 사용 불가)
+
+조회 범위의 끝은 항상 **서버 기준 오늘(KST)** 입니다. 클라이언트가 끝 날짜를 정하지 않습니다.
 
 ### 요청
 
 | 파라미터     | 타입   | 위치  | 필수 | 설명                                  |
 |-------------|--------|-------|------|---------------------------------------|
 | `start_date` | `date` | query | O    | 조회 시작일 (ISO 8601, 예: `2026-03-01`) |
-| `end_date`   | `date` | query | O    | 조회 종료일 (ISO 8601, 예: `2026-03-16`) |
 
 ```
-GET /v2/stats?start_date=2026-03-01&end_date=2026-03-16
+GET /v2/stats?start_date=2026-03-01
 Authorization: Bearer <token>
 ```
+
+> **변경**: `end_date` 파라미터는 더 이상 받지 않습니다. 보내도 오류 없이 무시되므로 기존 클라이언트는 그대로 동작하며, 아무 때나 빼면 됩니다.
 
 ### 응답 `200 OK`
 
@@ -57,6 +60,8 @@ Authorization: Bearer <token>
   ],
   "summary": {
     "total_success_days": 10,
+    "total_played_days": 15,
+    "success_rate": 66.67,
     "current_streak": 3,
     "max_streak": 7,
     "avg_guess_when_correct": 42.5,
@@ -95,20 +100,36 @@ Authorization: Bearer <token>
 | 필드                     | 타입    | 설명                              |
 |-------------------------|---------|-----------------------------------|
 | `total_success_days`     | `int`   | 총 정답 일수                       |
-| `current_streak`         | `int`   | 현재 연속 정답 일수                  |
+| `total_played_days`      | `int`   | 총 플레이 일수 (정답 + 실패 + 포기). 오늘 아직 풀고 있는 날은 제외 |
+| `success_rate`           | `float` | 성공률 퍼센트 (0~100, 소수점 둘째 자리 반올림) |
+| `current_streak`         | `int`   | 현재 연속 정답 일수. [`GET /v2/stats/streak`](#4-get-v2statsstreak---현재-연속-정답-일수)과 같은 값 |
 | `max_streak`             | `int`   | 최대 연속 정답 일수                  |
-| `avg_guess_when_correct` | `float` | 정답 시 평균 추측 횟수               |
-| `avg_hints_when_correct` | `float` | 정답 시 평균 힌트 사용 횟수           |
+| `avg_guess_when_correct` | `float` | 정답한 날의 평균 추측 횟수 (소수점 둘째 자리 반올림) |
+| `avg_hints_when_correct` | `float` | 정답한 날의 평균 힌트 사용 횟수 (소수점 둘째 자리 반올림) |
 
 > **참고**: 플레이 기록이 없고 장애일도 아닌 날짜는 캘린더 배열에서 **생략**됩니다.
+
+### summary 계산 규칙
+
+`summary`는 `start_date`와 상관없이 **전체 기간** 기록으로 계산합니다.
+
+- 서버 장애일(`OUTAGE`)은 기록과 상관없이 **모든 값에서 제외**합니다. 장애일에 정답을 맞혔어도 정답 일수·평균·연속 기록에 들어가지 않습니다
+- 오늘 아직 풀고 있는 날(오답·힌트만 사용)은 캘린더에 `FAIL`로 보이지만 `total_played_days`와 `success_rate`에는 **포함하지 않습니다**. 정답이나 포기로 끝나면 그때부터 포함됩니다
+- 지난 날짜에 끝내지 않은 기록(오답·힌트만 사용)은 실패로 셉니다
+- `success_rate` = `total_success_days / total_played_days × 100`. 플레이 일수가 0이면 `0.0`입니다
+- `avg_guess_when_correct`, `avg_hints_when_correct`는 정답한 날만으로 계산합니다(실패·포기한 날의 횟수는 포함하지 않음). 정답 일수가 0이면 `0.0`입니다
+
+예: 3/10 정답, 3/11 장애일에 정답, 3/12 포기, 3/13(오늘) 오답만 한 상태라면 `total_success_days=1`, `total_played_days=2`, `success_rate=50.0`입니다. 3/13에 정답을 맞히면 `2`, `3`, `66.67`이 됩니다.
+
+> **변경**: 이전에는 장애일의 정답도 `total_success_days`와 두 평균에 포함했습니다. 이제 장애일은 제외하므로, 장애일에 정답을 맞힌 사용자는 이 값들이 이전보다 작거나 달라질 수 있습니다.
 
 ### 에러
 
 | 상태 코드 | 발생 조건                                    | 응답 예시                                |
 |----------|---------------------------------------------|------------------------------------------|
-| `400`    | `start_date`가 `end_date`보다 이후일 때         | `{"detail": "InvalidDateRange: start_date must not be after end_date"}` |
+| `400`    | `start_date`가 서버 기준 오늘보다 이후일 때       | `{"detail": "InvalidDateRange: start_date must not be after today"}` |
 | `401`    | `Authorization` 헤더가 없거나 토큰이 유효하지 않을 때 | `{"detail": "Authentication failed"}`    |
-| `422`    | `start_date` 또는 `end_date`가 누락되었거나 형식이 잘못되었을 때 | FastAPI 기본 validation error 형식 |
+| `422`    | `start_date`가 누락되었거나 형식이 잘못되었을 때    | FastAPI 기본 validation error 형식 |
 
 ---
 
@@ -194,3 +215,55 @@ Content-Type: application/json
 |----------|---------------------------------------------|------------------------------------------|
 | `401`    | `Authorization` 헤더가 없거나 토큰이 유효하지 않을 때 | `{"detail": "Authentication failed"}`    |
 | `422`    | `guest_id`가 누락되었거나 UUID 형식이 아닐 때       | FastAPI 기본 validation error 형식        |
+
+---
+
+## 4. GET `/v2/stats/streak` - 현재 연속 정답 일수
+
+회원의 현재 연속 정답 일수(streak) 하나만 반환합니다. 결과 페이지처럼 streak만 필요한 곳에서 씁니다. JWT 필수. (게스트는 사용 불가)
+
+값은 [`GET /v2/stats`](#1-get-v2stats---통계-overview-캘린더--요약)의 `summary.current_streak`과 항상 같습니다. 대부분의 요청을 DB 없이 처리하므로 Overview보다 가볍습니다.
+
+### 요청
+
+파라미터 없음. 기준일은 **서버 기준 오늘(KST)** 입니다.
+
+```
+GET /v2/stats/streak
+Authorization: Bearer <token>
+```
+
+### 응답 `200 OK`
+
+```json
+{
+  "current_streak": 3
+}
+```
+
+### 응답 스키마
+
+**`StatStreakResp`**
+
+| 필드             | 타입  | 설명              |
+|-----------------|-------|-------------------|
+| `current_streak` | `int` | 현재 연속 정답 일수 |
+
+### 계산 규칙
+
+- 오늘 정답이면 오늘부터 거꾸로 셉니다
+- 오늘 아직 풀고 있거나(오답·힌트만 사용) 시작하지 않았으면 **어제부터** 셉니다. 이것만으로 0이 되지 않습니다
+- 오늘 포기했으면 **0**입니다
+- 서버 장애일(`OUTAGE`)은 기록과 상관없이 건너뜁니다. 끊지도 않고 세지도 않습니다
+- 그 밖에 정답이 아닌 날(실패·포기·기록 없음)을 만나면 멈춥니다
+
+예: 3/11·3/12·3/13 정답인 사용자가 3/14에 조회하면, 3/14 기록이 없거나 오답만 했으면 `3`, 정답이면 `4`, 포기했으면 `0`입니다.
+
+### 에러
+
+| 상태 코드 | 발생 조건                                    | 응답 예시                                |
+|----------|---------------------------------------------|------------------------------------------|
+| `401`    | `Authorization` 헤더가 없거나 토큰이 유효하지 않을 때 | `{"detail": "Authentication failed"}`    |
+| `500`    | 서버 내부 저장소(Redis·DB) 오류              | `{"detail": "Server error"}`             |
+
+> **참고**: `500`일 때는 streak을 숨기면 됩니다. 일부 기록만으로 센 값을 내려주지 않으므로, 응답이 `200`이면 값은 항상 정확합니다.

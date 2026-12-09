@@ -13,7 +13,6 @@ import { useGameDate } from "@/hooks/useGameDate";
 import { formatGameDate } from "@/utils/date";
 import HintButton from "../HintButton";
 import GiveUpButton from "../GiveUpButton";
-import CompetitiveBar from "@/components/CompetitiveBar";
 
 /** 정답·포기 후 결과창을 여는 지연 (ms). 화면을 보며 정한다 */
 const RESULT_OPEN_DELAY_MS = 700;
@@ -53,9 +52,9 @@ export default function NewMantleForm({
     requestError,
     clearRequestError,
   } = useGameScreen(gameDate, "classic", view);
-  const { sharedAttempts, sharerHintCount, isLoadingSharerStats, share } = useShareLink({
+  const { share } = useShareLink({
     gameDate,
-    attempts: gameLogic.correctAttempts,
+    game: gameLogic,
   });
   // 결과창은 정답·포기 그 순간에만 자동으로 연다. 꽃가루와 제목의 정답이 먼저 보이게 짧게 늦춘다 (docs/tasks/ui/result-box/plan.md 요구사항 1)
   const openResultSoon = () => {
@@ -110,17 +109,6 @@ export default function NewMantleForm({
           />
         )}
         <FeedbackDialog open={feedbackOpen} onOpenChange={handleFeedbackOpenChange} />
-
-        {sharedAttempts !== null && (
-          <CompetitiveBar
-            currentAttempts={gameLogic.solvedAttempts ?? gameLogic.correctAttempts}
-            sharedAttempts={sharedAttempts}
-            sharedHintCount={sharerHintCount}
-            isLoadingSharerStats={isLoadingSharerStats}
-            theme="classic"
-            gameCompleted={gameLogic.gameCompleted || gameLogic.givenUp}
-          />
-        )}
 
         <GameForm
           submitAction={async (word) => {
