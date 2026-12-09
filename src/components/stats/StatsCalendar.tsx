@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { CalendarEntry, CalendarStatus } from "@/types/stats";
 import type { CalendarRange } from "@/utils/statsCalendar";
 import { cn } from "@/lib/utils";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { TooltipPortal } from "@radix-ui/react-tooltip";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
@@ -34,8 +35,10 @@ const OUTAGE_STYLE: React.CSSProperties = {
 
 const WEEKDAY_LABELS = ["", "월", "", "수", "", "금", ""];
 
-// 한 화면에 6개월(26주)씩 보여 주고 이전·다음 버튼으로 오간다
-const PAGE_WEEKS = 26;
+// 한 화면에 PC는 6개월(26주), 모바일은 칸을 손가락으로 누를 수 있게 3개월(13주)씩 보여 주고 이전·다음 버튼으로 오간다
+const PC_QUERY = "(min-width: 640px)";
+const PC_PAGE_WEEKS = 26;
+const MOBILE_PAGE_WEEKS = 13;
 
 
 /**
@@ -70,16 +73,20 @@ type BubbleAnchor = { top: number; right: number } | null;
 export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range }) => {
   const { today } = range;
   // 0이 오늘이 든 최근 6개월, 1이 그 앞 6개월
-  const [page, setPage] = useState(0);
+  const pageWeeks = useMediaQuery(PC_QUERY) ? PC_PAGE_WEEKS : MOBILE_PAGE_WEEKS;
+  // 화면 단위가 바뀌면(창 폭이 PC↔모바일을 넘나들면) 처음 화면으로 돌아간다
+  const [paging, setPaging] = useState({ pageWeeks, page: 0 });
+  const page = paging.pageWeeks === pageWeeks ? paging.page : 0;
+  const setPage = (next: number) => setPaging({ pageWeeks, page: next });
   // 열린 툴팁의 날짜. Radix 툴팁은 터치를 무시하고 클릭하면 닫아서, 누르면 열리게 직접 관리한다
   const [openDate, setOpenDate] = useState<string | null>(null);
   // click 이벤트만으로는 터치인지 알 수 없는 브라우저가 있어 직전 pointerdown의 종류를 기억한다
   const pointerTypeRef = useRef("");
   // 터치는 클릭 전에 Radix가 먼저 닫을 수 있어, 누르기 시작할 때 열려 있었는지로 열고 닫기를 정한다
   const wasOpenRef = useRef(false);
-  const lastPage = Math.ceil(range.weeks.length / PAGE_WEEKS) - 1;
-  const end = range.weeks.length - page * PAGE_WEEKS;
-  const weeks = range.weeks.slice(Math.max(0, end - PAGE_WEEKS), end);
+  const lastPage = Math.ceil(range.weeks.length / pageWeeks) - 1;
+  const end = range.weeks.length - page * pageWeeks;
+  const weeks = range.weeks.slice(Math.max(0, end - pageWeeks), end);
   const statusByDate = new Map(calendar.map((e) => [e.date, e.status]));
   const [dismissed, setDismissed] = useState(false);
   // 서버에 오늘 기록이 있으면(장애일 포함) 채울 칸이 없으므로 띄우지 않는다
@@ -125,7 +132,7 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range })
       if (el.firstElementChild) observer?.observe(el.firstElementChild);
     }
     return () => observer?.disconnect();
-  }, [placeBubble, page]);
+  }, [placeBubble, page, pageWeeks]);
 
   return (
     <div ref={cardRef} className="relative mx-auto w-fit max-w-full rounded-lg border bg-white p-2.5 shadow-sm sm:p-4 excel-theme-border">
@@ -134,8 +141,8 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range })
         {page < lastPage ? (
           <button
             type="button"
-            aria-label="이전 6개월"
-            onClick={() => setPage((p) => p + 1)}
+            aria-label="이전 기간"
+            onClick={() => setPage(page + 1)}
             className="flex h-6 w-6 items-center justify-center rounded border text-gray-600 hover:bg-gray-100"
           >
             <ChevronLeft className="h-4 w-4" />
@@ -146,8 +153,8 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range })
         {page > 0 && (
           <button
             type="button"
-            aria-label="다음 6개월"
-            onClick={() => setPage((p) => p - 1)}
+            aria-label="다음 기간"
+            onClick={() => setPage(page - 1)}
             className="flex h-6 w-6 items-center justify-center rounded border text-gray-600 hover:bg-gray-100"
           >
             <ChevronRight className="h-4 w-4" />
@@ -157,11 +164,11 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range })
       {/* 칸 사이를 옮겨 다니는 툴팁이라 기다리지 않고, 툴팁 위로 지나가도 아래 칸으로 바로 바뀌게 한다 */}
       <TooltipProvider delayDuration={0} disableHoverableContent>
         <div ref={scrollRef} className="overflow-x-auto" onScroll={onScroll}>
-          {/* 모바일은 칸이 화면 폭에 맞춰 줄어들어(최대 16px, 390px에서 약 10px) 좁은 폰에서도 26주가 가로 스크롤 없이 들어간다.
-              PC는 칸이 16px 고정이다. 카드는 칸에 맞춰 줄어든다.
+          {/* 모바일은 칸이 화면 폭에 맞춰 줄어들어(최대 20px, 360px에서 약 18px) 좁은 폰에서도 13주가 가로 스크롤 없이 들어간다.
+              손가락으로 누르므로 PC(16px 고정)보다 크다. 카드는 칸에 맞춰 줄어든다.
               아래 여백은 오늘 테두리가, 오른쪽 여백은 끝에서 두 번째 열의 월 이름이 잘리지 않게 둔다 */}
           <div
-            className="grid gap-[2px] pb-0.5 pr-1 [grid-template-columns:20px_repeat(var(--weeks),minmax(0,16px))] sm:w-max sm:gap-1 sm:pr-2 sm:[grid-template-columns:24px_repeat(var(--weeks),16px)]"
+            className="grid gap-[3px] pb-0.5 pr-1 [grid-template-columns:20px_repeat(var(--weeks),minmax(0,20px))] sm:w-max sm:gap-1 sm:pr-2 sm:[grid-template-columns:24px_repeat(var(--weeks),16px)]"
             style={{ "--weeks": weeks.length } as React.CSSProperties}
           >
             {/* 월 라벨 줄 */}
