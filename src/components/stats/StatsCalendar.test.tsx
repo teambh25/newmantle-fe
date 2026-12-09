@@ -35,17 +35,16 @@ describe("통계 캘린더 오늘 말풍선", () => {
     setClock("Asia/Seoul", "2026-12-08T05:00:00Z");
     const user = userEvent.setup();
     render(<StatsCalendar calendar={[]} range={calendarRange()} />);
-    const prev = screen.getByRole("button", { name: "이전 6개월" });
-    const next = screen.getByRole("button", { name: "다음 6개월" });
-    expect(next).toBeDisabled();
+    // 넘길 수 있는 쪽 버튼만 있다
+    expect(screen.queryByRole("button", { name: "다음 6개월" })).toBeNull();
 
-    await user.click(prev);
+    await user.click(screen.getByRole("button", { name: "이전 6개월" }));
     expect(screen.queryByRole("link")).toBeNull();
-    expect(prev).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "이전 6개월" })).toBeNull();
 
-    await user.click(next);
+    await user.click(screen.getByRole("button", { name: "다음 6개월" }));
     expect(screen.getByRole("link")).toHaveAttribute("href", "/");
-    expect(next).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "다음 6개월" })).toBeNull();
   });
 });
 

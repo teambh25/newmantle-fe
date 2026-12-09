@@ -123,26 +123,30 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range })
 
   return (
     <div ref={cardRef} className="relative mx-auto w-fit max-w-full rounded-lg border bg-white p-2.5 shadow-sm sm:p-4 excel-theme-border">
-      {/* 이전·다음 버튼은 위쪽 왼편에 둔다. 오른편은 오늘 칸 말풍선이 뜨는 자리다 */}
-      <div className="mb-1 flex gap-1">
-        <button
-          type="button"
-          aria-label="이전 6개월"
-          disabled={page >= lastPage}
-          onClick={() => setPage((p) => p + 1)}
-          className="flex h-6 w-6 items-center justify-center rounded border text-gray-600 hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent"
-        >
-          <ChevronLeft className="h-4 w-4" />
-        </button>
-        <button
-          type="button"
-          aria-label="다음 6개월"
-          disabled={page === 0}
-          onClick={() => setPage((p) => p - 1)}
-          className="flex h-6 w-6 items-center justify-center rounded border text-gray-600 hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent"
-        >
-          <ChevronRight className="h-4 w-4" />
-        </button>
+      {/* 넘길 수 있는 쪽 버튼만 둔다. 이전은 왼편(오른편은 오늘 칸 말풍선 자리), 다음은 오른편 */}
+      <div className="mb-1 flex h-6 justify-between">
+        {page < lastPage ? (
+          <button
+            type="button"
+            aria-label="이전 6개월"
+            onClick={() => setPage((p) => p + 1)}
+            className="flex h-6 w-6 items-center justify-center rounded border text-gray-600 hover:bg-gray-100"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+        ) : (
+          <span />
+        )}
+        {page > 0 && (
+          <button
+            type="button"
+            aria-label="다음 6개월"
+            onClick={() => setPage((p) => p - 1)}
+            className="flex h-6 w-6 items-center justify-center rounded border text-gray-600 hover:bg-gray-100"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        )}
       </div>
       {/* 칸 사이를 옮겨 다니는 툴팁이라 기다리지 않고, 툴팁 위로 지나가도 아래 칸으로 바로 바뀌게 한다 */}
       <TooltipProvider delayDuration={0} disableHoverableContent>
