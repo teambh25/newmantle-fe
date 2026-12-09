@@ -1,0 +1,59 @@
+// 게임 요청 전 로그인 세션 확인이 멈출 때 회원에게 고르게 하는 상태.
+// 세션 확인(토큰 갱신)은 게임 요청의 시간 제한으로 끊을 수 없어서, 여기서 기다리는 시간을 따로 둔다.
+
+/** 세션 확인을 이만큼 기다려도 안 끝나면 회원에게 묻는다 (ms) */
+export const SESSION_WAIT_MS = 5000;
+
+/** retry: 회원으로 다시 확인, guest: 기록 없이 게스트로 계속, cancel: 고르지 않고 창을 닫음(이번 요청은 실패) */
+export type StallChoice = "retry" | "guest" | "cancel";
+
+/** 이 브라우저에 로그인 세션이 저장돼 있는지. Supabase 브라우저 클라이언트는 세션을 sb-<프로젝트>-auth-token 쿠키(길면 .0, .1로 나눔)에 둔다 */
+export function hasStoredSession(cookie: string = document.cookie): boolean {
+  return cookie.split(";").some((c) => /^sb-.+-auth-token(\.\d+)?=./.test(c.trim()));
+}
+
+/** promise가 ms 안에 끝나면(성공·실패 모두) true */
+export async function settlesWithin(promise: Promise<unknown>, ms: number): Promise<boolean> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<false>((resolve) => {
+    timer = setTimeout(() => resolve(false), ms);
+  });
+  try {
+    return await Promise.race([promise.then(() => true, () => true), timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// 묻는 중인 질문 하나. 그 사이 다른 요청(단어 제출·힌트 등)도 같은 답을 기다린다
+let pending: { promise: Promise<StallChoice>; resolve: (c: StallChoice) => void } | null = null;
+const listeners = new Set<() => void>();
+const notify = () => listeners.forEach((l) => l());
+
+/** 회원에게 묻고 답을 기다린다 */
+export function askOnSessionStall(): Promise<StallChoice> {
+  if (!pending) {
+    let resolve!: (c: StallChoice) => void;
+    const promise = new Promise<StallChoice>((r) => (resolve = r));
+    pending = { promise, resolve };
+    notify();
+  }
+  return pending.promise;
+}
+
+export function chooseOnSessionStall(choice: StallChoice) {
+  if (!pending) return;
+  const { resolve } = pending;
+  pending = null;
+  resolve(choice);
+  notify();
+}
+
+export function isSessionStalled(): boolean {
+  return pending !== null;
+}
+
+export function subscribeSessionStall(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
