@@ -95,16 +95,13 @@ function LatestRowView({ row }: { row: LatestRow }) {
  * 상단바: 머리줄 + 방금 입력 한 줄, 아래 굵은 선. 바로 밑 기록 표와 머리줄을 같이 쓴다 (docs/specs/progress-view-toggle Dec-1).
  * 카드 전 상단바(커밋 75e3d60)의 모양, 표시 규칙은 카드와 같은 latest 계산
  */
-export default function TopBar({ latest, gaugeSwitch }: { latest: LatestRow | null; gaugeSwitch?: React.ReactNode }) {
+export default function TopBar({ latest }: { latest: LatestRow | null }) {
   return (
     <div className="border-t border-t-gray-300 dark:border-t-zinc-700 border-b-2 border-b-gray-400 dark:border-b-zinc-600">
       <Table className="table-fixed" aria-label="방금 입력">
         <TableHeader>
           <TableRow>
-            {/* # 칸: 게이지 스위치 (Dec-12) */}
-            <TableHead className={`text-center px-1 ${NUM_W}`}>
-              {gaugeSwitch ? <span className="inline-flex justify-center w-full">{gaugeSwitch}</span> : "#"}
-            </TableHead>
+            <TableHead className={`text-center px-1 ${NUM_W}`}>#</TableHead>
             <TableHead className="text-center">단어</TableHead>
             <TableHead className={`text-center px-1 ${STAT_W}`}>순위</TableHead>
             <TableHead className={`text-center px-1 ${STAT_W}`}>유사도</TableHead>

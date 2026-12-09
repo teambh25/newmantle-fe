@@ -24,7 +24,6 @@ const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const CACHE = path.join(process.env.XDG_CACHE_HOME || path.join(os.homedir(), ".cache"), "newmantle-visual");
 const REPORT_DIR = path.join(ROOT, ".visual");
-const KEEP_BUILDS = 4;
 
 const FAKE_PORT = 4610;
 const PORTS = { before: 4611, after: 4612 };
@@ -121,10 +120,14 @@ async function prepareBuild(spec) {
     const tail = fs.readFileSync(path.join(dir, "build.log"), "utf8").split("\n").slice(-40).join("\n");
     throw new Error(`${spec.label} 빌드 실패\n${tail}`);
   }
+  // webpack 캐시는 같은 폴더에서 다시 빌드할 때만 쓰인다. 소스가 바뀌면 새 폴더에서 빌드하므로 필요 없다 (빌드당 약 500M)
+  fs.rmSync(path.join(dir, ".next/cache"), { recursive: true, force: true });
   fs.writeFileSync(done, new Date().toISOString());
   return dir;
 }
 
+// 이번 실행의 before·after 두 개만 남긴다.
+// 다음 실행에서 한쪽 소스가 같으면(보통 HEAD) 그쪽은 다시 빌드하지 않는다
 function pruneBuilds(keep) {
   const base = path.join(CACHE, "builds");
   if (!fs.existsSync(base)) return;
@@ -303,7 +306,7 @@ async function main() {
     return;
   }
   const dirs = { before: await prepareBuild(specs.before), after: await prepareBuild(specs.after) };
-  pruneBuilds(KEEP_BUILDS);
+  pruneBuilds(2);
 
   console.log("2/4 서버 시작");
   const fake = await startFakeServer(FAKE_PORT);

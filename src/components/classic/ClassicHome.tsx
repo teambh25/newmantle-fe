@@ -10,6 +10,7 @@ import HeaderActions from "@/components/HeaderActions";
 import type { useRuleIntroModal } from "@/hooks/useRuleIntroModal";
 import type { useInputTooltip } from "@/hooks/useInputTooltip";
 import { useProgressViewTooltip } from "@/hooks/useProgressViewTooltip";
+import { useProgressView } from "@/hooks/useProgressView";
 import type { UITheme } from "@/hooks/useUITheme";
 
 const ClassicNewMantleForm = dynamic(() => import("@/components/classic/NewMantleForm"), {
@@ -26,11 +27,13 @@ interface ClassicHomeProps {
 
 /** classic 테마 메인 화면 */
 export default function ClassicHome({ theme, setTheme, ruleModal, inputTooltip }: ClassicHomeProps) {
-  // 말풍선은 한 번에 하나: 모달 → 입력창 말풍선 → 보기 방식 말풍선 → 헤더 말풍선 (docs/tasks/ui/input/plan.md 2, docs/specs/progress-view-toggle Dec-32)
-  const progressViewTooltip = useProgressViewTooltip("classic");
+  // 말풍선은 한 번에 하나: 모달 → 입력창 말풍선 → 설정 안내 말풍선 → 헤더 말풍선
+  const settingsTooltip = useProgressViewTooltip("classic");
   const showInputTooltip = ruleModal.closed && inputTooltip.show;
-  const showProgressViewTooltip = ruleModal.closed && inputTooltip.done && progressViewTooltip.show;
-  const hideHeaderTooltip = !ruleModal.closed || !inputTooltip.done || !progressViewTooltip.done;
+  const showSettingsTooltip = ruleModal.closed && inputTooltip.done && settingsTooltip.show;
+  const hideHeaderTooltip = !ruleModal.closed || !inputTooltip.done || !settingsTooltip.done;
+  // 보기 방식(진행 상황 카드 / 상단바): 설정 패널에서 고르고 게임 화면이 그린다
+  const progressView = useProgressView("classic");
   // 결과창이 열린 동안 헤더 로그인 버튼 강조 (docs/tasks/ui/result-box/plan.md 요구사항 8)
   const [resultOpen, setResultOpen] = useState(false);
 
@@ -50,15 +53,21 @@ export default function ClassicHome({ theme, setTheme, ruleModal, inputTooltip }
             </p>
           </Link>
           {/* 오른쪽 상단바는 모든 classic 페이지에 같게 (docs/specs/dark-mode Dec-12). 첫 방문 모달·입력창 말풍선이 끝나기 전에는 헤더 말풍선을 숨긴다 (docs/tasks/rule/plan.md M-6, docs/tasks/ui/input/plan.md 2). 결과창이 열려 있으면 로그인 강조 (docs/tasks/ui/result-box/plan.md) */}
-          <HeaderActions theme={theme} onThemeChange={setTheme} hideTooltip={hideHeaderTooltip} spotlight={resultOpen} />
+          <HeaderActions
+            theme={theme}
+            onThemeChange={setTheme}
+            progressView={{ view: progressView.view, onChange: (v) => progressView.setView(v as typeof progressView.view) }}
+            settingsTooltip={{ show: showSettingsTooltip, onDismiss: settingsTooltip.dismiss }}
+            hideTooltip={hideHeaderTooltip}
+            spotlight={resultOpen}
+          />
         </div>
         <div className="w-full max-w-2xl flex-grow flex flex-col">
           <ClassicNewMantleForm
             showInputTooltip={showInputTooltip}
             onInputTooltipDone={inputTooltip.dismiss}
             onResultOpenChange={setResultOpen}
-            showProgressViewTooltip={showProgressViewTooltip}
-            onProgressViewTooltipDone={progressViewTooltip.dismiss}
+            progressView={progressView}
           />
         </div>
       </main>

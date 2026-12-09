@@ -4,17 +4,21 @@ import { BookOpen, Moon, Sun } from "lucide-react";
 import AuthButton from "@/components/AuthButton";
 import StatsLink from "@/components/StatsLink";
 import { SettingsButton } from "@/components/SettingsButton";
+import type { ComponentProps } from "react";
 import { useDarkMode } from "@/hooks/useDarkMode";
 import { useUITheme, type UITheme } from "@/hooks/useUITheme";
+
+type SettingsProps = ComponentProps<typeof SettingsButton>;
 import { headerIconClass } from "@/components/headerIcon";
 
 interface HeaderActionsProps {
   theme: UITheme;
-  onThemeChange: (theme: UITheme) => void;
+  /** 메인 화면만: 설정 패널의 테마·보기 방식 줄과 설정 안내 말풍선 */
+  onThemeChange?: SettingsProps["onThemeChange"];
+  progressView?: SettingsProps["progressView"];
+  settingsTooltip?: SettingsProps["tooltip"];
   /** 지금 보고 있는 페이지. 그 버튼을 강조한다 */
   current?: "rule" | "stats";
-  /** 로그인 페이지에서는 로그인 버튼을 뺀다 (Dec-12) */
-  hideAuth?: boolean;
   /** 메인: 첫 방문 모달·말풍선이 끝나기 전에는 헤더 말풍선을 숨긴다 */
   hideTooltip?: boolean;
   /** 메인: 결과창이 열린 동안 로그인 버튼 강조 */
@@ -28,8 +32,9 @@ interface HeaderActionsProps {
 export default function HeaderActions({
   theme,
   onThemeChange,
+  progressView,
+  settingsTooltip,
   current,
-  hideAuth = false,
   hideTooltip = false,
   spotlight = false,
 }: HeaderActionsProps) {
@@ -57,15 +62,21 @@ export default function HeaderActions({
       >
         {dark ? <Sun size={20} /> : <Moon size={20} />}
       </button>
-      <SettingsButton theme={theme} onThemeChange={onThemeChange} variant="classic" />
+      <SettingsButton
+        theme={theme}
+        onThemeChange={onThemeChange}
+        progressView={progressView}
+        tooltip={settingsTooltip}
+        variant="classic"
+      />
       {/* 로그인은 오른쪽 끝 (docs/tasks/ui/header/plan.md 3) */}
-      {!hideAuth && <AuthButton hideTooltip={hideTooltip} tooltipAlign="end" spotlight={spotlight} />}
+      <AuthButton hideTooltip={hideTooltip} tooltipAlign="end" spotlight={spotlight} />
     </div>
   );
 }
 
-/** UI 테마 상태를 따로 갖지 않는 하위 페이지(규칙·공지·약관·로그인)용 */
-export function SubpageHeaderActions(props: Omit<HeaderActionsProps, "theme" | "onThemeChange">) {
-  const { theme, setTheme } = useUITheme();
-  return <HeaderActions theme={theme} onThemeChange={setTheme} {...props} />;
+/** 하위 페이지(규칙·통계·공지·약관)용. 테마를 바꿔도 보이는 변화가 없어 설정 패널에 테마·보기 방식 줄이 없다 */
+export function SubpageHeaderActions(props: Pick<HeaderActionsProps, "current">) {
+  const { theme } = useUITheme();
+  return <HeaderActions theme={theme} {...props} />;
 }

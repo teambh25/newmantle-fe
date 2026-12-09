@@ -21,7 +21,7 @@ npm run visual -- --only main-settings,stats    # id에 이 글자가 들어간 
 
 ## 어떻게 찍나
 
-- before·after 소스를 각각 `~/.cache/newmantle-visual/builds/`에 풀어 `next build` 후 `next start`로 띄운다 (포트 4611·4612). 같은 소스는 빌드를 재사용하고, 최근 4개만 남긴다. 첫 실행은 빌드 때문에 3분쯤, 이후는 바뀐 쪽만 다시 빌드한다
+- before·after 소스를 각각 `~/.cache/newmantle-visual/builds/`에 풀어 `next build` 후 `next start`로 띄운다 (포트 4611·4612). 같은 소스는 빌드를 재사용하고, 마지막 실행의 before·after 두 개만 남긴다. 빌드 뒤 `.next/cache`는 지운다(두 개 합쳐 약 0.2G). 첫 실행은 빌드 때문에 3분쯤, 이후는 바뀐 쪽만 다시 빌드한다
 - 작업 트리의 `.next`나 사용자 dev 서버(3000)는 건드리지 않는다
 - **실제 서버로는 아무것도 보내지 않는다.** `.env`를 복사하지 않고, 게임 API·Supabase·피드백 주소를 가짜 서버(`fakeServer.mjs`, 포트 4610)로 넣어 빌드한다. Amplitude·Sentry 키는 비운다. 브라우저에서도 127.0.0.1 밖 요청은 막는다 (막은 주소는 리포트 맨 아래)
 - 같은 실행에서 before·after는 같은 저장값(localStorage), 같은 시각(오늘 15:00 KST), 같은 화면 크기(390×844, 2배)로 찍는다. 화면이 멈출 때까지 다시 찍어 애니메이션으로 인한 가짜 차이를 막는다

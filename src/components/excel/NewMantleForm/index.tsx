@@ -9,10 +9,7 @@ import { FeedbackRow } from "./FeedbackRow";
 import { RankChart } from "./RankChart";
 import { ResultTabs, type SlotView } from "./ResultTabs";
 import { TopBar } from "./TopBar";
-import ProgressViewToggle from "./ProgressViewToggle";
-import ProgressViewTooltip from "@/components/ProgressViewTooltip";
-import { useProgressView } from "@/hooks/useProgressView";
-import type { ExcelProgressView } from "@/utils/progressView";
+import type { useProgressView } from "@/hooks/useProgressView";
 import { REQUEST_ERROR_MESSAGES, useGameScreen } from "@/hooks/useGameScreen";
 import { useShareLink } from "@/hooks/useShareLink";
 import { useGameDate } from "@/hooks/useGameDate";
@@ -25,21 +22,19 @@ import CompetitiveBar from "@/components/CompetitiveBar";
 const SHEET_FILLER_ROWS = 30;
 
 interface NewMantleFormProps {
-  /** 보기 방식 말풍선 (docs/specs/progress-view-toggle Dec-27~40). 순서는 메인이 정한다 */
-  showProgressViewTooltip?: boolean;
-  onProgressViewTooltipDone?: () => void;
+  /** 방금 입력 자리 모양(순위 그래프 / 상단바). 설정 패널에서 고르므로 메인이 갖고 있다 */
+  progressView: Pick<ReturnType<typeof useProgressView<"excel">>, "view" | "ready">;
 }
 
 // excel 게임 화면. 게임 동작은 classic과 같은 훅(useGameScreen)을 쓰고, 시트 행으로 그린다 (docs/specs/excel-ui)
-export default function NewMantleForm({ showProgressViewTooltip = false, onProgressViewTooltipDone }: NewMantleFormProps = {}) {
+export default function NewMantleForm({ progressView: { view: progressView, ready: viewReady } }: NewMantleFormProps) {
   const gameDate = useGameDate();
   // 결과 블록 아래 피드백 행. 보낸 뒤에도 접지 않는다 (Dec-5)
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   // 끝난 뒤 결과 자리에 결과와 그래프 중 무엇을 보일지. 끝나는 순간·다시 들어왔을 때는 결과 (Dec-53)
   const [view, setView] = useState<SlotView>("result");
   const [mounted, setMounted] = useState(false);
-  // 방금 입력 자리: 순위 그래프 / 상단바. 저장값을 읽기 전에는 둘 다 그리지 않는다 (docs/specs/progress-view-toggle Dec-15, Dec-19, Dec-23)
-  const { view: progressView, setView: setProgressView, ready: viewReady } = useProgressView("excel");
+  // 방금 입력 자리: 순위 그래프 / 상단바. 저장값을 읽기 전에는 둘 다 그리지 않는다
   const barMode = progressView === "bar";
   const {
     game: gameLogic,
@@ -66,13 +61,10 @@ export default function NewMantleForm({ showProgressViewTooltip = false, onProgr
     setView(next);
     if (next === "chart") setFeedbackOpen(false);
   };
-  // 스위치를 켜면 끝난 뒤 탭이 생기고 결과부터 보인다 (Dec-20)
-  const changeProgressView = (next: ExcelProgressView) => {
-    if (next === "chart") setView("result");
-    setProgressView(next);
-    // 스위치를 누르면 보기 방식 말풍선도 끝난다 (progress-view-toggle Dec-31)
-    onProgressViewTooltipDone?.();
-  };
+  // 그래프로 바꾸면 끝난 뒤 탭이 생기고 결과부터 보인다
+  useEffect(() => {
+    if (progressView === "chart") setView("result");
+  }, [progressView]);
 
   // 행 번호: 결과 자리(진행 중엔 그래프, 끝나면 결과·그래프 전환) → 피드백 → 친구 비교 → 표 머리 → (상단바) → 기록.
   // classic처럼 입력줄 바로 아래 그래프, 그 아래 표 (Dec-53, Dec-57)
@@ -208,17 +200,7 @@ export default function NewMantleForm({ showProgressViewTooltip = false, onProgr
       {/* 표 머리 */}
       <div className="excel-row bg-[#f3f2f1] text-[#444] font-bold text-sm text-center border-b border-[#d4d4d4]">
         <div className="sheet-cell-header">{headerRow}</div>
-        {/* 시도 칸: 그래프 스위치 (Dec-18) */}
-        <div className="excel-cell justify-center px-1">
-          {viewReady && (
-            <span className="relative inline-flex">
-              <ProgressViewToggle view={progressView} onChange={changeProgressView} />
-              {showProgressViewTooltip && onProgressViewTooltipDone && (
-                <ProgressViewTooltip variant="excel" onDismiss={onProgressViewTooltipDone} />
-              )}
-            </span>
-          )}
-        </div>
+        <div className="excel-cell justify-center">시도</div>
         <div className="excel-cell justify-center">단어</div>
         <div className="excel-cell justify-center">순위</div>
         <div className="excel-cell justify-center border-r-0">유사도</div>

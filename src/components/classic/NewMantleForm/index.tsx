@@ -4,10 +4,7 @@ import { Button } from "@/components/ui/button";
 import WordTable, { VISIBLE_HISTORY_COUNT } from "./WordTable";
 import ProgressCard from "./ProgressCard";
 import TopBar from "./TopBar";
-import ProgressViewToggle from "./ProgressViewToggle";
-import ProgressViewTooltip from "@/components/ProgressViewTooltip";
-import { useProgressView } from "@/hooks/useProgressView";
-import type { ProgressView } from "@/utils/progressView";
+import type { useProgressView } from "@/hooks/useProgressView";
 import { GameForm } from "./GameForm";
 import { FeedbackDialog, ResultDialog, ResultStrip } from "./GameResult";
 import { REQUEST_ERROR_MESSAGES, useGameScreen } from "@/hooks/useGameScreen";
@@ -27,18 +24,16 @@ interface NewMantleFormProps {
   onInputTooltipDone?: () => void;
   /** 결과창 열림 상태를 메인에 알린다 (헤더 로그인 강조, docs/tasks/ui/result-box/plan.md 요구사항 8) */
   onResultOpenChange?: (open: boolean) => void;
-  /** 보기 방식 말풍선 (docs/specs/progress-view-toggle Dec-27~40). 순서는 메인이 정한다 */
-  showProgressViewTooltip?: boolean;
-  onProgressViewTooltipDone?: () => void;
+  /** 방금 입력 자리 모양(진행 상황 카드 / 상단바). 설정 패널에서 고르므로 메인이 갖고 있다 */
+  progressView: Pick<ReturnType<typeof useProgressView<"classic">>, "view" | "ready">;
 }
 
 export default function NewMantleForm({
   showInputTooltip = false,
   onInputTooltipDone,
   onResultOpenChange,
-  showProgressViewTooltip = false,
-  onProgressViewTooltipDone,
-}: NewMantleFormProps = {}) {
+  progressView,
+}: NewMantleFormProps) {
   const gameDate = useGameDate();
   const [displayDate, setDisplayDate] = useState("");
   const [showAllWords, setShowAllWords] = useState(false);
@@ -47,8 +42,7 @@ export default function NewMantleForm({
   // 정답·포기 순간부터 결과창을 닫을 때까지 입력창 잠금 (요구사항 1)
   const [inputLocked, setInputLocked] = useState(false);
   const resultTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // 방금 입력 자리 모양: 진행 상황 카드 / 상단바 (docs/specs/progress-view-toggle)
-  const { view, setView, ready: viewReady } = useProgressView();
+  const { view, ready: viewReady } = progressView;
   // 게임 상태·게임판·임시 줄·결과 정보·실패 안내는 excel과 같이 쓰는 훅에서. classic만의 것은 결과창 모달 흐름
   const {
     game: gameLogic,
@@ -99,20 +93,6 @@ export default function NewMantleForm({
   }, [gameDate]);
 
   const gameOver = result.over;
-  // 게이지 스위치: 표 머리줄 # 칸. 카드 모드는 기록 표, 상단바 모드는 상단바 (docs/specs/progress-view-toggle Dec-12)
-  // 스위치를 누르면 보기 방식 말풍선도 끝난다 (Dec-31)
-  const changeView = (next: ProgressView) => {
-    setView(next);
-    onProgressViewTooltipDone?.();
-  };
-  const toggle = (
-    <span className="relative inline-flex">
-      <ProgressViewToggle view={view} onChange={changeView} />
-      {showProgressViewTooltip && onProgressViewTooltipDone && (
-        <ProgressViewTooltip variant="classic" onDismiss={onProgressViewTooltipDone} />
-      )}
-    </span>
-  );
 
   return (
     // PC는 게임 영역(결과 상자·단어 목록)을 480px로 가운데에, 입력창은 그보다 조금 좁은 420px. 모바일은 화면 폭 그대로 (docs/tasks/ui/input/plan.md 1)
@@ -208,13 +188,12 @@ export default function NewMantleForm({
             />
           )}
           {/* 상단바: 요청 실패도 board.latest로 온다 (Dec-8) */}
-          {viewReady && view === "bar" && <TopBar latest={board.latest} gaugeSwitch={toggle} />}
+          {viewReady && view === "bar" && <TopBar latest={board.latest} />}
           {viewReady && (
             <WordTable
               history={board.history}
               showAll={showAllWords}
               underTopBar={view === "bar"}
-              gaugeSwitch={view === "card" ? toggle : undefined}
             />
           )}
           {board.history.length > VISIBLE_HISTORY_COUNT && (

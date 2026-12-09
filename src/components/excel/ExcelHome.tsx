@@ -8,6 +8,7 @@ import Ribbon from "@/components/excel/Ribbon";
 import type { UITheme } from "@/hooks/useUITheme";
 import { useGameDate } from "@/hooks/useGameDate";
 import { useProgressViewTooltip } from "@/hooks/useProgressViewTooltip";
+import { useProgressView } from "@/hooks/useProgressView";
 import { useForceLight } from "@/hooks/useDarkMode";
 import { excelFileName } from "@/utils/date";
 
@@ -27,8 +28,10 @@ export default function ExcelHome({ theme, setTheme }: ExcelHomeProps) {
   // 게임 날짜는 엑셀 파일 이름에 (예: newmantle_2026_11_17.xlsx, docs/specs/excel-ui Dec-38)
   const gameDate = useGameDate();
   const fileName = excelFileName(gameDate);
-  // 말풍선은 한 번에 하나: 보기 방식 말풍선 → 로그인 말풍선 (docs/specs/progress-view-toggle Dec-34)
-  const progressViewTooltip = useProgressViewTooltip("excel");
+  // 말풍선은 한 번에 하나: 설정 안내 말풍선 → 로그인 말풍선
+  const settingsTooltip = useProgressViewTooltip("excel");
+  // 보기 방식(순위 그래프 / 상단바): 설정 패널에서 고르고 게임 화면이 그린다
+  const progressView = useProgressView("excel");
 
   return (
     <div className="flex flex-col h-screen excel-theme select-none overflow-hidden">
@@ -50,8 +53,14 @@ export default function ExcelHome({ theme, setTheme }: ExcelHomeProps) {
            </nav>
          </div>
          <div className="flex items-center space-x-4">
-           <AuthButton variant="excel" hideTooltip={!progressViewTooltip.done} />
-           <SettingsButton theme={theme} onThemeChange={setTheme} variant="excel" />
+           <AuthButton variant="excel" hideTooltip={!settingsTooltip.done} />
+           <SettingsButton
+             theme={theme}
+             onThemeChange={setTheme}
+             progressView={{ view: progressView.view, onChange: (v) => progressView.setView(v as typeof progressView.view) }}
+             tooltip={{ show: settingsTooltip.show, onDismiss: settingsTooltip.dismiss }}
+             variant="excel"
+           />
          </div>
       </header>
 
@@ -64,10 +73,7 @@ export default function ExcelHome({ theme, setTheme }: ExcelHomeProps) {
           <div className="excel-sheet border-none shadow-none">
             {/* Main Content Areas */}
             <div className="bg-white">
-              <ExcelNewMantleForm
-                showProgressViewTooltip={progressViewTooltip.show}
-                onProgressViewTooltipDone={progressViewTooltip.dismiss}
-              />
+              <ExcelNewMantleForm progressView={progressView} />
             </div>
           </div>
         </div>

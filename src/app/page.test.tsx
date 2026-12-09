@@ -203,7 +203,7 @@ describe("로그아웃 위치", () => {
     expect(logoutButton()).not.toBeInTheDocument(); // 메뉴를 열기 전에는 없음 (헤더에 없음)
     expect(screen.queryByRole("button", { name: "설정" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: new RegExp(NICKNAME) }));
-    expect(screen.getByRole("radiogroup")).toBeInTheDocument();
+    expect(screen.getByRole("radiogroup", { name: "테마" })).toBeInTheDocument();
     await user.click(await screen.findByRole("button", { name: "로그아웃" }));
     await waitFor(() => expect(signOut).toHaveBeenCalledTimes(1));
   });
@@ -212,7 +212,7 @@ describe("로그아웃 위치", () => {
     const { user } = await renderHome();
     expect(screen.getByRole("link", { name: "로그인" })).toBeInTheDocument();
     await openSettings(user);
-    expect(screen.getByRole("radiogroup")).toBeInTheDocument(); // 설정 메뉴가 열렸는지
+    expect(screen.getByRole("radiogroup", { name: "테마" })).toBeInTheDocument(); // 설정 메뉴가 열렸는지
     expect(logoutButton()).not.toBeInTheDocument();
   });
 });

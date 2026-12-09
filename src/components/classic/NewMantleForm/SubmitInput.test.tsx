@@ -2,7 +2,6 @@
 // 게임 서버·Amplitude·축하 효과·Supabase만 mock하고 화면은 실제 컴포넌트를 렌더링한다. 도구는 src/test/formHarness.tsx
 import { describe, expect, it } from "vitest";
 import { act, render, renderHook, screen, waitFor, within } from "@testing-library/react";
-import NewMantleForm from "./index";
 import userEvent from "@testing-library/user-event";
 import { Toaster } from "@/components/ui/toaster";
 import { useToast } from "@/components/ui/use-toast";
@@ -22,6 +21,7 @@ import {
   firstRowText,
   rowsWith,
   storedWords,
+  ClassicGameScreen,
 } from "@/test/formHarness";
 
 describe("엔터 제출", () => {
@@ -144,7 +144,7 @@ describe("요청 실패는 카드 배너 알림", () => {
     const user = userEvent.setup({ pointerEventsCheck: 0 });
     render(
       <>
-        <NewMantleForm />
+        <ClassicGameScreen />
         <Toaster />
       </>
     );

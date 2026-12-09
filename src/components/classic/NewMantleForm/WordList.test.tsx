@@ -2,8 +2,8 @@
 import { describe, expect, it } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import NewMantleForm from "./index";
 import { formatGameDate, getKSTDateString } from "@/utils/date";
+import { ClassicGameScreen } from "@/test/formHarness";
 import type { SubmittedWord } from "@/utils/api";
 
 function word(i: number, extra: Partial<SubmittedWord> = {}): SubmittedWord {
@@ -31,7 +31,7 @@ const consonant = (): SubmittedWord => ({ word: CONSONANT, similarity: null, ran
 const nWords = (n: number) => Array.from({ length: n }, (_, k) => word(n - k));
 
 async function renderForm() {
-  render(<NewMantleForm />);
+  render(<ClassicGameScreen />);
   await waitFor(() => expect(screen.getByRole("textbox")).toBeEnabled());
 }
 

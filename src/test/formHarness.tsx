@@ -4,14 +4,21 @@ import { expect } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import NewMantleForm from "@/components/classic/NewMantleForm";
+import { useProgressView } from "@/hooks/useProgressView";
 import { ANSWER, gameServer } from "@/test/fakeGameServer";
 
 export type User = ReturnType<typeof userEvent.setup>;
 
+/** classic 게임 화면. 보기 방식은 메인 화면이 갖고 내려주므로 그 부분만 같이 그린다 */
+export function ClassicGameScreen() {
+  const progressView = useProgressView("classic");
+  return <NewMantleForm progressView={progressView} />;
+}
+
 export async function setup() {
   // Radix 확인 창이 body에 pointer-events: none을 걸어서 검사를 끈다
   const user = userEvent.setup({ pointerEventsCheck: 0 });
-  const view = render(<NewMantleForm />);
+  const view = render(<ClassicGameScreen />);
   // 게임 날짜가 정해진 뒤(마운트 직후) 조작한다
   await waitFor(() => expect(screen.getByRole("textbox")).toBeEnabled());
   return { user, ...view };

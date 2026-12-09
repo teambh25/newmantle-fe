@@ -170,7 +170,7 @@ const ProgressCard: React.FC<ProgressCardProps> = ({ latest, best, end, error = 
   const shown = visibleBubbles(bubbles, width, width > 0 ? measuredBubbleWidth : undefined);
 
   return (
-    <section aria-label="방금 입력" className="relative w-full rounded-lg border border-gray-200 dark:border-zinc-800 bg-white dark:bg-background px-4 pt-2 pb-3">
+    <section aria-label="방금 입력" className="relative w-full px-4 pt-2 pb-3">
       {/* 제출 횟수: 왼쪽 위 작은 회색 글씨. 배경·굵은 글씨 배지는 시선이 먼저 걸려 뺌, 대비는 지킴(gray-500). 파랑은 "가깝다" 뜻이라 안 씀. 힌트·다시 내기에도 그대로 (plan.md 1). 아직 안 냈으면 없음 */}
       {attempts > 0 && (
         <span aria-label="제출 횟수" className="absolute left-3 top-2 text-xs font-medium leading-5 tabular-nums text-gray-500 dark:text-zinc-300">

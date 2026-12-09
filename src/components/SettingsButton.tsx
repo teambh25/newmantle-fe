@@ -1,13 +1,14 @@
 "use client";
 import React, { useState } from "react";
 import Link from "next/link";
-import { Settings, X, Palette, LogOut, Megaphone, User } from "lucide-react";
+import { Settings, X, Palette, LogOut, Megaphone, User, LayoutPanelTop, MessageSquare, type LucideIcon } from "lucide-react";
 import { useAuthUser } from "@/hooks/useAuthUser";
 import { UITheme } from "@/hooks/useUITheme";
 import * as RadioGroupPrimitive from "@radix-ui/react-radio-group";
 import ClassicSurveyForm from "@/components/classic/SurveyForm";
 import ExcelSurveyContent from "@/components/excel/SurveyForm";
-import { MessageSquare } from "lucide-react";
+import SettingsTooltip from "@/components/SettingsTooltip";
+import type { ExcelProgressView, ProgressView } from "@/utils/progressView";
 import {
   Dialog,
   DialogContent,
@@ -15,21 +16,95 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-const THEME_OPTIONS: { value: UITheme; label: string }[] = [
+type Option<T extends string> = { value: T; label: string };
+
+const THEME_OPTIONS: Option<UITheme>[] = [
   { value: "classic", label: "기본" },
   { value: "excel", label: "엑셀" },
 ];
 
+/** 보기 방식: 왼쪽이 게이지(classic 진행 상황 카드, excel 순위 그래프), 오른쪽이 상단바 */
+const VIEW_OPTIONS = {
+  classic: [
+    { value: "card", label: "게이지" },
+    { value: "bar", label: "표" },
+  ] as Option<ProgressView>[],
+  excel: [
+    { value: "chart", label: "차트" },
+    { value: "bar", label: "표" },
+  ] as Option<ExcelProgressView>[],
+};
+
 interface SettingsButtonProps {
   theme: UITheme;
-  onThemeChange: (theme: UITheme) => void;
   variant?: "classic" | "excel";
+  /** 메인 화면에서만 넘긴다. 없으면 테마 줄을 그리지 않는다 (하위 페이지는 바꿔도 보이는 변화가 없다) */
+  onThemeChange?: (theme: UITheme) => void;
+  /** 메인 화면에서만 넘긴다. 없으면 보기 방식 줄을 그리지 않는다 */
+  progressView?: {
+    view: ProgressView | ExcelProgressView;
+    onChange: (view: ProgressView | ExcelProgressView) => void;
+  };
+  /** 설정 안내 말풍선. 순서는 메인이 정한다 */
+  tooltip?: { show: boolean; onDismiss: () => void };
 }
 
-export function SettingsButton({ theme, onThemeChange, variant }: SettingsButtonProps) {
+/** 이름과 두 칸 고르기를 한 줄에. 아이콘·글씨·여백은 아래 메뉴 줄과 같게 */
+function ChoiceRow<T extends string>({
+  icon: Icon,
+  label,
+  value,
+  options,
+  onChange,
+  isExcel,
+}: {
+  icon: LucideIcon;
+  label: string;
+  value: T;
+  options: Option<T>[];
+  onChange: (value: T) => void;
+  isExcel: boolean;
+}) {
+  return (
+    <div className={`flex items-center justify-between gap-3 p-2 ${isExcel ? "text-[#217346]" : "text-gray-600 dark:text-zinc-300"}`}>
+      <div className="flex items-center gap-2">
+        <Icon size={16} />
+        <span className={`text-sm whitespace-nowrap ${isExcel ? "font-bold" : "font-semibold"}`}>{label}</span>
+      </div>
+      <RadioGroupPrimitive.Root
+        value={value}
+        onValueChange={(v) => onChange(v as T)}
+        aria-label={label}
+        className={`flex p-0.5 ${isExcel ? "border border-gray-300 bg-[#f3f2f1] rounded-sm" : "bg-gray-100 dark:bg-zinc-800 rounded-lg"}`}
+      >
+        {options.map((option) => (
+          <RadioGroupPrimitive.Item
+            key={option.value}
+            value={option.value}
+            className={`px-3 py-1 text-sm whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 ${isExcel
+              ? "rounded-sm focus-visible:ring-[#217346] data-[state=checked]:bg-white data-[state=checked]:text-[#217346] data-[state=checked]:font-bold data-[state=checked]:shadow-sm data-[state=unchecked]:text-gray-600 data-[state=unchecked]:hover:bg-[#e1dfdd]"
+              : "rounded-md focus-visible:ring-blue-600 data-[state=checked]:bg-white dark:data-[state=checked]:bg-zinc-900 data-[state=checked]:text-blue-600 dark:data-[state=checked]:text-blue-400 data-[state=checked]:font-semibold data-[state=checked]:shadow-sm data-[state=unchecked]:text-gray-500 dark:data-[state=unchecked]:text-zinc-300 data-[state=unchecked]:hover:text-gray-700 dark:data-[state=unchecked]:hover:text-zinc-200"
+              }`}
+          >
+            {option.label}
+          </RadioGroupPrimitive.Item>
+        ))}
+      </RadioGroupPrimitive.Root>
+    </div>
+  );
+}
+
+export function SettingsButton({ theme, variant, onThemeChange, progressView, tooltip }: SettingsButtonProps) {
   const [open, setOpen] = useState(false);
   const [showSurvey, setShowSurvey] = useState(false);
   const isExcel = variant === "excel";
+  // 설정 버튼을 누르면 설정 안내 말풍선도 끝난다
+  const toggleOpen = () => {
+    setOpen((v) => !v);
+    if (tooltip?.show) tooltip.onDismiss();
+  };
+  const rowClass = `w-full flex items-center gap-2 p-2 rounded-md transition-colors hover:bg-gray-50 dark:hover:bg-zinc-800/50 ${isExcel ? "text-[#217346]" : "text-gray-600 dark:text-zinc-300"}`;
+  const rowLabelClass = `text-sm ${isExcel ? "font-bold" : "font-semibold"}`;
   const { user, displayName, isLoading, signOut } = useAuthUser();
   // 닉네임 첫 글자. 닉네임 버튼 동그라미에 들어간다
   const initial = displayName ? Array.from(displayName)[0]?.toUpperCase() ?? "" : "";
@@ -44,7 +119,7 @@ export function SettingsButton({ theme, onThemeChange, variant }: SettingsButton
       {user ? (
         <button
           id="settings-toggle-btn"
-          onClick={() => setOpen((v) => !v)}
+          onClick={toggleOpen}
           aria-label={`${displayName} 메뉴`}
           aria-expanded={open}
           title={displayName ?? undefined}
@@ -58,7 +133,7 @@ export function SettingsButton({ theme, onThemeChange, variant }: SettingsButton
       ) : (
         <button
           id="settings-toggle-btn"
-          onClick={() => setOpen((v) => !v)}
+          onClick={toggleOpen}
           aria-label="설정"
           className={`${isLoading ? "guest-only " : ""}flex items-center justify-center transition-all ${isExcel
             ? "w-8 h-8 border border-gray-300 bg-[#f3f2f1] text-[#217346] hover:bg-[#e1dfdd] rounded-sm"
@@ -77,75 +152,67 @@ export function SettingsButton({ theme, onThemeChange, variant }: SettingsButton
             : "bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-xl shadow-2xl"
             }`}
         >
-          {/* 로그인했을 때 맨 위에 닉네임 (Dec-16) */}
+          {/* 로그인했을 때 맨 위에 닉네임. 구분선은 이 아래에만 두고 나머지 줄은 같은 간격 */}
           {user && (
-            <div className={`flex items-center gap-2 p-2 mb-1 text-sm font-bold ${isExcel ? "text-[#217346]" : "text-gray-900 dark:text-zinc-200"}`}>
+            <div className={`flex items-center gap-2 p-2 pb-3 mb-2 border-b text-sm font-bold ${isExcel ? "border-gray-200 text-[#217346]" : "border-gray-100 dark:border-zinc-800 text-gray-900 dark:text-zinc-200"}`}>
               <User size={16} className="shrink-0" />
               <span className="truncate">{displayName}님</span>
             </div>
           )}
 
-          {/* UI 테마: 이름과 두 칸 버튼을 한 줄에. 아이콘·글씨·여백은 아래 메뉴 줄과 같게 */}
-          <div className={`flex items-center justify-between gap-3 p-2 ${isExcel ? "text-[#217346]" : "text-gray-600 dark:text-zinc-300"}`}>
-            <div className="flex items-center gap-2">
-              <Palette size={16} />
-              <span className={`text-sm whitespace-nowrap ${isExcel ? "font-bold" : "font-semibold"}`}>
-                UI 테마
-              </span>
-            </div>
-            <RadioGroupPrimitive.Root
+          {onThemeChange && (
+            <ChoiceRow
+              icon={Palette}
+              label="테마"
               value={theme}
-              onValueChange={(v) => {
-                onThemeChange(v as UITheme);
+              options={THEME_OPTIONS}
+              onChange={(v) => {
+                onThemeChange(v);
                 setOpen(false);
               }}
-              aria-label="UI 테마"
-              className={`flex p-0.5 ${isExcel ? "border border-gray-300 bg-[#f3f2f1] rounded-sm" : "bg-gray-100 dark:bg-zinc-800 rounded-lg"}`}
-            >
-              {THEME_OPTIONS.map(({ value, label }) => (
-                <RadioGroupPrimitive.Item
-                  key={value}
-                  value={value}
-                  className={`px-3 py-1 text-sm transition-colors focus:outline-none focus-visible:ring-2 ${isExcel
-                    ? "rounded-sm focus-visible:ring-[#217346] data-[state=checked]:bg-white data-[state=checked]:text-[#217346] data-[state=checked]:font-bold data-[state=checked]:shadow-sm data-[state=unchecked]:text-gray-600 data-[state=unchecked]:hover:bg-[#e1dfdd]"
-                    : "rounded-md focus-visible:ring-blue-600 data-[state=checked]:bg-white dark:data-[state=checked]:bg-zinc-900 data-[state=checked]:text-blue-600 dark:data-[state=checked]:text-blue-400 data-[state=checked]:font-semibold data-[state=checked]:shadow-sm data-[state=unchecked]:text-gray-500 dark:data-[state=unchecked]:text-zinc-300 data-[state=unchecked]:hover:text-gray-700 dark:data-[state=unchecked]:hover:text-zinc-200"
-                    }`}
-                >
-                  {label}
-                </RadioGroupPrimitive.Item>
-              ))}
-            </RadioGroupPrimitive.Root>
-          </div>
+              isExcel={isExcel}
+            />
+          )}
 
-          <div>
-            <button
-              onClick={() => {
-                setShowSurvey(true);
+          {progressView && (
+            <ChoiceRow<ProgressView | ExcelProgressView>
+              icon={LayoutPanelTop}
+              label="보기 방식"
+              value={progressView.view}
+              options={VIEW_OPTIONS[isExcel ? "excel" : "classic"]}
+              onChange={(v) => {
+                progressView.onChange(v);
+                // 고르면 바로 게임 화면에서 바뀐 걸 보도록 닫는다
                 setOpen(false);
               }}
-              className={`w-full flex items-center gap-2 p-2 rounded-md transition-colors hover:bg-gray-50 dark:hover:bg-zinc-800/50 ${isExcel ? "text-[#217346]" : "text-gray-600 dark:text-zinc-300"
-                }`}
-            >
-              <MessageSquare size={16} />
-              <span className={`text-sm ${isExcel ? "font-bold" : "font-semibold"}`}>
-                피드백 남기기
-              </span>
+              isExcel={isExcel}
+            />
+          )}
+
+          <Link href="/notices" onClick={() => setOpen(false)} className={rowClass}>
+            <Megaphone size={16} />
+            <span className={rowLabelClass}>공지사항</span>
+          </Link>
+          <button
+            onClick={() => {
+              setShowSurvey(true);
+              setOpen(false);
+            }}
+            className={rowClass}
+          >
+            <MessageSquare size={16} />
+            <span className={rowLabelClass}>피드백 남기기</span>
+          </button>
+
+          {/* 계정: 로그인했을 때만. 회원 탈퇴 진입점도 여기에 붙인다 */}
+          {user && (
+            <button onClick={signOut} className={rowClass}>
+              <LogOut size={16} />
+              <span className={rowLabelClass}>로그아웃</span>
             </button>
-            {/* 공지사항 진입점. 헤더 아이콘은 폭이 넘쳐 설정 메뉴에 둔다 (docs/tasks/ui/notices/plan.md 4) */}
-            <Link
-              href="/notices"
-              onClick={() => setOpen(false)}
-              className={`w-full flex items-center gap-2 p-2 rounded-md transition-colors hover:bg-gray-50 dark:hover:bg-zinc-800/50 ${isExcel ? "text-[#217346]" : "text-gray-600 dark:text-zinc-300"
-                }`}
-            >
-              <Megaphone size={16} />
-              <span className={`text-sm ${isExcel ? "font-bold" : "font-semibold"}`}>
-                공지사항
-              </span>
-            </Link>
-          </div>
+          )}
 
-          {/* excel 모바일: 상태 표시줄에서 뺀 약관·문의 링크. 주소는 푸터와 같게 (docs/specs/excel-ui Dec-82) */}
+          {/* excel 모바일: 상태 표시줄에서 뺀 약관·문의 링크. 메뉴 줄이 아닌 작은 링크라 선으로 나눈다. 주소는 푸터와 같게 */}
           {isExcel && (
             <div className="sm:hidden mt-2 pt-2 border-t border-gray-100 flex flex-wrap gap-x-3 gap-y-1 px-2 text-xs text-gray-500">
               <a href="#" className="hover:underline">이용약관</a>
@@ -153,23 +220,11 @@ export function SettingsButton({ theme, onThemeChange, variant }: SettingsButton
               <a href="mailto:teambh25@gmail.com" className="hover:underline">문의하기</a>
             </div>
           )}
-
-          {/* 계정: 로그인했을 때만. 회원 탈퇴 진입점도 여기에 붙인다 (docs/tasks/ui/header/plan.md 1) */}
-          {user && (
-            <div className="mt-2 pt-2 border-t border-gray-100 dark:border-zinc-800">
-              <button
-                onClick={signOut}
-                className={`w-full flex items-center gap-2 p-2 rounded-md transition-colors hover:bg-gray-50 dark:hover:bg-zinc-800/50 ${isExcel ? "text-[#217346]" : "text-gray-600 dark:text-zinc-300"
-                  }`}
-              >
-                <LogOut size={16} />
-                <span className={`text-sm ${isExcel ? "font-bold" : "font-semibold"}`}>
-                  로그아웃
-                </span>
-              </button>
-            </div>
-          )}
         </div>
+      )}
+
+      {tooltip?.show && !open && (
+        <SettingsTooltip variant={isExcel ? "excel" : "classic"} onDismiss={tooltip.onDismiss} />
       )}
 
       {/* 피드백 팝업 */}

@@ -1,7 +1,6 @@
 'use client'
 
 import { createClient } from '@/utils/supabase/client'
-import { SubpageHeaderActions } from '@/components/HeaderActions'
 
 export default function LoginPage() {
     const supabase = createClient()
@@ -20,11 +19,8 @@ export default function LoginPage() {
     }
 
     return (
+        // 상단바 없이 로그인 카드만. 메인으로는 카드 아래 링크로 돌아간다
         <div className="flex flex-col min-h-screen bg-gray-50 dark:bg-background items-center p-4 sm:p-6 md:p-8">
-            {/* 오른쪽 상단바는 다른 페이지와 같은 자리에. 로그인 버튼만 뺀다 (docs/specs/dark-mode Dec-12) */}
-            <div className="w-full max-w-2xl flex justify-end mt-2 sm:mt-0">
-                <SubpageHeaderActions hideAuth />
-            </div>
             <div className="flex-grow flex items-center justify-center w-full">
             <div className="w-full max-w-sm bg-white dark:bg-zinc-900 p-8 rounded-2xl shadow-sm border border-gray-100 dark:border-zinc-800 flex flex-col items-center">
                 <h1 className="text-3xl font-bold mb-2 text-blue-600 dark:text-blue-400">뉴맨틀</h1>
