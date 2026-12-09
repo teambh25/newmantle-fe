@@ -67,6 +67,8 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range })
   const { today } = range;
   // 0이 오늘이 든 최근 6개월, 1이 그 앞 6개월
   const [page, setPage] = useState(0);
+  // 열린 툴팁의 날짜. Radix 툴팁은 터치를 무시하고 클릭하면 닫아서, 누르면 열리게 직접 관리한다
+  const [openDate, setOpenDate] = useState<string | null>(null);
   const lastPage = Math.ceil(range.weeks.length / PAGE_WEEKS) - 1;
   const end = range.weeks.length - page * PAGE_WEEKS;
   const weeks = range.weeks.slice(Math.max(0, end - PAGE_WEEKS), end);
@@ -154,9 +156,20 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range })
                   const level: Level = statusByDate.get(date) ?? "NONE";
                   const isToday = date === today;
                   return (
-                    <Tooltip key={date}>
-                      <TooltipTrigger asChild>
-                        <div ref={isToday ? todayRef : undefined}>
+                    <Tooltip
+                      key={date}
+                      open={openDate === date}
+                      onOpenChange={(open) => setOpenDate((cur) => (open ? date : cur === date ? null : cur))}
+                    >
+                      <TooltipTrigger
+                        asChild
+                        onClick={(e) => {
+                          // 기본 동작(클릭하면 닫기)을 막고 누른 칸을 연다
+                          e.preventDefault();
+                          setOpenDate(date);
+                        }}
+                      >
+                        <div ref={isToday ? todayRef : undefined} data-date={date}>
                           <Cell
                             level={level}
                             className={isToday && showBubble ? "ring-1 ring-gray-900 ring-offset-1" : undefined}

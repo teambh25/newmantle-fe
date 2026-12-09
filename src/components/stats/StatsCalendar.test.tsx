@@ -48,3 +48,19 @@ describe("통계 캘린더 오늘 말풍선", () => {
     expect(next).toBeDisabled();
   });
 });
+
+describe("통계 캘린더 칸 툴팁", () => {
+  it("서버 캘린더에 12월 7일이 노힌트 정답 → 12월 7일 칸을 손가락으로 누르면 그 날짜의 툴팁이 뜸", async () => {
+    setClock("Asia/Seoul", "2026-12-08T05:00:00Z");
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    const { container } = render(
+      <StatsCalendar calendar={[{ date: "2026-12-07", status: "SUCCESS_WITHOUT_HINT" }]} range={calendarRange()} />,
+    );
+
+    // 칸에는 접근 가능한 이름이 없어 날짜 속성으로 찾는다
+    await user.pointer({ keys: "[TouchA]", target: container.querySelector('[data-date="2026-12-07"]')! });
+
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("2026-12-07");
+  });
+});
+
