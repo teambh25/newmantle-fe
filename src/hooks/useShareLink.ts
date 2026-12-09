@@ -54,7 +54,7 @@ export function useShareLink({ gameDate, game }: ShareLinkOptions) {
     toast({ title: "공유 링크가 바뀌었어요", description: "이제 친구 기록 비교 없이 오늘의 게임이 열려요." });
   }, [gameDate, toast]);
 
-  /** 공유 텍스트 하나를 공유 시트로, 없거나 실패하면 클립보드로 */
+  /** 공유 텍스트 하나를 터치 기기는 공유 시트로(없거나 실패하면 클립보드), PC는 클립보드로 */
   const share = async () => {
     const includeLink = readIncludeLink();
     const text = buildShareText({
@@ -65,7 +65,10 @@ export function useShareLink({ gameDate, game }: ShareLinkOptions) {
     });
     const props = { quiz_date: gameDate, link_included: includeLink };
 
-    if (navigator.share) {
+    // PC 공유 창은 브라우저마다 불안정하고(Windows 웨일은 아무 반응 없이 끝남) 복사·붙여넣기가 익숙하다.
+    // User-Agent가 아니라 입력 방식으로 나눠 아이패드(맥으로 보고됨)도 공유 시트로 간다
+    const isTouchDevice = window.matchMedia("(pointer: coarse)").matches;
+    if (isTouchDevice && navigator.share) {
       try {
         await navigator.share({ text });
         logEvent("Result Shared", { ...props, method: "native_share" });

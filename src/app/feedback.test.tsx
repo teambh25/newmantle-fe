@@ -1,7 +1,7 @@
 // 화면 레벨: 피드백 창
 // 문구는 검증하지 않는다. 요소는 역할과 접근 가능한 이름으로 찾는다.
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as amplitude from "@amplitude/analytics-browser";
 import * as Sentry from "@sentry/nextjs";
@@ -10,6 +10,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { ANSWER } from "@/test/fakeGameServer";
 import { feedbackScript } from "@/test/fakeFeedbackScript";
 import { amplitudeEvents } from "@/test/gameHarness";
+import { goOffline } from "@/test/network";
 import { KST_AFTERNOON, KST_BEFORE_MIDNIGHT, KST_MIDNIGHT, setClock } from "@/test/clock";
 import { getKSTDateString } from "@/utils/date";
 
@@ -149,7 +150,7 @@ async function expectSentState(d: HTMLElement) {
   });
 }
 
-/** 피드백 창이 닫힘 (결과창은 제외하고 셈, Dec-18) */
+/** 피드백 창이 닫힘 (결과창은 제외하고 셈) */
 async function expectFeedbackClosed() {
   await waitFor(() => {
     const result = screen.queryByRole("dialog", { name: "게임 결과" });
@@ -173,18 +174,6 @@ const sentryText = () =>
 /** 감사 안내(창 안 status) 말고는 status가 없음 = 토스트 없음 */
 const expectNoToast = (d: HTMLElement) =>
   expect(screen.getAllByRole("status").every((el) => d.contains(el))).toBe(true);
-
-/**
- * setTimeout까지 가짜 타이머로 바꾼다. setup.ts가 setInterval만 가짜로 깔아 두었으므로 한 번 풀고 다시 깐다.
- * 실제 시간도 같이 흐르게 해 두어(shouldAdvanceTime) waitFor·userEvent가 멈추지 않는다
- */
-function fakeTimeouts() {
-  vi.useRealTimers();
-  vi.useFakeTimers({
-    toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"],
-    shouldAdvanceTime: true,
-  });
-}
 
 // ---- 케이스 ----
 
@@ -212,7 +201,7 @@ describe("전송", () => {
     });
   });
 
-  // 응답을 기다리지 않는다 (docs/specs/feedback-migration Dec-3)
+  // 응답을 기다리지 않는다
   it("Apps Script가 아직 응답하지 않은 상태 → 보내기 → 바로 보낸 상태가 된다", async () => {
     const { user } = await renderHome();
     const d = await openFromSettings(user);
@@ -284,7 +273,7 @@ describe("퀴즈 날짜(KST)당 1회", () => {
     else expectInputState(d);
   });
 
-  // 행과 이벤트의 quiz_date는 같은 규칙이라 한 테스트에서 함께 본다 (docs/specs/feedback-migration Dec-9)
+  // 행과 이벤트의 quiz_date는 같은 규칙이라 한 테스트에서 함께 본다
   it("게임 화면을 연 채 KST 자정이 지난 뒤 피드백을 보내면 → 행과 Feedback Submitted의 quiz_date는 어제, 하루 1회 저장값은 오늘", async () => {
     setClock("Asia/Seoul", KST_BEFORE_MIDNIGHT);
     const { user } = await renderHome();
@@ -334,7 +323,7 @@ describe("닫으면 연 곳으로", () => {
   });
 });
 
-// 실패는 화면에 보이지 않고 Sentry로 알린다 (docs/specs/feedback-migration Dec-3, Dec-4)
+// 실패는 화면에 보이지 않고 Sentry로 알린다
 describe("전송 실패", () => {
   it.each([
     ["성공 표시 없이 응답", () => feedbackScript.rejectNext()],
@@ -353,30 +342,23 @@ describe("전송 실패", () => {
     await expectSentState(d);
     expectNoToast(d);
   });
+});
 
-  it("Apps Script가 제한 시간 넘게 응답하지 않음 → 제한 시간이 지나면 Sentry에 한 번 보고된다", async () => {
-    fakeTimeouts();
+// 보내기 전에 막는다. 기록도 남기지 않는다
+describe("오프라인", () => {
+  it("오프라인 상태 → 피드백을 입력하고 보내기 → 요청이 나가지 않고 입력이 그대로이며, 토스트가 뜨고, 저장값과 Feedback Submitted가 없다", async () => {
     const { user } = await renderHome();
     const d = await openFromSettings(user);
     await write(user, d, "의견");
-    feedbackScript.holdNext();
-    await send(user, d);
-    expect(sentryReports()).toHaveLength(0);
+    goOffline();
+    await user.click(sendButton(d)!);
 
-    await act(() => vi.advanceTimersByTimeAsync(10_000));
-    await waitFor(() => expect(sentryReports()).toHaveLength(1));
-    expect(sentryReports()[0][0]).toMatchObject({ name: "FeedbackSendError" });
-  });
-
-  it("Apps Script가 성공을 돌려줌 → 보내기 → 제한 시간이 지나도 Sentry에 보고되지 않는다", async () => {
-    fakeTimeouts();
-    const { user } = await renderHome();
-    const d = await openFromSettings(user);
-    await write(user, d, "의견");
-    await send(user, d);
-    await expectSentState(d);
-    await act(() => vi.advanceTimersByTimeAsync(10_000));
-    expect(sentryReports()).toHaveLength(0);
+    await waitFor(() => expect(screen.getAllByRole("status").some((el) => !d.contains(el))).toBe(true));
+    expectInputState(d);
+    expect(input(d)).toHaveValue("의견");
+    expect(feedbackScript.requests).toHaveLength(0);
+    expect(localStorage.getItem(SENT_KEY)).toBeNull();
+    expect(amplitudeEvents("Feedback Submitted")).toHaveLength(0);
   });
 });
 
@@ -393,7 +375,7 @@ describe("Amplitude", () => {
     expect(JSON.stringify(vi.mocked(amplitude.track).mock.calls)).not.toContain("좋아요 굿");
   });
 
-  // 저장 성공 여부가 아니라 보내려 한 행동을 남긴다 (docs/specs/feedback-migration Dec-16)
+  // 저장 성공 여부가 아니라 보내려 한 행동을 남긴다
   it("Apps Script가 성공 표시 없이 응답 → 보내기 → Feedback Submitted는 1회 나간다", async () => {
     const { user } = await renderHome();
     const d = await openFromSettings(user);

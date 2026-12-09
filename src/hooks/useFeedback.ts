@@ -6,16 +6,15 @@ import { getKSTDateString } from "@/utils/date";
 import { getOpenQuizDate } from "@/hooks/useGameDate";
 import { createClient } from "@/utils/supabase/client";
 import { buildFeedbackRow } from "@/utils/feedback";
+import { toast } from "@/components/ui/use-toast";
 
-// 피드백 창 공통 로직 (classic·excel). docs/tasks/ui/feedback/plan.md, 전송은 docs/specs/feedback-migration
+// 피드백 창 공통 로직 (classic·excel)
 
 /** 피드백을 시트에 적는 Apps Script 웹앱 (apps-script/feedback/Code.gs). 공개 주소다. 개발 중 테스트용 웹앱은 .env.local로 바꾼다 */
 const FEEDBACK_URL = process.env.NEXT_PUBLIC_FEEDBACK_URL;
-/** 마지막으로 보낸 KST 날짜. 하루 1회 판정용, 보내는 시점 날짜 (Dec-2, Dec-14, feedback-migration Dec-9) */
+/** 마지막으로 보낸 KST 날짜. 하루 1회 판정용, 보내는 시점 날짜 */
 const SENT_DATE_KEY = "newmantle_feedback_sent_date";
 const FEEDBACK_MAX_LENGTH = 500;
-/** 화면은 기다리지 않는다. 이 시간이 지나도 응답이 없으면 실패로 보고 Sentry에 알린다 (feedback-migration Dec-4) */
-const FEEDBACK_TIMEOUT_MS = 10_000;
 
 export type FeedbackEntry = "settings" | "result";
 
@@ -28,8 +27,9 @@ function readSentDate(): string | null {
 }
 
 /**
- * Apps Script로 보낸다. text/plain이라 사전 확인 없이 나가고, 응답의 ok로 성공을 안다 (feedback-migration Dec-2).
- * keepalive로 보내 탭을 바로 닫아도 요청은 끝까지 간다 (feedback-migration Dec-3)
+ * Apps Script로 보낸다. text/plain이라 사전 확인 없이 나가고, 응답의 ok로 성공을 안다.
+ * keepalive로 보내 탭을 바로 닫아도 요청은 끝까지 간다.
+ * 제한 시간은 두지 않는다. 늦은 응답은 저장 실패가 아니고, 끊으면 가던 요청을 우리가 버린다
  */
 async function postFeedback(feedback: string, quizDate: string) {
   const {
@@ -39,21 +39,15 @@ async function postFeedback(feedback: string, quizDate: string) {
 
   if (!FEEDBACK_URL) throw new FeedbackSendError("NEXT_PUBLIC_FEEDBACK_URL 없음");
 
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), FEEDBACK_TIMEOUT_MS);
-  try {
-    const response = await fetch(FEEDBACK_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=UTF-8" },
-      body: JSON.stringify(row),
-      keepalive: true,
-      signal: controller.signal,
-    });
-    const result = await response.json().catch(() => null);
-    if (result?.ok !== true) throw new FeedbackSendError(`성공 표시 없는 응답 (status ${response.status})`);
-  } finally {
-    clearTimeout(timeout);
-  }
+  const response = await fetch(FEEDBACK_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=UTF-8" },
+    body: JSON.stringify(row),
+    keepalive: true,
+  });
+  // 형식 거절과 저장 실패는 둘 다 { ok: false }라 구분하지 않고 보고한다. 형식 거절은 서버가 알리지 않는다
+  const result = await response.json().catch(() => null);
+  if (result?.ok !== true) throw new FeedbackSendError(`성공 표시 없는 응답 (status ${response.status})`);
 }
 
 /** Sentry에서 피드백 전송 실패로 바로 알아보게 이름과 메시지를 붙인다. 원래 오류는 cause로 남긴다 */
@@ -64,14 +58,10 @@ class FeedbackSendError extends Error {
   }
 }
 
-/** 실패는 화면에 보이지 않으므로 Sentry로 알린다. 본문은 보내지 않는다 (feedback-migration Dec-4) */
+/** 실패는 화면에 보이지 않으므로 Sentry로 알린다. 본문은 보내지 않는다 */
 function reportFailure(error: unknown) {
   const reported =
-    error instanceof FeedbackSendError
-      ? error
-      : (error as { name?: unknown } | null)?.name === "AbortError"
-        ? new FeedbackSendError(`${FEEDBACK_TIMEOUT_MS / 1000}초 동안 응답 없음`, error)
-        : new FeedbackSendError(`요청 오류 (${String(error)})`, error);
+    error instanceof FeedbackSendError ? error : new FeedbackSendError(`요청 오류 (${String(error)})`, error);
   Sentry.captureException(reported, { tags: { feature: "feedback" } });
 }
 
@@ -85,23 +75,28 @@ export function useFeedback({ entry }: { entry: FeedbackEntry }) {
 
   const submit = () => {
     if (!canSend) return;
-    // 하루 1회 저장값은 보내는 시점의 KST 날짜 (Dec-10, feedback-migration Dec-9)
+    // 아예 끊겼으면 보낸 상태로 바꾸지 않고 다시 누르게 둔다. 기록도 남기지 않는다
+    if (!navigator.onLine) {
+      toast({ title: "인터넷 연결을 확인해 주세요", description: "연결된 뒤 다시 보내 주세요.", variant: "destructive" });
+      return;
+    }
+    // 하루 1회 저장값은 보내는 시점의 KST 날짜
     const sentDate = getKSTDateString();
-    // 행과 Feedback Submitted의 퀴즈 날짜: 열려 있는 게임 화면 기준, 없으면(통계 화면) 오늘 (feedback-migration Dec-9)
+    // 행과 Feedback Submitted의 퀴즈 날짜: 열려 있는 게임 화면 기준, 없으면(통계 화면) 오늘
     const quizDate = getOpenQuizDate() ?? sentDate;
 
-    // 응답을 기다리지 않고 바로 보낸 상태로 바꾼다 (feedback-migration Dec-3)
+    // 응답을 기다리지 않고 바로 보낸 상태로 바꾼다
     postFeedback(trimmed, quizDate).catch(reportFailure);
     try {
       localStorage.setItem(SENT_DATE_KEY, sentDate);
     } catch {
       // 저장하지 못해도 이번 창에서는 보낸 상태로 둔다
     }
-    // 창은 그대로 두고 감사 안내로 바뀐다. 성공 토스트는 없다 (Dec-18)
+    // 창은 그대로 두고 감사 안내로 바뀐다. 성공 토스트는 없다
     setSent(true);
     setText("");
-    // 누른 행동을 남긴다. 저장 성공 여부와 무관하다 (feedback-migration Dec-16).
-    // 본문은 Amplitude에 보내지 않는다 (Dec-8). 퀴즈 날짜는 행과 같은 값 (docs/specs/amplitude-migration Dec-34)
+    // 누른 행동을 남긴다. 저장 성공 여부와 무관하다.
+    // 본문은 Amplitude에 보내지 않는다. 퀴즈 날짜는 행과 같은 값
     logEvent("Feedback Submitted", { quiz_date: quizDate, entry });
   };
 

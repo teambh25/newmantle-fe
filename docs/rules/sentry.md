@@ -1,7 +1,7 @@
 # Sentry 보고 규칙
 
 Sentry에 어떤 오류를, 어떤 모양으로 보내는지 정한다. 오류 보고를 추가하거나 바꿀 때 이 문서를 먼저 고친다.
-결정 이유는 `docs/specs/dev-mode/decisions.md`(Dec-7, Dec-8, Dec-11, Dec-12), `docs/specs/feedback-migration/decisions.md`(Dec-4), `docs/specs/amplitude-migration/decisions.md`(Dec-17).
+결정 이유는 `docs/specs/dev-mode/decisions.md`(Dec-7, Dec-8, Dec-11, Dec-12), `docs/specs/feedback-migration/decisions.md`(Dec-4, Dec-19, Dec-21), `docs/specs/amplitude-migration/decisions.md`(Dec-17).
 
 ## 1. 역할 분담
 
@@ -19,7 +19,7 @@ Sentry에 어떤 오류를, 어떤 모양으로 보내는지 정한다. 오류 �
 | 자동 | 브라우저에서 처리 안 된 오류·Promise 거부 | 원래 오류 | 없음 | SDK 기본 |
 | 자동 | 화면 렌더링 중 앱 전체가 죽음 | 원래 오류 | 없음 | `src/app/global-error.tsx` |
 | 자동 | 서버 요청 처리 중 오류 | 원래 오류 | 없음 | `src/instrumentation.ts` (`onRequestError`) |
-| 직접 | 피드백 전송 실패 (성공 표시 없는 응답, 네트워크 오류, 제한 시간 초과) | `FeedbackSendError` | `feature: feedback` | `src/hooks/useFeedback.ts` |
+| 직접 | 피드백 전송 실패 (성공 표시 없는 응답, 네트워크 오류). 늦은 응답과 오프라인으로 막힌 보내기는 보내지 않는다 | `FeedbackSendError` | `feature: feedback` | `src/hooks/useFeedback.ts` |
 | 직접 | 공유 링크 복사 실패 | `ShareError` | `feature: share`, `method: link_copy` | `src/hooks/useShareLink.ts` |
 
 ## 3. 직접 보고하는 법

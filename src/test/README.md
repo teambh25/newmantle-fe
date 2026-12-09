@@ -38,6 +38,8 @@ Mock only what talks to or records in an outside service. Use real code for hook
 | Supabase | fixed as guest (no session) | `setup.ts` |
 | Amplitude, Sentry, `canvas-confetti` | spies | `setup.ts` |
 | Time, device timezone | fake timers + `process.env.TZ` | `clock.ts` |
+| Browser online state (`navigator.onLine`) | getter spy | `network.ts` |
+| Touch device (`matchMedia("(pointer: coarse)")`) | `matchMedia` stub; PC by default | `device.ts` |
 
 - Do not `vi.mock` `api.ts` or hooks. Intercepting at HTTP keeps tests valid when the client changes and lets tests check request paths (date, rank)
 - Use fakes in two ways. Queries (guess results, stats, session) are stubs that only supply responses; do not verify whether or how often they were called. Verify calls only where the call itself is the rule: requests that leave a record outside (hint and give-up are recorded in server stats, feedback submission), Amplitude and Sentry sends, and cases where what is requested is the rule (hint rank, date)

@@ -169,6 +169,14 @@ export const getRecentAnswer = async (gameDate: string): Promise<AnswerData> => 
 
 import { StatOverviewResp } from "../types/stats";
 
+/** 서버가 응답한 실패. 다시 보내도 같은 결과인지 상태 코드로 가린다 */
+export class LinkGuestStatsError extends Error {
+  constructor(readonly status: number) {
+    super(`link failed: ${status}`);
+    this.name = 'LinkGuestStatsError';
+  }
+}
+
 export const linkGuestStats = async (guestId: string): Promise<void> => {
   const authHeader = await getAuthHeader();
   const response = await fetch(`${API_BASE_URL}/v2/stats/link`, {
@@ -177,7 +185,7 @@ export const linkGuestStats = async (guestId: string): Promise<void> => {
     body: JSON.stringify({ guest_id: guestId }),
   });
   if (!response.ok && response.status !== 204) {
-    throw new Error(`link failed: ${response.status}`);
+    throw new LinkGuestStatsError(response.status);
   }
 };
 

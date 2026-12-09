@@ -37,7 +37,7 @@ class FakeFeedbackScript {
     this.nextOutcomes.push("network");
   }
 
-  /** 다음 요청 1회에 응답하지 않는다. 요청의 signal로 중단되면 그때 AbortError로 reject */
+  /** 다음 요청 1회에 응답하지 않는다 (화면이 응답을 기다리지 않는지 볼 때) */
   holdNext() {
     this.holdingNext = true;
   }
@@ -52,12 +52,7 @@ class FakeFeedbackScript {
 
     if (this.holdingNext) {
       this.holdingNext = false;
-      const signal = init?.signal;
-      await new Promise<never>((_, reject) => {
-        const abort = () => reject(new DOMException("The operation was aborted.", "AbortError"));
-        if (signal?.aborted) abort();
-        signal?.addEventListener("abort", abort);
-      });
+      return new Promise<never>(() => {});
     }
 
     const outcome = this.nextOutcomes.shift() ?? "ok";
