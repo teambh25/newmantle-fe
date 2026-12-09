@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { CalendarEntry, CalendarStatus } from "@/types/stats";
 import type { CalendarRange } from "@/utils/statsCalendar";
 import { cn } from "@/lib/utils";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { TooltipPortal } from "@radix-ui/react-tooltip";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
@@ -29,13 +30,15 @@ const LEVEL_BY_KEY = new Map(LEVELS.map((l) => [l.level, l]));
 
 // 장애일은 단계가 아니라서 색 대신 빗금으로 구분한다
 const OUTAGE_STYLE: React.CSSProperties = {
-  backgroundImage: "repeating-linear-gradient(135deg, #9ca3af 0 1px, #f3f4f6 1px 3px)",
+  backgroundImage: "repeating-linear-gradient(135deg, #4b5563 0 1.25px, #e5e7eb 1.25px 3.5px)",
 };
 
 const WEEKDAY_LABELS = ["", "월", "", "수", "", "금", ""];
 
-// 한 화면에 6개월(26주)씩 보여 주고 이전·다음 버튼으로 오간다
-const PAGE_WEEKS = 26;
+// 한 화면에 PC는 6개월(26주), 모바일은 칸을 손가락으로 누를 수 있게 3개월(13주)씩 보여 주고 이전·다음 버튼으로 오간다
+const PC_QUERY = "(min-width: 640px)";
+const PC_PAGE_WEEKS = 26;
+const MOBILE_PAGE_WEEKS = 13;
 
 
 /**
@@ -70,16 +73,20 @@ type BubbleAnchor = { top: number; right: number } | null;
 export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range }) => {
   const { today } = range;
   // 0이 오늘이 든 최근 6개월, 1이 그 앞 6개월
-  const [page, setPage] = useState(0);
+  const pageWeeks = useMediaQuery(PC_QUERY) ? PC_PAGE_WEEKS : MOBILE_PAGE_WEEKS;
+  // 화면 단위가 바뀌면(창 폭이 PC↔모바일을 넘나들면) 처음 화면으로 돌아간다
+  const [paging, setPaging] = useState({ pageWeeks, page: 0 });
+  const page = paging.pageWeeks === pageWeeks ? paging.page : 0;
+  const setPage = (next: number) => setPaging({ pageWeeks, page: next });
   // 열린 툴팁의 날짜. Radix 툴팁은 터치를 무시하고 클릭하면 닫아서, 누르면 열리게 직접 관리한다
   const [openDate, setOpenDate] = useState<string | null>(null);
   // click 이벤트만으로는 터치인지 알 수 없는 브라우저가 있어 직전 pointerdown의 종류를 기억한다
   const pointerTypeRef = useRef("");
   // 터치는 클릭 전에 Radix가 먼저 닫을 수 있어, 누르기 시작할 때 열려 있었는지로 열고 닫기를 정한다
   const wasOpenRef = useRef(false);
-  const lastPage = Math.ceil(range.weeks.length / PAGE_WEEKS) - 1;
-  const end = range.weeks.length - page * PAGE_WEEKS;
-  const weeks = range.weeks.slice(Math.max(0, end - PAGE_WEEKS), end);
+  const lastPage = Math.ceil(range.weeks.length / pageWeeks) - 1;
+  const end = range.weeks.length - page * pageWeeks;
+  const weeks = range.weeks.slice(Math.max(0, end - pageWeeks), end);
   const statusByDate = new Map(calendar.map((e) => [e.date, e.status]));
   const [dismissed, setDismissed] = useState(false);
   // 서버에 오늘 기록이 있으면(장애일 포함) 채울 칸이 없으므로 띄우지 않는다
@@ -125,42 +132,18 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range })
       if (el.firstElementChild) observer?.observe(el.firstElementChild);
     }
     return () => observer?.disconnect();
-  }, [placeBubble, page]);
+  }, [placeBubble, page, pageWeeks]);
 
   return (
     <div ref={cardRef} className="relative mx-auto w-fit max-w-full rounded-lg border bg-white p-2.5 shadow-sm sm:p-4 excel-theme-border">
-      {/* 넘길 수 있는 쪽 버튼만 둔다. 이전은 왼편(오른편은 오늘 칸 말풍선 자리), 다음은 오른편 */}
-      <div className="mb-1 flex h-6 justify-between">
-        {page < lastPage ? (
-          <button
-            type="button"
-            aria-label="이전 6개월"
-            onClick={() => setPage((p) => p + 1)}
-            className="flex h-6 w-6 items-center justify-center rounded border text-gray-600 hover:bg-gray-100"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-        ) : (
-          <span />
-        )}
-        {page > 0 && (
-          <button
-            type="button"
-            aria-label="다음 6개월"
-            onClick={() => setPage((p) => p - 1)}
-            className="flex h-6 w-6 items-center justify-center rounded border text-gray-600 hover:bg-gray-100"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </button>
-        )}
-      </div>
       {/* 칸 사이를 옮겨 다니는 툴팁이라 기다리지 않고, 툴팁 위로 지나가도 아래 칸으로 바로 바뀌게 한다 */}
       <TooltipProvider delayDuration={0} disableHoverableContent>
         <div ref={scrollRef} className="overflow-x-auto" onScroll={onScroll}>
-          {/* 칸은 고정 크기이고 카드가 칸에 맞춰 줄어든다. 모바일 10px은 390px 폭에 26주가 들어가는 크기다.
+          {/* 모바일 칸은 18px로, 360px 폰에 13주가 들어가는 크기다. 그보다 좁은 폰에서만 가로 스크롤 대신 칸이 줄어든다.
+              손가락으로 누르므로 PC(16px 고정)보다 크다. 카드는 칸에 맞춰 줄어든다.
               아래 여백은 오늘 테두리가, 오른쪽 여백은 끝에서 두 번째 열의 월 이름이 잘리지 않게 둔다 */}
           <div
-            className="grid w-max gap-[2px] pb-0.5 pr-1 [grid-template-columns:20px_repeat(var(--weeks),10px)] sm:gap-1 sm:pr-2 sm:[grid-template-columns:24px_repeat(var(--weeks),16px)]"
+            className="grid gap-[3px] pb-0.5 pr-1 [grid-template-columns:20px_repeat(var(--weeks),minmax(0,18px))] sm:w-max sm:gap-1 sm:pr-2 sm:[grid-template-columns:24px_repeat(var(--weeks),16px)]"
             style={{ "--weeks": weeks.length } as React.CSSProperties}
           >
             {/* 월 라벨 줄 */}
@@ -257,17 +240,40 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range })
         </div>
       )}
 
-      {/* 범례는 별도 줄 가운데에 둔다 */}
-      <ul className="mt-3 flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs text-gray-600 sm:text-[13px]">
-        {LEVELS.map(({ level, label }) => (
-          <li key={level} className="flex items-center gap-1">
-            <span className="w-3">
-              <Cell level={level} />
-            </span>
-            {label}
-          </li>
-        ))}
-      </ul>
+      {/* 아래 줄: 이전·다음 버튼은 왼쪽(위쪽 오른편은 오늘 칸 말풍선 자리), 범례는 PC에서만 가운데.
+          모바일은 폭이 좁아 범례가 두 줄로 늘어나서 빼고, 칸을 눌러 툴팁으로 이름을 본다 */}
+      <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-x-3">
+        <div className="flex gap-1">
+          <button
+            type="button"
+            aria-label="이전 기간"
+            disabled={page >= lastPage}
+            onClick={() => setPage(page + 1)}
+            className="flex h-6 w-6 items-center justify-center rounded border text-gray-600 hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            aria-label="다음 기간"
+            disabled={page === 0}
+            onClick={() => setPage(page - 1)}
+            className="flex h-6 w-6 items-center justify-center rounded border text-gray-600 hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
+        <ul className="hidden flex-wrap justify-center gap-x-3 gap-y-1 text-[13px] text-gray-600 sm:flex">
+          {LEVELS.map(({ level, label }) => (
+            <li key={level} className="flex items-center gap-1">
+              <span className="w-3">
+                <Cell level={level} />
+              </span>
+              {label}
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 };
