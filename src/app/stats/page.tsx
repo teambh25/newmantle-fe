@@ -9,6 +9,7 @@ import { logEvent } from "@/utils/amplitude";
 import { shouldLogPageVisit, STATS_VISIT_LOGGED_KEY } from "@/utils/analytics";
 import { StatOverviewResp } from "@/types/stats";
 import { useQuery } from "@tanstack/react-query";
+import { StatsSummaryHelp } from "@/components/stats/StatsSummaryHelp";
 import { StatsSummaryCards } from "@/components/stats/StatsSummaryCards";
 import { StatsCalendar } from "@/components/stats/StatsCalendar";
 import { motion } from "framer-motion";
@@ -110,7 +111,10 @@ export default function StatsPage() {
           ) : overview ? (
             <div className="space-y-10">
               <section className="space-y-4">
-                <h2 className="text-lg sm:text-xl font-bold text-gray-800 border-b pb-2">요약</h2>
+                <h2 className="flex items-center gap-1.5 text-lg sm:text-xl font-bold text-gray-800 border-b pb-2">
+                  요약
+                  <StatsSummaryHelp />
+                </h2>
                 <StatsSummaryCards summary={overview.summary} />
               </section>
               
