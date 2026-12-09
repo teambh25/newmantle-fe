@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { CircleHelp } from "lucide-react";
 import NoticeBanner from "@/components/classic/NoticeBanner";
+import TempGuestNotice from "@/components/TempGuestNotice";
 import ClassicFooter from "@/components/classic/Footer";
 import RuleIntroModal from "@/components/classic/RuleIntroModal";
 import { GAME_INPUT_ID } from "@/components/classic/NewMantleForm/GameForm";
@@ -39,6 +40,7 @@ export default function ClassicHome({ theme, setTheme, ruleModal, inputTooltip }
 
   return (
     <div className="flex flex-col min-h-screen font-sans">
+      <TempGuestNotice />
       {/* 안 읽은 최신 공지만 맨 위 띠로. 전체 목록은 /notices (docs/tasks/ui/notices/plan.md 2) */}
       <NoticeBanner />
       <main className="flex-grow flex flex-col items-center justify-start p-4 sm:p-6 md:p-8">

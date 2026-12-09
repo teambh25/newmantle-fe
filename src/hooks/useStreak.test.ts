@@ -6,6 +6,13 @@ import { gameServer } from "@/test/fakeGameServer";
 import { loggedInAfterGuest } from "@/test/guestLink";
 import { useGuestLink } from "./useGuestLink";
 import { useStreak } from "./useStreak";
+import { askOnSessionStall, chooseOnSessionStall } from "@/utils/sessionCheck";
+
+/** 로그인 확인이 멈춰 묻는 창에서 게스트로 계속을 고른 상태 */
+function startTempGuest() {
+  void askOnSessionStall();
+  chooseOnSessionStall("guest");
+}
 
 // 합치기는 로그인 세션이 있어야 보낸다. setup.ts의 게스트 대신 로그인 세션을 준다
 vi.mock("@/utils/supabase/client", () => {
@@ -155,4 +162,20 @@ describe("연속 정답 일수 조회", () => {
     await streakOf(h, 7);
     expect(streakRequests()).toBe(2);
   });
+});
+
+it("임시 게스트(로그인이 늦어 게스트로 계속), 정답 → 회원 연속 일수를 조회하지 않는다", async () => {
+  startTempGuest();
+  const h = open({ userId: "user-1", game: SOLVED });
+  await settle();
+  expect(streakRequests()).toBe(0);
+  expect(h.result.current).toBeNull();
+});
+
+it("회원이 받아 둔 값이 있음 → 임시 게스트가 되어도 받아 둔 값을 준다", async () => {
+  localStorage.setItem("newmantle_streak", JSON.stringify({ date: DATE, userId: "user-1", streak: 9 }));
+  startTempGuest();
+  const h = open({ userId: "user-1", game: SOLVED });
+  await streakOf(h, 9);
+  expect(streakRequests()).toBe(0);
 });

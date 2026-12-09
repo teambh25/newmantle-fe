@@ -52,3 +52,17 @@ export function writeFaults(pending: FaultTarget[]) {
   else localStorage.removeItem(DEV_FAULTS_KEY);
   window.dispatchEvent(new Event(DEV_FAULTS_EVENT));
 }
+
+// 세션 확인 멈춤: 켜 두는 동안 로그인 세션 확인(getSession)이 끝나지 않는다. 장애처럼 계속되므로 한 번이 아니라 끌 때까지.
+// 실제 멈춤은 토큰 만료가 가까울 때만 생겨 원할 때 재현할 수 없어서 둔다
+export const DEV_SESSION_STALL_KEY = "newmantle_dev_session_stall";
+
+export function readSessionStall(): boolean {
+  return localStorage.getItem(DEV_SESSION_STALL_KEY) === "1";
+}
+
+export function writeSessionStall(on: boolean) {
+  if (on) localStorage.setItem(DEV_SESSION_STALL_KEY, "1");
+  else localStorage.removeItem(DEV_SESSION_STALL_KEY);
+  window.dispatchEvent(new Event(DEV_FAULTS_EVENT));
+}

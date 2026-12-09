@@ -10,6 +10,8 @@ export interface RecordedRequest {
   path: string;
   word?: string;
   rank?: number;
+  /** 회원이면 Bearer 토큰, 게스트면 X-Guest-Id 값 */
+  auth?: { token?: string; guestId?: string };
 }
 
 type GateResult = "ok" | "fail";
@@ -31,6 +33,12 @@ function createGate(): Gate {
   let resolve!: (r: GateResult) => void;
   const promise = new Promise<GateResult>((r) => (resolve = r));
   return { promise, resolve };
+}
+
+function authOf(headers: HeadersInit | undefined): RecordedRequest["auth"] {
+  const h = new Headers(headers);
+  const bearer = h.get("Authorization")?.replace(/^Bearer /, "");
+  return { token: bearer ?? undefined, guestId: h.get("X-Guest-Id") ?? undefined };
 }
 
 const flush = () => new Promise<void>((r) => setTimeout(r, 0));
@@ -111,10 +119,10 @@ class FakeGameServer {
     return this.count("hint", (r) => r.rank === 0);
   }
 
-  fetch = async (input: RequestInfo | URL): Promise<Response> => {
+  fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
     const url = typeof input === "string" ? input : input.toString();
     const path = url.replace(/^.*?(\/v2\/)/, "/v2/");
-    const req = this.parse(path);
+    const req = { ...this.parse(path), auth: authOf(init?.headers) };
     this.requests.push(req);
 
     let failStatus: number | null = null;

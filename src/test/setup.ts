@@ -79,20 +79,32 @@ beforeEach(() => {
     "fetch",
     vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
       const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
-      return feedbackScript.matches(url) ? feedbackScript.fetch(url, init) : gameServer.fetch(input);
+      // 이미 중단된 요청은 브라우저처럼 바로 실패한다 (가짜 서버는 중단 신호를 따르지 않는다)
+      if (init?.signal?.aborted) return Promise.reject(new DOMException("aborted", "AbortError"));
+      return feedbackScript.matches(url) ? feedbackScript.fetch(url, init) : gameServer.fetch(input, init);
     })
   );
   // 요청 실패 케이스의 console.error 출력 억제
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
-afterEach(() => {
+afterEach(async () => {
   cleanup();
+  // 세션 확인이 멈춰 묻던 질문과 임시 게스트 (모듈 상태라 테스트 사이에 남는다).
+  // 여기서 먼저 불러오면 이 모듈이 테스트 파일의 Supabase mock 대신 위 기본 mock을 쓰게 되어 늦게 불러온다
+  const { resetSessionCheck } = await import("@/utils/sessionCheck");
+  resetSessionCheck();
   vi.clearAllTimers();
   vi.useRealTimers();
   localStorage.clear();
+  // 로그인 세션 쿠키 (테스트가 회원 세션이 저장된 상태를 만들 때 쓴다)
+  document.cookie.split(";").forEach((c) => {
+    const name = c.split("=")[0].trim();
+    if (name) document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`;
+  });
   window.history.replaceState(null, "", "/");
   vi.clearAllMocks();
+  vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   resetNetwork();
 });

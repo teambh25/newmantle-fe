@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { getKSTDateString } from "@/utils/date";
 import { RULE_MODAL_SEEN_KEY } from "@/hooks/useRuleIntroModal";
 import { SCENARIOS, Scenario } from "./fixtures";
-import { TARGET_LABELS, writeFaults, type FaultTarget } from "./faults";
+import { TARGET_LABELS, writeFaults, writeSessionStall, type FaultTarget } from "./faults";
 import { markLatestNoticeSeen } from "@/hooks/useLastSeenNotice";
 import { LAST_SEEN_NOTICE_KEY } from "@/utils/notifications";
 
@@ -106,6 +106,22 @@ export default function DevPanel() {
         {/* 연속 2번 실패하면 서버 문제 토스트 (progress-card/plan.md 3) */}
         <button onClick={() => armFaults(["guess", "guess"])} className={ROW}>
           단어 제출 2번 연속 실패 (토스트)
+        </button>
+      </Section>
+
+      <Section
+        title="로그인 장애"
+        description="테스트 계정으로 로그인한 상태에서 씁니다. 켜면 끌 때까지 세션 확인이 끝나지 않습니다. 메인에서 단어를 내면 잠시 뒤 묻는 창이 뜹니다. 다시 시도를 확인하려면 왼쪽 아래 DEV 표시에서 먼저 끄세요."
+      >
+        <button
+          onClick={() => {
+            localStorage.setItem(RULE_MODAL_SEEN_KEY, "1");
+            writeSessionStall(true);
+            goHome();
+          }}
+          className={ROW}
+        >
+          세션 확인 멈춤 켜기
         </button>
       </Section>
 
