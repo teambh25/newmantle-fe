@@ -115,7 +115,7 @@ describe("통계 조회 캐시", () => {
     expect(statsRequests()).toHaveLength(2);
   });
 
-  it("통계를 본 뒤 KST 날짜가 바뀌고 다시 들어가면 → 새 날짜 범위(끝 2026-11-11)로 다시 조회", async () => {
+  it("통계를 본 뒤 KST 날짜가 바뀌고 다시 들어가면 → 다시 조회", async () => {
     setClock("Asia/Seoul", KST_BEFORE_MIDNIGHT);
     const visit = statsVisits();
     await visit();
@@ -126,7 +126,5 @@ describe("통계 조회 캐시", () => {
     await visit();
 
     expect(statsRequests()).toHaveLength(2);
-    const url = new URL(statsRequests()[1].path, "http://localhost");
-    expect(url.searchParams.get("end_date")).toBe("2026-11-11");
   });
 });

@@ -170,6 +170,8 @@ class FakeGameServer {
           calendar: [],
           summary: {
             total_success_days: 0,
+            total_played_days: 0,
+            success_rate: 0,
             current_streak: 0,
             max_streak: 0,
             avg_guess_when_correct: 0,

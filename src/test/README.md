@@ -43,7 +43,7 @@ Mock only what talks to or records in an outside service. Use real code for hook
 
 - Do not `vi.mock` `api.ts` or hooks. Intercepting at HTTP keeps tests valid when the client changes and lets tests check request paths (date, rank)
 - Use fakes in two ways. Queries (guess results, stats, session) are stubs that only supply responses; do not verify whether or how often they were called. Verify calls only where the call itself is the rule: requests that leave a record outside (hint and give-up are recorded in server stats, feedback submission), Amplitude and Sentry sends, and cases where what is requested is the rule (hint rank, date)
-- The fake server and fake web app imitate the real API by hand, so tests keep passing if the real responses change. When `docs/api/game-v2.md` or `openapi.json` changes, update `fakeGameServer.ts` with it
+- The fake server and fake web app imitate the real API by hand, so tests keep passing if the real responses change. When a spec in `docs/api/` changes, update `fakeGameServer.ts` with it
 - For a different mock in one file, override it there with `vi.mock` (e.g. a logged-in session). Include every method the rendered screen calls; a missing one still passes the test but causes an unhandled rejection
 
 ### 3. Write the cases in the docs first

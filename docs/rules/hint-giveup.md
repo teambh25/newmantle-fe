@@ -2,7 +2,7 @@
 
 ## 고정 조건 (API)
 
-출처: `docs/api/game-v2.md`, `docs/api/openapi.json`
+출처: `docs/api/game-v2.md`
 
 - 힌트 API `hint/{rank}`: `0 ~ 999`만 가능 (범위 밖 → 422). `0`은 정답 초성
 - 추측 응답 `rank`: 순위권이면 `1 ~ 999`, 순위 밖이면 `-1`, 정답이면 `null`
