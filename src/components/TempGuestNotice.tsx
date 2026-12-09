@@ -14,7 +14,7 @@ export default function TempGuestNotice() {
   if (loginAvailable) {
     return (
       <div role="status" aria-label="로그인 가능" className={`${BAR} bg-blue-600`}>
-        로그인 가능합니다. 새로고침해 주세요.
+        로그인 되었습니다. 새로고침해 주세요.
       </div>
     );
   }
