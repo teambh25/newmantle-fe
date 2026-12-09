@@ -179,6 +179,20 @@ describe("기록 없이 게스트로 계속 (임시 게스트)", () => {
     expect(sent).toEqual([["Temp Guest Started", { temp_guest_id: guesses()[0].auth?.guestId }]]);
   });
 
+  it("개발 서버에 고정 게스트 id가 있음 → 게스트로 계속 → 임시 id로 고정 id를 쓰고, 저장된 게스트 id는 그대로", async () => {
+    // 개발 기록을 운영 서버에서 골라낼 수 있게 한다 (CLAUDE.md 개발 모드)
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("NEXT_PUBLIC_DEV_GUEST_ID", "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee");
+    try {
+      await chooseGuest();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+
+    expect(guesses()[0].auth?.guestId).toBe("aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee");
+    expect(localStorage.getItem("newmantle_guest_id")).toBe("stored-guest-id");
+  });
+
   it("임시 게스트에서 새로고침 → 회원으로 다시 세션을 확인한다", async () => {
     await chooseGuest();
 
