@@ -1,6 +1,7 @@
 // 화면 레벨: 메인 화면의 첫 방문 모달과 규칙 진입점 (docs/tasks/rule/plan.md)
 // 문구는 검증하지 않는다. 요소는 역할과 접근 가능한 이름으로 찾는다.
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fakeTimeouts } from "@/test/clock";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { StrictMode } from "react";
@@ -48,17 +49,6 @@ beforeEach(() => {
   localStorage.setItem(PROGRESS_VIEW_TOOLTIP_DONE_KEY.classic, "1");
 });
 
-/**
- * setTimeout까지 가짜 타이머로 바꾼다. setup.ts가 setInterval만 가짜로 깔아 두었으므로 한 번 풀고 다시 깐다.
- * 실제 시간도 같이 흐르게 해 두어(shouldAdvanceTime) waitFor·userEvent·가짜 서버가 멈추지 않는다
- */
-function fakeTimeouts() {
-  vi.useRealTimers();
-  vi.useFakeTimers({
-    toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"],
-    shouldAdvanceTime: true,
-  });
-}
 /** 가짜 시계를 흘려보낸다. 그 사이 예약된 타이머가 실행된다 */
 const pass = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
 

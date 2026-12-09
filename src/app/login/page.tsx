@@ -1,14 +1,16 @@
 'use client'
 
 import { createClient } from '@/utils/supabase/client'
+import { PENDING_LINK_KEY } from '@/hooks/useGuestLink'
+import { GUEST_ID_KEY } from '@/utils/guestId'
 
 export default function LoginPage() {
     const supabase = createClient()
 
     const handleGoogleLogin = async () => {
-        const guestId = localStorage.getItem('newmantle_guest_id');
+        const guestId = localStorage.getItem(GUEST_ID_KEY);
         if (guestId) {
-            localStorage.setItem('newmantle_pending_link', '1');
+            localStorage.setItem(PENDING_LINK_KEY, '1');
         }
         await supabase.auth.signInWithOAuth({
             provider: 'google',
