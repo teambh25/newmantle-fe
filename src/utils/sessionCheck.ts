@@ -25,6 +25,9 @@ export async function settlesWithin(promise: Promise<unknown>, ms: number): Prom
   }
 }
 
+// 임시 게스트 id. 메모리에만 두어 새로고침하면 끝난다. 저장하지 않으니 합칠 수도 없다 (docs/specs/auth-outage-guest Dec-4, Dec-5)
+let tempGuestId: string | null = null;
+
 // 묻는 중인 질문 하나. 그 사이 다른 요청(단어 제출·힌트 등)도 같은 답을 기다린다
 let pending: { promise: Promise<StallChoice>; resolve: (c: StallChoice) => void } | null = null;
 const listeners = new Set<() => void>();
@@ -45,6 +48,7 @@ export function chooseOnSessionStall(choice: StallChoice) {
   if (!pending) return;
   const { resolve } = pending;
   pending = null;
+  if (choice === "guest") tempGuestId ??= crypto.randomUUID();
   resolve(choice);
   notify();
 }
@@ -53,6 +57,23 @@ export function isSessionStalled(): boolean {
   return pending !== null;
 }
 
+/** 게스트로 계속을 골라 임시 게스트로 플레이 중이면 그 id */
+export function getTempGuestId(): string | null {
+  return tempGuestId;
+}
+
+export function isTempGuest(): boolean {
+  return tempGuestId !== null;
+}
+
+/** 테스트 사이 초기화 (실제로는 새로고침이 한다) */
+export function resetSessionCheck() {
+  chooseOnSessionStall("cancel");
+  tempGuestId = null;
+  notify();
+}
+
+/** 묻는 창 상태와 임시 게스트 여부가 바뀌면 부른다 */
 export function subscribeSessionStall(listener: () => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);

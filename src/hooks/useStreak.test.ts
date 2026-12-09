@@ -4,6 +4,13 @@ import { renderHook } from "@testing-library/react";
 import { gameServer } from "@/test/fakeGameServer";
 import { useGuestLink } from "./useGuestLink";
 import { useStreak } from "./useStreak";
+import { askOnSessionStall, chooseOnSessionStall } from "@/utils/sessionCheck";
+
+/** 로그인 확인이 멈춰 묻는 창에서 게스트로 계속을 고른 상태 */
+function startTempGuest() {
+  void askOnSessionStall();
+  chooseOnSessionStall("guest");
+}
 
 const DATE = "2026-12-07";
 const SOLVED = { gameCompleted: true, givenUp: false };
@@ -100,4 +107,12 @@ describe("연속 정답 일수 조회", () => {
     await streakOf(h, 7);
     expect(streakRequests()).toBe(2);
   });
+});
+
+it("임시 게스트(로그인이 늦어 게스트로 계속), 정답 → 회원 연속 일수를 조회하지 않는다", async () => {
+  startTempGuest();
+  const h = open({ userId: "user-1", game: SOLVED });
+  await settle();
+  expect(streakRequests()).toBe(0);
+  expect(h.result.current).toBeNull();
 });

@@ -1,10 +1,11 @@
 "use client";
 // 회원의 연속 정답 일수. 그날 정답이 되면 한 번 받아 날짜·사용자와 함께 저장한다.
 // 공유는 버튼을 누른 뒤 요청을 기다리면 모바일 사파리가 공유 시트를 막아서, 미리 받아 둔 값만 쓴다
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { fetchStreak } from "@/utils/api";
 import type { GameData } from "@/hooks/useGameState";
 import { isGuestLinkPending, onGuestLinkSettled } from "@/hooks/useGuestLink";
+import { isTempGuest, subscribeSessionStall } from "@/utils/sessionCheck";
 
 const STREAK_KEY = "newmantle_streak";
 
@@ -49,6 +50,9 @@ export function useStreak({ gameDate, userId, game }: StreakOptions): number | n
   const requestedRef = useRef<string | null>(null);
   const currentKeyRef = useRef<string | null>(null);
 
+  // 임시 게스트로 푼 정답은 회원 기록이 아니라 회원 연속 일수를 묻지 않는다 (docs/specs/auth-outage-guest)
+  const tempGuest = useSyncExternalStore(subscribeSessionStall, isTempGuest, () => false);
+
   useEffect(() => onGuestLinkSettled(() => setLinkSettledCount((n) => n + 1)), []);
 
   useEffect(() => {
@@ -61,7 +65,7 @@ export function useStreak({ gameDate, userId, game }: StreakOptions): number | n
     const stored = readStored(gameDate, userId);
     setStreak(stored);
     // 게스트 때 푼 기록은 합치기가 끝나야 서버 일수에 들어간다
-    if (stored !== null || !solved || isGuestLinkPending() || requestedRef.current === key) return;
+    if (stored !== null || !solved || tempGuest || isGuestLinkPending() || requestedRef.current === key) return;
 
     requestedRef.current = key;
     fetchStreak()
@@ -72,7 +76,7 @@ export function useStreak({ gameDate, userId, game }: StreakOptions): number | n
       .catch(() => {
         // 연속 일수 없이 공유한다
       });
-  }, [gameDate, userId, solved, linkSettledCount]);
+  }, [gameDate, userId, solved, tempGuest, linkSettledCount]);
 
   return streak;
 }

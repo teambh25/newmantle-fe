@@ -1,6 +1,6 @@
 // 게임 요청 전 세션 확인이 멈출 때: 기다리는 시간, 묻는 조건, 다시 시도
 import { describe, expect, it, vi } from "vitest";
-import { submitWord } from "@/utils/api";
+import { getHint, getRecentAnswer, submitWord } from "@/utils/api";
 import { chooseOnSessionStall, isSessionStalled } from "@/utils/sessionCheck";
 import { gameServer } from "@/test/fakeGameServer";
 
@@ -88,7 +88,7 @@ describe("세션 확인이 기다리는 시간 안에 끝나지 않을 때", () 
   it("오프라인인 회원 → 묻지 않고 요청을 보내지 않고 실패한다", async () => {
     fakeTimeouts();
     storedMember();
-    vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    const onLine = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
     auth.getSession.mockImplementation(never);
     const result = submitWord("사과", 1, "2026-12-10");
     const settled = result.catch(() => "failed");
@@ -98,6 +98,7 @@ describe("세션 확인이 기다리는 시간 안에 끝나지 않을 때", () 
     expect(await settled).toBe("failed");
     expect(isSessionStalled()).toBe(false);
     expect(guesses()).toHaveLength(0);
+    onLine.mockRestore(); // setup은 spy 구현을 되돌리지 않아 다음 테스트로 샌다
   });
 
   it("저장된 로그인 세션이 없는 게스트 → 묻지 않고 끝날 때까지 기다려 게스트로 요청이 간다", async () => {
@@ -124,4 +125,59 @@ it("세션 확인이 게임 요청 제한(3초)보다 늦게, 기다리는 시�
   await expect(result).resolves.toMatchObject({ word: "사과" });
   expect(isSessionStalled()).toBe(false);
   expect(guesses().map((r) => r.auth)).toEqual([{ token: "member-token" }]);
+});
+
+describe("기록 없이 게스트로 계속 (임시 게스트)", () => {
+  /** 저장된 게스트 id가 있는 회원이 멈춘 단어 제출에서 게스트로 계속을 고른다. 그 요청의 결과를 돌려준다 */
+  async function chooseGuest() {
+    fakeTimeouts();
+    storedMember();
+    localStorage.setItem("newmantle_guest_id", "stored-guest-id");
+    auth.getSession.mockImplementation(never);
+    const result = submitWord("사과", 1, "2026-12-10");
+    await vi.advanceTimersByTimeAsync(5000);
+    chooseOnSessionStall("guest");
+    await vi.advanceTimersByTimeAsync(0);
+    return result;
+  }
+
+  it("게스트로 계속 → 멈췄던 요청이 저장된 게스트 id와 다른 임시 id로 가고, 게스트 id·합치기 표시는 그대로", async () => {
+    await expect(chooseGuest()).resolves.toMatchObject({ word: "사과" });
+
+    const tempId = guesses()[0].auth?.guestId;
+    expect(tempId).toEqual(expect.any(String));
+    expect(tempId).not.toBe("stored-guest-id");
+    expect(guesses()[0].auth?.token).toBeUndefined();
+    expect(localStorage.getItem("newmantle_guest_id")).toBe("stored-guest-id");
+    expect(localStorage.getItem("newmantle_pending_link")).toBeNull();
+    // 임시 id는 메모리에만 둔다
+    expect(JSON.stringify({ ...localStorage })).not.toContain(tempId);
+    expect(JSON.stringify({ ...sessionStorage })).not.toContain(tempId);
+    expect(document.cookie).not.toContain(tempId);
+  });
+
+  it("임시 게스트 → 단어 제출·힌트·포기가 세션 확인 없이 모두 같은 임시 id로 간다", async () => {
+    await chooseGuest();
+    const calls = auth.getSession.mock.calls.length;
+
+    await submitWord("바다", 2, "2026-12-10");
+    await getHint("2026-12-10", 999);
+    await getRecentAnswer("2026-12-10");
+
+    const ids = gameServer.requests.map((r) => r.auth);
+    expect(new Set(ids.map((a) => a?.guestId)).size).toBe(1);
+    expect(ids.every((a) => a?.token === undefined)).toBe(true);
+    expect(auth.getSession.mock.calls.length).toBe(calls);
+  });
+
+  it("임시 게스트에서 새로고침 → 회원으로 다시 세션을 확인한다", async () => {
+    await chooseGuest();
+
+    vi.resetModules();
+    const fresh = await import("@/utils/api");
+    auth.getSession.mockResolvedValue(MEMBER);
+    await fresh.submitWord("바다", 2, "2026-12-10");
+
+    expect(guesses().at(-1)?.auth).toEqual({ token: "member-token" });
+  });
 });

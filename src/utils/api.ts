@@ -1,6 +1,6 @@
 import { createClient } from '@/utils/supabase/client';
 import { ensureGuestId } from '@/utils/guestId';
-import { askOnSessionStall, hasStoredSession, SESSION_WAIT_MS, settlesWithin } from '@/utils/sessionCheck';
+import { askOnSessionStall, getTempGuestId, hasStoredSession, SESSION_WAIT_MS, settlesWithin } from '@/utils/sessionCheck';
 
 function headerFor(session: { access_token?: string } | null): Record<string, string> {
   if (session?.access_token) {
@@ -23,17 +23,20 @@ async function getAuthHeader(): Promise<Record<string, string>> {
 
 /**
  * 게임 요청용. 세션 확인(토큰 갱신)이 멈추면 끝없이 기다리지 않고 회원에게 다시 시도할지 묻는다.
- * 저장된 로그인이 없는 게스트는 묻지 않고 기다린다. 오프라인이면 묻지 않고 실패한다
+ * 저장된 로그인이 없는 게스트는 묻지 않고 기다린다. 오프라인이면 묻지 않고 실패한다.
+ * 게스트로 계속을 골랐으면 세션을 확인하지 않고 임시 게스트 id로 보낸다. 저장된 게스트 id는 쓰지 않는다
  */
 async function getGameAuthHeader(): Promise<Record<string, string>> {
   for (;;) {
+    const tempGuestId = getTempGuestId();
+    if (tempGuestId) return { 'X-Guest-Id': tempGuestId };
     const check = createClient().auth.getSession();
     if (await settlesWithin(check, SESSION_WAIT_MS) || !hasStoredSession()) {
       return headerFor((await check).data.session);
     }
     if (!navigator.onLine) throw new Error("Request timeout");
     const choice = await askOnSessionStall();
-    if (choice !== "retry") throw new Error("Session check stalled");
+    if (choice === "cancel") throw new Error("Session check stalled");
   }
 }
 
