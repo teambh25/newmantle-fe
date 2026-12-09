@@ -30,7 +30,9 @@ const SPOTLIGHT_TOOLTIP_ID = 'login-spotlight-tooltip'
 export const SPOTLIGHT_ATTR = 'data-result-spotlight'
 
 export default function AuthButton({ hideTooltip = false, tooltipAlign = 'center', spotlight = false, variant = 'classic' }: AuthButtonProps) {
-    const { user, displayName, isLoading } = useAuthUser()
+    const { user, displayName, isLoading: authLoading, signedOutUnknown } = useAuthUser()
+    // 로그인 정보를 못 가져왔어도 세션이 남아 있으면 로그인 버튼을 보이지 않는다. 장애 중 누르면 실패하고, 새로고침하면 회원으로 돌아온다
+    const isLoading = authLoading || signedOutUnknown
     const [showTooltip, setShowTooltip] = useState(false)
 
     useEffect(() => {

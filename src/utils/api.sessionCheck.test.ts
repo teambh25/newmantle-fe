@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { getHint, getRecentAnswer, submitWord } from "@/utils/api";
 import { chooseOnSessionStall, isSessionStalled } from "@/utils/sessionCheck";
 import { gameServer } from "@/test/fakeGameServer";
+import * as amplitude from "@amplitude/analytics-browser";
 
 const auth = vi.hoisted(() => ({ getSession: vi.fn() }));
 vi.mock("@/utils/supabase/client", () => ({
@@ -168,6 +169,14 @@ describe("기록 없이 게스트로 계속 (임시 게스트)", () => {
     expect(new Set(ids.map((a) => a?.guestId)).size).toBe(1);
     expect(ids.every((a) => a?.token === undefined)).toBe(true);
     expect(auth.getSession.mock.calls.length).toBe(calls);
+  });
+
+  it("게스트로 계속 → 임시 게스트 시작 이벤트를 그 임시 id와 함께 한 번 보낸다", async () => {
+    await chooseGuest();
+    await submitWord("바다", 2, "2026-12-10");
+
+    const sent = vi.mocked(amplitude.track).mock.calls.filter(([name]) => name === "Temp Guest Started");
+    expect(sent).toEqual([["Temp Guest Started", { temp_guest_id: guesses()[0].auth?.guestId }]]);
   });
 
   it("임시 게스트에서 새로고침 → 회원으로 다시 세션을 확인한다", async () => {

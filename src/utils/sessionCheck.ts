@@ -1,3 +1,5 @@
+import { logEvent } from "@/utils/amplitude";
+
 // 게임 요청 전 로그인 세션 확인이 멈출 때 회원에게 고르게 하는 상태.
 // 세션 확인(토큰 갱신)은 게임 요청의 시간 제한으로 끊을 수 없어서, 여기서 기다리는 시간을 따로 둔다.
 
@@ -48,7 +50,11 @@ export function chooseOnSessionStall(choice: StallChoice) {
   if (!pending) return;
   const { resolve } = pending;
   pending = null;
-  if (choice === "guest") tempGuestId ??= crypto.randomUUID();
+  if (choice === "guest" && !tempGuestId) {
+    tempGuestId = crypto.randomUUID();
+    // 장애 뒤 영향 받은 회원 수를 세고, 서버 로그의 게스트 기록과 맞춰 보는 데 쓴다 (docs/rules/amplitude.md 2장)
+    logEvent("Temp Guest Started", { temp_guest_id: tempGuestId });
+  }
   resolve(choice);
   notify();
 }
