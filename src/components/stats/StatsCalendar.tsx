@@ -44,8 +44,14 @@ const PAGE_WEEKS = 26;
  */
 function monthLabel(weeks: string[][], i: number): string | null {
   if (i > weeks.length - 2) return null;
-  const sunday = weeks[i][0];
-  return Number(sunday.slice(8, 10)) <= 7 ? `${Number(sunday.slice(5, 7))}월` : null;
+  const startsMonth = (week: string[]) => Number(week[0].slice(8, 10)) <= 7;
+  const label = `${Number(weeks[i][0].slice(5, 7))}월`;
+  if (startsMonth(weeks[i])) return label;
+  // 화면이 달 중간에서 시작하면 그 달 첫 주가 화면 밖이라 이름이 빠진다. 첫 열이 한 달 날짜로만 차 있고
+  // 다음 두 열에 이름이 없을 때는 첫 열에도 붙인다. "12월"은 모바일 두 열 폭보다 넓어 두 열을 비운다
+  const sameMonth = weeks[i][0].slice(0, 7) === weeks[i][6]?.slice(0, 7);
+  if (i === 0 && sameMonth && !weeks.slice(1, 3).some(startsMonth)) return label;
+  return null;
 }
 
 const Cell = ({ level, className }: { level: Level; className?: string }) => {
