@@ -30,7 +30,7 @@ const LEVEL_BY_KEY = new Map(LEVELS.map((l) => [l.level, l]));
 
 // 장애일은 단계가 아니라서 색 대신 빗금으로 구분한다
 const OUTAGE_STYLE: React.CSSProperties = {
-  backgroundImage: "repeating-linear-gradient(135deg, #9ca3af 0 1px, #f3f4f6 1px 3px)",
+  backgroundImage: "repeating-linear-gradient(135deg, #6b7280 0 1px, #f3f4f6 1px 3px)",
 };
 
 const WEEKDAY_LABELS = ["", "월", "", "수", "", "금", ""];
@@ -164,11 +164,11 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range })
       {/* 칸 사이를 옮겨 다니는 툴팁이라 기다리지 않고, 툴팁 위로 지나가도 아래 칸으로 바로 바뀌게 한다 */}
       <TooltipProvider delayDuration={0} disableHoverableContent>
         <div ref={scrollRef} className="overflow-x-auto" onScroll={onScroll}>
-          {/* 모바일은 칸이 화면 폭에 맞춰 줄어들어(최대 20px, 360px에서 약 18px) 좁은 폰에서도 13주가 가로 스크롤 없이 들어간다.
+          {/* 모바일 칸은 18px로, 360px 폰에 13주가 들어가는 크기다. 그보다 좁은 폰에서만 가로 스크롤 대신 칸이 줄어든다.
               손가락으로 누르므로 PC(16px 고정)보다 크다. 카드는 칸에 맞춰 줄어든다.
               아래 여백은 오늘 테두리가, 오른쪽 여백은 끝에서 두 번째 열의 월 이름이 잘리지 않게 둔다 */}
           <div
-            className="grid gap-[3px] pb-0.5 pr-1 [grid-template-columns:20px_repeat(var(--weeks),minmax(0,20px))] sm:w-max sm:gap-1 sm:pr-2 sm:[grid-template-columns:24px_repeat(var(--weeks),16px)]"
+            className="grid gap-[3px] pb-0.5 pr-1 [grid-template-columns:20px_repeat(var(--weeks),minmax(0,18px))] sm:w-max sm:gap-1 sm:pr-2 sm:[grid-template-columns:24px_repeat(var(--weeks),16px)]"
             style={{ "--weeks": weeks.length } as React.CSSProperties}
           >
             {/* 월 라벨 줄 */}
