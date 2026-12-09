@@ -150,7 +150,7 @@ async function expectSentState(d: HTMLElement) {
   });
 }
 
-/** 피드백 창이 닫힘 (결과창은 제외하고 셈, Dec-18) */
+/** 피드백 창이 닫힘 (결과창은 제외하고 셈) */
 async function expectFeedbackClosed() {
   await waitFor(() => {
     const result = screen.queryByRole("dialog", { name: "게임 결과" });
@@ -201,7 +201,7 @@ describe("전송", () => {
     });
   });
 
-  // 응답을 기다리지 않는다 (docs/specs/feedback-migration Dec-3)
+  // 응답을 기다리지 않는다
   it("Apps Script가 아직 응답하지 않은 상태 → 보내기 → 바로 보낸 상태가 된다", async () => {
     const { user } = await renderHome();
     const d = await openFromSettings(user);
@@ -273,7 +273,7 @@ describe("퀴즈 날짜(KST)당 1회", () => {
     else expectInputState(d);
   });
 
-  // 행과 이벤트의 quiz_date는 같은 규칙이라 한 테스트에서 함께 본다 (docs/specs/feedback-migration Dec-9)
+  // 행과 이벤트의 quiz_date는 같은 규칙이라 한 테스트에서 함께 본다
   it("게임 화면을 연 채 KST 자정이 지난 뒤 피드백을 보내면 → 행과 Feedback Submitted의 quiz_date는 어제, 하루 1회 저장값은 오늘", async () => {
     setClock("Asia/Seoul", KST_BEFORE_MIDNIGHT);
     const { user } = await renderHome();
@@ -323,7 +323,7 @@ describe("닫으면 연 곳으로", () => {
   });
 });
 
-// 실패는 화면에 보이지 않고 Sentry로 알린다 (docs/specs/feedback-migration Dec-3, Dec-4)
+// 실패는 화면에 보이지 않고 Sentry로 알린다
 describe("전송 실패", () => {
   it.each([
     ["성공 표시 없이 응답", () => feedbackScript.rejectNext()],
@@ -344,7 +344,7 @@ describe("전송 실패", () => {
   });
 });
 
-// 보내기 전에 막는다. 기록도 남기지 않는다 (docs/specs/feedback-migration Dec-20, Dec-21)
+// 보내기 전에 막는다. 기록도 남기지 않는다
 describe("오프라인", () => {
   it("오프라인 상태 → 피드백을 입력하고 보내기 → 요청이 나가지 않고 입력이 그대로이며, 토스트가 뜨고, 저장값과 Feedback Submitted가 없다", async () => {
     const { user } = await renderHome();
@@ -375,7 +375,7 @@ describe("Amplitude", () => {
     expect(JSON.stringify(vi.mocked(amplitude.track).mock.calls)).not.toContain("좋아요 굿");
   });
 
-  // 저장 성공 여부가 아니라 보내려 한 행동을 남긴다 (docs/specs/feedback-migration Dec-16)
+  // 저장 성공 여부가 아니라 보내려 한 행동을 남긴다
   it("Apps Script가 성공 표시 없이 응답 → 보내기 → Feedback Submitted는 1회 나간다", async () => {
     const { user } = await renderHome();
     const d = await openFromSettings(user);

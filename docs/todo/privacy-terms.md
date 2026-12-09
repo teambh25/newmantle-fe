@@ -40,7 +40,7 @@
 | 진행 중 게임 (제출 단어 목록 등) | localStorage `newmantle_game_data` | 기기에만 저장 |
 | 공유 링크의 `sharer_id` | URL | 로그인 유저면 Supabase user id(UUID, 계정마다 고정), 게스트면 guest id. `GET /v2/stats/{type}/{id}/{date}`로 최근 7일 통계가 인증 없이 조회됨 (프론트는 오늘·어제만 호출) |
 | 이용 행태 | Amplitude (기본 리전 US, `serverZone` 미설정) | 이벤트 + 세션 추적, 로그인 시 `setUserId(user.id)`. 식별자 저장에 쿠키 사용(SDK 기본값). 피드백은 `Feedback Submitted`에 퀴즈 날짜·진입 위치만 보내고 본문은 보내지 않음 |
-| 피드백 (본문, 퀴즈 날짜, 게임 상태, 회원·게스트 구분, user id 또는 guest id, 받은 시각) | Google Apps Script 웹앱 → Google 시트 (팀 Google 계정), 디스코드 채널 알림 | 설정·결과창에서 전송(`src/hooks/useFeedback.ts`, `apps-script/feedback/Code.gs`). id가 함께 저장돼 본문이 계정과 연결됨. 디스코드에는 본문·퀴즈 날짜·게임 상태만 감 (`docs/specs/feedback-migration`) |
+| 피드백 (본문, 퀴즈 날짜, 게임 상태, 회원·게스트 구분, user id 또는 guest id, 받은 시각) | Google Apps Script 웹앱 → Google 시트 (팀 Google 계정), 디스코드 채널 알림 | 설정·결과창에서 전송(`src/hooks/useFeedback.ts`, `apps-script/feedback/Code.gs`). id가 함께 저장돼 본문이 계정과 연결됨. 디스코드에는 본문·퀴즈 날짜·게임 상태만 감. 요청 원문(본문·id 포함, 앞 2,000자)이 피드백 전용 GCP 프로젝트의 Cloud Logging에 남음: 보관 기본 30일, 그 프로젝트의 로그 열람 권한자만 봄 (`docs/specs/feedback-migration` Dec-22, Dec-24) |
 | 오류 정보 | Sentry | 앱 오류 자동 수집. `sendDefaultPii: true`라 IP 등이 포함될 수 있음. 피드백 전송 실패 보고에는 본문을 넣지 않음. 리전 확인 필요 |
 | 기타 localStorage | 테마, 공지 확인 시각, 로그인 툴팁 닫음 여부, 게스트 연결 대기 | 기기에만 저장 |
 

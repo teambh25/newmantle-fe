@@ -1,7 +1,9 @@
 // 로직: 회원이 정답이면 연속 정답 일수를 한 번 받아 두고, 공유·결과창은 받아 둔 값만 쓴다
 import { describe, expect, it, vi } from "vitest";
+import { fakeTimeouts } from "@/test/clock";
 import { act, renderHook } from "@testing-library/react";
 import { gameServer } from "@/test/fakeGameServer";
+import { loggedInAfterGuest } from "@/test/guestLink";
 import { useGuestLink } from "./useGuestLink";
 import { useStreak } from "./useStreak";
 
@@ -34,21 +36,6 @@ const settle = () => new Promise((r) => setTimeout(r, 20));
 async function streakOf(h: { result: { current: number | null } }, expected: number) {
   for (let i = 0; i < 50 && h.result.current !== expected; i++) await settle();
   expect(h.result.current).toBe(expected);
-}
-
-/**
- * 합치기 재시도 간격(setTimeout)을 가짜로 바꾼다. setup.ts가 setInterval만 가짜로 깔아 두었으므로 한 번 풀고 다시 깐다.
- * 실제 시간도 같이 흐르게 해 두어(shouldAdvanceTime) settle이 멈추지 않는다
- */
-function fakeTimeouts() {
-  vi.useRealTimers();
-  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"], shouldAdvanceTime: true });
-}
-
-/** 게스트로 플레이하고 로그인 페이지를 거쳐 돌아온 직후 */
-function loggedInAfterGuest() {
-  localStorage.setItem("newmantle_pending_link", "1");
-  localStorage.setItem("newmantle_guest_id", "00000000-0000-4000-8000-000000000001");
 }
 
 /** 홈 방문의 합치기: 페이지의 합치기 훅이 마운트되어 재시도까지 마친다 */

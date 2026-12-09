@@ -1,7 +1,9 @@
 // 로직: 로그인 직후 게스트 기록 합치기. 실패하면 게스트 id와 합치기 표시를 남겨 다음 방문에 다시 합친다
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, renderHook } from "@testing-library/react";
+import { fakeTimeouts } from "@/test/clock";
 import { gameServer } from "@/test/fakeGameServer";
+import { loggedInAfterGuest } from "@/test/guestLink";
 import { useGuestLink } from "./useGuestLink";
 
 const SESSION = { access_token: "test-token", user: { id: "user-1" } };
@@ -18,12 +20,6 @@ vi.mock("@/utils/supabase/client", () => ({
   }),
 }));
 
-/** 게스트로 플레이하고 로그인 페이지를 거쳐 돌아온 직후 */
-function loggedInAfterGuest() {
-  localStorage.setItem("newmantle_pending_link", "1");
-  localStorage.setItem("newmantle_guest_id", "00000000-0000-4000-8000-000000000001");
-}
-
 /** 홈 방문: 합치기 훅이 마운트되어 재시도(1·2·4초 간격)까지 마치고 떠난다 */
 async function visitHome() {
   const h = renderHook(() => useGuestLink());
@@ -35,9 +31,8 @@ const linkRequests = () => gameServer.count("stats-link");
 
 beforeEach(() => {
   auth.session = SESSION;
-  // 재시도 간격(setTimeout)을 가짜로. setup.ts가 setInterval만 가짜로 깔아 두었으므로 한 번 풀고 다시 깐다
-  vi.useRealTimers();
-  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"], shouldAdvanceTime: true });
+  // 재시도 간격(setTimeout)을 가짜로
+  fakeTimeouts();
 });
 
 describe("게스트 기록 합치기", () => {
@@ -72,6 +67,19 @@ describe("게스트 기록 합치기", () => {
 
     auth.session = SESSION;
     await visitHome();
+    expect(linkRequests()).toBe(1);
+  });
+
+  it("로그인 직후, 합치는 중에 홈이 한 번 더 열림 → 합치기 요청은 한 번만 나간다", async () => {
+    loggedInAfterGuest();
+    const held = gameServer.holdNext("stats-link");
+    const first = renderHook(() => useGuestLink());
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    renderHook(() => useGuestLink());
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    await held.release();
+    await act(() => vi.advanceTimersByTimeAsync(10_000));
+    first.unmount();
     expect(linkRequests()).toBe(1);
   });
 });

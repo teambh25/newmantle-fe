@@ -1,6 +1,7 @@
 // 화면 레벨: 닉네임 저장 뒤 헤더 반영 (docs/specs/db-perf/optimizations.md 닉네임 조회)
 // 문구는 검증하지 않는다. 요소는 역할과 접근 가능한 이름으로 찾는다.
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fakeTimeouts } from "@/test/clock";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Home from "./page";
@@ -58,17 +59,9 @@ beforeEach(() => {
   localStorage.setItem("newmantle_rule_modal_seen", "1");
 });
 
-/** 닉네임 중복 확인은 입력 뒤 0.5초 지나 나간다. setTimeout까지 가짜로 바꾸고 실제 시간도 흐르게 둔다 */
-function fakeTimeouts() {
-  vi.useRealTimers();
-  vi.useFakeTimers({
-    toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"],
-    shouldAdvanceTime: true,
-  });
-}
-
 describe("닉네임 저장", () => {
   it("로그인했고 프로필이 없는 상태 → 메인 화면을 열고 닉네임을 입력해 저장한다 → 닉네임 설정 창이 닫히고 헤더에 새 닉네임이 보인다", async () => {
+    // 닉네임 중복 확인은 입력 뒤 0.5초 지나 나간다
     fakeTimeouts();
     const user = userEvent.setup({ pointerEventsCheck: 0, advanceTimers: vi.advanceTimersByTime });
 
