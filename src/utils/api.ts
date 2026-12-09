@@ -198,14 +198,15 @@ export const fetchStreak = async (): Promise<number> => {
   }
 };
 
-export const fetchStatsOverview = async (startDate: string, endDate: string): Promise<StatOverviewResp> => {
+export const fetchStatsOverview = async (startDate: string): Promise<StatOverviewResp> => {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 5000);
 
   try {
     const authHeader = await getAuthHeader();
     const response = await fetch(
-      `${API_BASE_URL}/v2/stats?start_date=${startDate}&end_date=${endDate}`,
+      // 조회 범위의 끝은 서버가 KST 오늘로 정한다
+      `${API_BASE_URL}/v2/stats?start_date=${startDate}`,
       {
         signal: controller.signal,
         headers: { ...authHeader }

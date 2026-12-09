@@ -57,10 +57,10 @@
 - 다시 볼 때: 사용 패턴이 길어지거나(오래 켜 두는 사용자가 많아짐), Supabase 불안정에 대비해 `getSession()` 전환을 할 때 같이 검토한다
 
 ## flush 같은 값 UPDATE 생략
-- 진행: [ ] 백엔드 dev 커밋 `d20bec3`(2026-12-04), push·배포 전
+- 진행: [x] 운영 배포 2026-12-07 16:54 KST 무렵(백엔드 DB 연결이 새로 생긴 시각. 서버만 재시작했고 Postgres 누적값은 이어진다), 백엔드 dev 커밋 `d20bec3`
 - 배경: 하루 1회 flush가 최근 7일 기록을 날짜마다 upsert해서, 값이 그대로인 행도 매일 UPDATE했다. D-3~D-7은 대부분 바뀌지 않아 WAL·dead tuple만 남겼다
 - 바꾼 것 (백엔드): `status`·`guess_count`·`hint_count` 중 하나라도 다를 때만 UPDATE한다. 로그에 실제로 쓴 행 수(`written`)를 남긴다. API 응답 형식은 그대로라 Airflow는 바꾸지 않는다
-- 배포 직전: `pg_stat_user_tables`의 `user_quiz_results` `n_tup_upd`를 기록한다
+- 배포 직전: `pg_stat_user_tables`의 `user_quiz_results` `n_tup_upd`를 기록한다. 2026-12-07 16:37 KST에 기록했다(`metrics/sql-20261207-pre-server-deploy-*.csv`)
 - 배포 뒤 첫 flush (정확성)
   - Airflow DAG 7개 날짜가 모두 성공하고, `flushed_count`가 이전과 비슷하다
   - 운영 `logs/app.log`의 `written`: D-1·D-2는 어느 정도 나오고 D-3~D-7은 0 근처(게스트 연동이 있으면 조금). `written`이 `flushed`보다 크면 이상이다
@@ -69,6 +69,29 @@
   - `pg_stat_statements`에 WHERE가 붙은 새 항목이 따로 잡힌다(초기화 불필요). 예전 항목과 1회당 `rows`·`wal_bytes`·`shared_blks_dirtied`를 비교한다. `rows`·`wal_bytes`는 크게 줄어야 한다. 같은 값이어도 행 잠금이 기록되므로 `shared_blks_dirtied`는 덜 줄 수 있다
   - `n_tup_upd`의 하루 증가량이 `written` 합계 수준으로 줄었다
   - Disk IO 그래프로는 판단하지 않는다. Postgres I/O가 인스턴스 I/O의 0.01% 미만이라 변화가 보이지 않는다
+- 결과 (배포 뒤 첫 flush, 2026-12-07 17:30 KST): 배포 전은 Postgres 시작(11-28) 뒤 flush 9회 평균이다. upsert 문은 배치 크기마다 따로 잡혀(예전 45종, 새 7종) 합산했다
+
+  | flush 1회당 | 배포 전 | 배포 뒤 |
+  |---|---|---|
+  | upsert calls | 7 | 7 |
+  | rows | 974 | 139 (−86%) |
+  | `n_tup_upd` | 약 834 | 6 |
+  | `n_tup_ins` | 약 140 | 133 |
+  | `wal_bytes` | 1.02MB | 0.70MB (−31%) |
+  | `shared_blks_dirtied` | 323 | 299 (−7%) |
+  | 실행 시간 합계 | 약 800ms | 667ms |
+
+  - 같은 값 UPDATE가 거의 없어졌다. 새 행(ins)은 평소와 같다. `wal_bytes`·`dirtied`가 rows만큼 줄지 않는 것은 INSERT 몫이 그대로이고 바뀌지 않은 행에도 잠금이 기록되기 때문으로, 예상과 같다
+  - flush 1회만 본 값이다. 며칠 뒤 같은 방식으로 다시 재서 평균을 본다
+  - 정확성 확인(Airflow 성공, `written`, 계정 하나의 행 비교)은 백엔드 쪽에서 한다. 여기서는 하지 않았다
+
+## `outage_dates` 캐시
+- 진행: [x] 운영 배포 2026-12-07 16:54 KST 무렵, 백엔드 dev 커밋 `8f6af6e`
+- 배경: `/v2/stats` 요청마다 `outage_dates`를 DB에서 읽었다(하루 약 40회, 평균 2.7ms)
+- 바꾼 것 (백엔드): Redis에 6시간 캐시한다
+- 효과 확인: `pg_stat_statements`의 `SELECT outage_dates.date FROM outage_dates ...` calls가 `/v2/stats` 전체 기록 SELECT calls보다 훨씬 적게 는다
+- 결과 (16:37 → 18:34 KST): `/v2/stats` 전체 기록 SELECT +5회 동안 `outage_dates` SELECT +1회(배포 뒤 첫 캐시 채움으로 보인다). 같은 때 `outage_dates`가 0행에서 2행이 되었다. 표본이 작아 며칠 뒤 다시 본다
+- 다음 측정: FE가 결과 페이지에서 `GET /v2/stats/streak`를 부르기 시작한 뒤, `user_quiz_results` SELECT calls 증가량을 본다(백엔드 추정: 요청의 약 5%가 최근 7일 밖까지 이어져 DB를 읽는다). 서버 배포 뒤 기준은 18:34 KST 기록(`metrics/sql-20261207-1834-post-server-deploy-*.csv`)이다
 
 ## 백엔드 DB 풀 크기
 - 진행: [ ] 검토 중 (2026-12-04)
