@@ -12,10 +12,10 @@ export default function SessionStallDialog() {
     <Dialog open={open} onOpenChange={(next) => !next && chooseOnSessionStall("cancel")}>
       <DialogContent role="alertdialog" className="max-w-sm sm:rounded-xl">
         <DialogHeader>
-          <DialogTitle>로그인이 늦어지고 있어요</DialogTitle>
+          <DialogTitle>로그인이 원활하지 않아요</DialogTitle>
           <DialogDescription>
-            일시적인 지연일 수 있어요. 먼저 다시 시도해 보고, 계속 안 되면 기록 없이 게스트로 계속해 주세요.
-            게스트로 하면 이번 플레이는 계정 기록에 남지 않아요.
+            잠시 후 다시 시도해 주세요. 계속 문제가 발생한다면 게스트로 플레이할 수 있어요.
+            단, 게스트 플레이 기록은 계정에 저장되지 않아요.
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
