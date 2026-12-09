@@ -116,3 +116,11 @@ it("임시 게스트(로그인이 늦어 게스트로 계속), 정답 → 회원
   expect(streakRequests()).toBe(0);
   expect(h.result.current).toBeNull();
 });
+
+it("회원이 받아 둔 값이 있음 → 임시 게스트가 되어도 받아 둔 값을 준다", async () => {
+  localStorage.setItem("newmantle_streak", JSON.stringify({ date: DATE, userId: "user-1", streak: 9 }));
+  startTempGuest();
+  const h = open({ userId: "user-1", game: SOLVED });
+  await streakOf(h, 9);
+  expect(streakRequests()).toBe(0);
+});

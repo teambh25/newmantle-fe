@@ -50,7 +50,7 @@ export function useStreak({ gameDate, userId, game }: StreakOptions): number | n
   const requestedRef = useRef<string | null>(null);
   const currentKeyRef = useRef<string | null>(null);
 
-  // 임시 게스트로 푼 정답은 회원 기록이 아니라 회원 연속 일수를 묻지 않는다 (docs/specs/auth-outage-guest)
+  // 임시 게스트로 푼 정답은 회원 기록이 아니라 회원 연속 일수를 묻지 않는다
   const tempGuest = useSyncExternalStore(subscribeSessionStall, isTempGuest, () => false);
 
   useEffect(() => onGuestLinkSettled(() => setLinkSettledCount((n) => n + 1)), []);

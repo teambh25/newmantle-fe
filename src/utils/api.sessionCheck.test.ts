@@ -86,20 +86,21 @@ describe("세션 확인이 기다리는 시간 안에 끝나지 않을 때", () 
     expect(guesses()).toHaveLength(0);
   });
 
-  it("오프라인인 회원 → 묻지 않고 요청을 보내지 않고 실패한다", async () => {
+  it("오프라인인 회원 → 묻지 않고 기다리는 시간 뒤 요청을 보내지 않고 실패한다", async () => {
     fakeTimeouts();
     storedMember();
-    const onLine = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
     auth.getSession.mockImplementation(never);
-    const result = submitWord("사과", 1, "2026-12-10");
-    const settled = result.catch(() => "failed");
+    let failed = false;
+    submitWord("사과", 1, "2026-12-10").catch(() => (failed = true));
 
-    await vi.advanceTimersByTimeAsync(5000);
+    await vi.advanceTimersByTimeAsync(4999);
+    expect(failed).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
 
-    expect(await settled).toBe("failed");
+    expect(failed).toBe(true);
     expect(isSessionStalled()).toBe(false);
     expect(guesses()).toHaveLength(0);
-    onLine.mockRestore(); // setup은 spy 구현을 되돌리지 않아 다음 테스트로 샌다
   });
 
   it("저장된 로그인 세션이 없는 게스트 → 묻지 않고 끝날 때까지 기다려 게스트로 요청이 간다", async () => {
@@ -112,6 +113,49 @@ describe("세션 확인이 기다리는 시간 안에 끝나지 않을 때", () 
     await expect(result).resolves.toMatchObject({ word: "사과" });
     expect(isSessionStalled()).toBe(false);
     expect(guesses().map((r) => r.auth?.guestId)).toEqual([expect.any(String)]);
+  });
+});
+
+describe("묻는 동안 다른 요청도 멈춤 (단어 제출 뒤 2초에 힌트)", () => {
+  /** 단어 제출과 2초 뒤 힌트가 함께 멈추고, 제출 쪽에서 창이 뜬 상태 */
+  async function bothStalled() {
+    fakeTimeouts();
+    storedMember();
+    auth.getSession.mockImplementation(never);
+    const word = submitWord("사과", 1, "2026-12-10");
+    await vi.advanceTimersByTimeAsync(2000);
+    const hint = getHint("2026-12-10", 999);
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(isSessionStalled()).toBe(true);
+    return { word, hint };
+  }
+
+  it("게스트로 계속 → 힌트의 기다리는 시간이 끝나도 다시 묻지 않고, 두 요청 모두 같은 임시 id로 간다", async () => {
+    const { word, hint } = await bothStalled();
+    chooseOnSessionStall("guest");
+    await vi.advanceTimersByTimeAsync(2000);
+
+    expect(isSessionStalled()).toBe(false);
+    await expect(word).resolves.toMatchObject({ word: "사과" });
+    await expect(hint).resolves.toBeDefined();
+    const ids = gameServer.requests.map((r) => r.auth?.guestId);
+    expect(ids).toEqual([expect.any(String), ids[0]]);
+  });
+
+  it("다시 시도, 또 멈춤 → 힌트의 기다리는 시간이 끝나도 바로 다시 묻지 않고, 다시 확인한 뒤 창 하나로 묻는다", async () => {
+    const { word, hint } = await bothStalled();
+    word.catch(() => {}); // 테스트가 끝나면 setup이 질문을 닫아 실패로 끝난다
+    hint.catch(() => {});
+    chooseOnSessionStall("retry");
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(isSessionStalled()).toBe(false);
+
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(isSessionStalled()).toBe(true);
+    chooseOnSessionStall("cancel");
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(isSessionStalled()).toBe(false);
+    expect(gameServer.requests).toHaveLength(0);
   });
 });
 
@@ -180,23 +224,22 @@ describe("기록 없이 게스트로 계속 (임시 게스트)", () => {
   });
 
   it("개발 서버에 고정 게스트 id가 있음 → 게스트로 계속 → 임시 id로 고정 id를 쓰고, 저장된 게스트 id는 그대로", async () => {
-    // 개발 기록을 운영 서버에서 골라낼 수 있게 한다 (CLAUDE.md 개발 모드)
+    // 개발 기록을 운영 서버에서 골라낼 수 있게 한다
     vi.stubEnv("NODE_ENV", "development");
     vi.stubEnv("NEXT_PUBLIC_DEV_GUEST_ID", "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee");
-    try {
-      await chooseGuest();
-    } finally {
-      vi.unstubAllEnvs();
-    }
+    await chooseGuest();
 
     expect(guesses()[0].auth?.guestId).toBe("aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee");
     expect(localStorage.getItem("newmantle_guest_id")).toBe("stored-guest-id");
   });
 
-  it("임시 게스트, 세션 확인이 계속 멈춤 → 로그인 가능으로 바뀌지 않는다", async () => {
+  it("임시 게스트, 세션 확인이 계속 멈춤 → 로그인 가능으로 바뀌지 않고, 멈춘 확인이 끝날 때까지 다음 확인을 하지 않는다", async () => {
     await chooseGuest();
+    const calls = auth.getSession.mock.calls.length;
     await vi.advanceTimersByTimeAsync(120_000);
     expect(isLoginAvailable()).toBe(false);
+    // 확인 요청이 쌓이지 않는다
+    expect(auth.getSession.mock.calls.length).toBe(calls + 1);
   });
 
   it("임시 게스트, 세션 확인이 끝났지만 세션이 지워짐 → 로그인 가능으로 바뀌지 않는다 (새로고침해도 회원이 아니다)", async () => {

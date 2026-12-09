@@ -1,5 +1,5 @@
 "use client";
-// 임시 게스트 띠. 페이지 맨 위에 새로고침할 때까지 계속 보인다 (docs/specs/auth-outage-guest Dec-17, Dec-25)
+// 임시 게스트 띠. 페이지 맨 위에 새로고침할 때까지 계속 보인다
 // 플레이 중에는 회색으로 게스트 모드임을, 로그인이 돌아오면 파란색으로 새로고침을 안내한다
 // 아래쪽은 입력하다 보면 모바일 키보드·목록에 가려서 위에 둔다
 import { useSyncExternalStore } from "react";

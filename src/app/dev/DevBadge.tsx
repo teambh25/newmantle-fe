@@ -21,9 +21,13 @@ export default function DevBadge() {
   const [sessionStall, setSessionStall] = useState(false);
 
   useEffect(() => {
+    // 멈춰 둔 세션 확인. 끄면 이어서 끝낸다. 그대로 두면 앱의 로그인 재확인이 끝나지 않은 확인을 기다리느라 다시 확인하지 않는다
+    const stalled: Array<() => void> = [];
     const sync = () => {
       setPending(readFaults());
-      setSessionStall(readSessionStall());
+      const stall = readSessionStall();
+      setSessionStall(stall);
+      if (!stall) stalled.splice(0).forEach((finish) => finish());
     };
     sync();
     window.addEventListener(DEV_FAULTS_EVENT, sync);
@@ -50,7 +54,7 @@ export default function DevBadge() {
     auth.getSession = () => {
       if (!readSessionStall()) return originalGetSession();
       console.info("[dev] 세션 확인 멈춤");
-      return new Promise(() => {});
+      return new Promise((resolve) => stalled.push(() => resolve(originalGetSession())));
     };
 
     return () => {

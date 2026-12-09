@@ -8,7 +8,7 @@ import { gameServer } from "@/test/fakeGameServer";
 import { PROGRESS_VIEW_TOOLTIP_DONE_KEY } from "@/utils/progressViewTooltip";
 
 // 장애 중이라 세션 확인이 끝나지 않는다. 케이스 안에서 장애가 끝나면 회원 세션을 준다
-const auth = vi.hoisted(() => ({ recovered: false }));
+const auth = vi.hoisted(() => ({ recovered: false, getUser: vi.fn() }));
 
 vi.mock("@/utils/supabase/client", () => ({
   createClient: () => ({
@@ -18,7 +18,7 @@ vi.mock("@/utils/supabase/client", () => ({
           ? Promise.resolve({ data: { session: { access_token: "member-token" } } })
           : new Promise(() => {}),
       // 장애 중 로그인 정보 조회 실패
-      getUser: async () => ({ data: { user: null }, error: { name: "AuthRetryableFetchError" } }),
+      getUser: auth.getUser,
       onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
     },
   }),
@@ -29,6 +29,7 @@ const loginAvailableNotice = () => screen.queryByRole("status", { name: "로그�
 
 beforeEach(() => {
   auth.recovered = false;
+  auth.getUser.mockResolvedValue({ data: { user: null }, error: { name: "AuthRetryableFetchError" } });
 });
 
 it("세션 쿠키가 남은 회원, 헤더가 로그인 정보를 못 가져옴 → 로그인 버튼을 보이지 않는다", async () => {
@@ -37,8 +38,9 @@ it("세션 쿠키가 남은 회원, 헤더가 로그인 정보를 못 가져옴 
   localStorage.setItem(PROGRESS_VIEW_TOOLTIP_DONE_KEY.classic, "1");
   render(<Home />);
   await screen.findByRole("textbox");
-  // 헤더가 로그인 정보 조회를 마칠 틈
-  await act(() => new Promise((r) => setTimeout(r, 50)));
+  // 헤더가 로그인 정보를 조회하고, 그 응답 처리가 끝날 때까지
+  await waitFor(() => expect(auth.getUser).toHaveBeenCalled());
+  await act(() => new Promise((r) => setTimeout(r, 0)));
 
   expect(screen.queryByRole("link", { name: "로그인" })).not.toBeInTheDocument();
 });

@@ -31,7 +31,7 @@ export async function settlesWithin(promise: Promise<unknown>, ms: number): Prom
   }
 }
 
-// 임시 게스트 id. 메모리에만 두어 새로고침하면 끝난다. 저장하지 않으니 합칠 수도 없다 (docs/specs/auth-outage-guest Dec-4, Dec-5)
+// 임시 게스트 id. 메모리에만 두어 새로고침하면 끝난다. 저장하지 않으니 합칠 수도 없다
 let tempGuestId: string | null = null;
 // 임시 게스트인 동안 회원 세션이 다시 확인되면 true. 새로고침하면 회원으로 돌아갈 수 있다는 뜻이다
 let loginAvailable = false;
@@ -64,11 +64,23 @@ function stopRecheck() {
 
 // 묻는 중인 질문 하나. 그 사이 다른 요청(단어 제출·힌트 등)도 같은 답을 기다린다
 let pending: { promise: Promise<StallChoice>; resolve: (c: StallChoice) => void } | null = null;
+// 받은 답의 수와 마지막 답. 창이 뜬 뒤에 기다리는 시간이 끝난 요청이 이미 나온 답을 따르게 한다
+let answers = 0;
+let lastChoice: StallChoice = "cancel";
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((l) => l());
 
-/** 회원에게 묻고 답을 기다린다 */
-export function askOnSessionStall(): Promise<StallChoice> {
+/** 지금까지 받은 답의 수. 세션 확인을 시작할 때 받아 두었다가 askOnSessionStall에 넘긴다 */
+export function stallAnswerCount(): number {
+  return answers;
+}
+
+/**
+ * 회원에게 묻고 답을 기다린다. since 뒤로 다른 요청이 이미 답을 받았으면 다시 묻지 않고 그 답을 준다.
+ * 겹친 요청(단어 제출 뒤 힌트 등)이 답한 직후에 창을 또 띄우지 않게 한다
+ */
+export function askOnSessionStall(since: number = answers): Promise<StallChoice> {
+  if (answers !== since) return Promise.resolve(lastChoice);
   if (!pending) {
     let resolve!: (c: StallChoice) => void;
     const promise = new Promise<StallChoice>((r) => (resolve = r));
@@ -82,10 +94,12 @@ export function chooseOnSessionStall(choice: StallChoice) {
   if (!pending) return;
   const { resolve } = pending;
   pending = null;
+  answers++;
+  lastChoice = choice;
   if (choice === "guest" && !tempGuestId) {
-    // 개발 서버는 운영 서버에서 개발 기록을 골라낼 수 있게 고정 게스트 id를 쓴다 (CLAUDE.md 개발 모드)
+    // 개발 서버는 운영 서버에서 개발 기록을 골라낼 수 있게 고정 게스트 id를 쓴다
     tempGuestId = devGuestId() ?? crypto.randomUUID();
-    // 장애 뒤 영향 받은 회원 수를 세고, 서버 로그의 게스트 기록과 맞춰 보는 데 쓴다 (docs/rules/amplitude.md 2장)
+    // 장애 뒤 영향 받은 회원 수를 세고, 서버 로그의 게스트 기록과 맞춰 보는 데 쓴다
     logEvent("Temp Guest Started", { temp_guest_id: tempGuestId });
     recheckTimer = setInterval(recheckLogin, LOGIN_RECHECK_MS);
   }

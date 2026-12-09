@@ -1,4 +1,5 @@
-// 세션 확인이 멈출 때 묻는 창: 단어 제출에서 열리고, 다시 시도하면 회원으로 보낸다 (게스트로 계속은 src/app/tempGuest.test.tsx)
+// 세션 확인이 멈출 때 묻는 창: 단어 제출에서 열리고, 다시 시도 버튼이 이어진다.
+// 다시 시도한 요청이 회원으로 가는지는 src/utils/api.sessionCheck.test.ts, 게스트로 계속은 src/app/tempGuest.test.tsx
 import { expect, it, vi } from "vitest";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -40,7 +41,7 @@ async function submitWhileStalled() {
   return { user, options };
 }
 
-it("세션이 저장된 회원의 세션 확인이 멈춤 → 단어 제출 → 다시 시도·기록 없이 플레이를 묻고, 다시 시도하면 회원으로 보낸다", async () => {
+it("세션이 저장된 회원의 세션 확인이 멈춤 → 단어 제출 → 다시 시도·기록 없이 플레이를 묻고, 다시 시도하면 창이 닫히고 단어가 간다", async () => {
   const { user, options } = await submitWhileStalled();
   expect(options.map((b) => b.textContent)).toEqual([
     expect.stringMatching(/다시 시도/),
@@ -52,6 +53,5 @@ it("세션이 저장된 회원의 세션 확인이 멈춤 → 단어 제출 → 
   await user.click(options[0]);
 
   await waitFor(() => expect(gameServer.count("guess")).toBe(1));
-  expect(gameServer.requests[0].auth).toEqual({ token: "member-token" });
   expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
 });
