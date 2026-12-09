@@ -3,10 +3,11 @@
 import { useEffect } from 'react';
 import { LinkGuestStatsError, linkGuestStats } from '@/utils/api';
 import { createClient } from '@/utils/supabase/client';
+import { GUEST_ID_KEY } from '@/utils/guestId';
 import { markStatsChanged } from '@/utils/statsCache';
 
-const PENDING_LINK_KEY = 'newmantle_pending_link';
-const GUEST_ID_KEY = 'newmantle_guest_id';
+/** 로그인 페이지가 남기는 "합칠 게스트 기록이 있다" 표시 */
+export const PENDING_LINK_KEY = 'newmantle_pending_link';
 
 // 합치기가 끝나야 서버 통계에 게스트 때 기록이 들어간다. 그 값을 쓰는 쪽(연속 일수)이 끝날 때까지 기다리게 알린다
 let linking = false;
