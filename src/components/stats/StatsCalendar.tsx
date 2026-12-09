@@ -157,10 +157,11 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range })
       {/* 칸 사이를 옮겨 다니는 툴팁이라 기다리지 않고, 툴팁 위로 지나가도 아래 칸으로 바로 바뀌게 한다 */}
       <TooltipProvider delayDuration={0} disableHoverableContent>
         <div ref={scrollRef} className="overflow-x-auto" onScroll={onScroll}>
-          {/* 칸은 고정 크기이고 카드가 칸에 맞춰 줄어든다. 모바일 10px은 390px 폭에 26주가 들어가는 크기다.
+          {/* 모바일은 칸이 화면 폭에 맞춰 줄어들어(최대 16px, 390px에서 약 10px) 좁은 폰에서도 26주가 가로 스크롤 없이 들어간다.
+              PC는 칸이 16px 고정이다. 카드는 칸에 맞춰 줄어든다.
               아래 여백은 오늘 테두리가, 오른쪽 여백은 끝에서 두 번째 열의 월 이름이 잘리지 않게 둔다 */}
           <div
-            className="grid w-max gap-[2px] pb-0.5 pr-1 [grid-template-columns:20px_repeat(var(--weeks),10px)] sm:gap-1 sm:pr-2 sm:[grid-template-columns:24px_repeat(var(--weeks),16px)]"
+            className="grid gap-[2px] pb-0.5 pr-1 [grid-template-columns:20px_repeat(var(--weeks),minmax(0,16px))] sm:w-max sm:gap-1 sm:pr-2 sm:[grid-template-columns:24px_repeat(var(--weeks),16px)]"
             style={{ "--weeks": weeks.length } as React.CSSProperties}
           >
             {/* 월 라벨 줄 */}
