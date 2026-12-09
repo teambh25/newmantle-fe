@@ -67,7 +67,6 @@
 | D-6 | 지정 방법 | DB 테이블 `outage_dates`에 날짜를 넣는다 (지정 API는 없다). 넣은 뒤 관리자 API `POST /admin/outage-dates/refresh`(HTTP Basic, 게임 서버 `ADMIN_ID`·`ADMIN_PW`)를 불러 캐시를 비운다. 부르지 않으면 최대 6시간 늦게 반영된다 |
 | D-7 | 해제 | 같은 테이블에서 지우고 같은 API를 부른다 |
 | D-8 | 이미 열린 통계 화면 | 통계 화면은 조회 결과를 탭 안에 두므로, 이미 열어 본 탭은 새로고침해야 바뀐다 |
-| D-9 | 공지 | 지정한 날은 `incident` 공지에 장애 시간과, 그날이 연속 정답에서 건너뛰어진다는 것을 적는다 (`docs/rules/notices.md`) |
 
 ---
 

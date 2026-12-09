@@ -13,9 +13,11 @@ export default function SessionStallDialog() {
       <DialogContent role="alertdialog" className="max-w-sm sm:rounded-xl">
         <DialogHeader>
           <DialogTitle>로그인이 원활하지 않아요</DialogTitle>
-          <DialogDescription>
-            잠시 후 다시 시도해 주세요. 계속 문제가 발생한다면 게스트로 플레이할 수 있어요.
-            단, 게스트 플레이 기록은 계정에 저장되지 않아요.
+          {/* 문장마다 줄을 나누고, 한국어는 단어 중간에서 끊지 않는다 */}
+          <DialogDescription className="break-keep space-y-1">
+            <span className="block">잠시 후 다시 시도해 주세요.</span>
+            <span className="block">계속 문제가 발생한다면 게스트로 플레이할 수 있어요.</span>
+            <span className="block">단, 게스트 플레이 기록은 계정에 저장되지 않아요.</span>
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">

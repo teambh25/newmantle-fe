@@ -8,7 +8,7 @@ export default function TempGuestNotice() {
   const tempGuest = useSyncExternalStore(subscribeSessionStall, isTempGuest, () => false);
   if (!tempGuest) return null;
   return (
-    <div role="status" aria-label="임시 게스트" className="w-full shrink-0 bg-gray-600 text-white text-xs text-center px-4 py-1.5">
+    <div role="status" aria-label="임시 게스트" className="w-full shrink-0 bg-gray-600 text-white text-xs text-center break-keep px-4 py-1.5">
       게스트 모드입니다 · 플레이 기록은 계정에 저장되지 않아요
     </div>
   );
