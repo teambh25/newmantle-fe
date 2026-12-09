@@ -69,6 +69,10 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range })
   const [page, setPage] = useState(0);
   // 열린 툴팁의 날짜. Radix 툴팁은 터치를 무시하고 클릭하면 닫아서, 누르면 열리게 직접 관리한다
   const [openDate, setOpenDate] = useState<string | null>(null);
+  // click 이벤트만으로는 터치인지 알 수 없는 브라우저가 있어 직전 pointerdown의 종류를 기억한다
+  const pointerTypeRef = useRef("");
+  // 터치는 클릭 전에 Radix가 먼저 닫을 수 있어, 누르기 시작할 때 열려 있었는지로 열고 닫기를 정한다
+  const wasOpenRef = useRef(false);
   const lastPage = Math.ceil(range.weeks.length / PAGE_WEEKS) - 1;
   const end = range.weeks.length - page * PAGE_WEEKS;
   const weeks = range.weeks.slice(Math.max(0, end - PAGE_WEEKS), end);
@@ -163,10 +167,17 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range })
                     >
                       <TooltipTrigger
                         asChild
-                        onClick={(e) => {
-                          // 기본 동작(클릭하면 닫기)을 막고 누른 칸을 연다
+                        onPointerDown={(e) => {
+                          // Radix가 누르는 순간 닫지 않게 막는다
                           e.preventDefault();
-                          setOpenDate(date);
+                          pointerTypeRef.current = e.pointerType;
+                          wasOpenRef.current = openDate === date;
+                        }}
+                        onClick={(e) => {
+                          // 기본 동작(클릭하면 닫기)을 막는다. PC는 마우스를 올리면 이미 떠서 클릭에 줄 일이 없다
+                          e.preventDefault();
+                          if (pointerTypeRef.current !== "touch") return;
+                          setOpenDate(wasOpenRef.current ? null : date);
                         }}
                       >
                         <div ref={isToday ? todayRef : undefined} data-date={date}>
@@ -178,7 +189,13 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range })
                       </TooltipTrigger>
                       {/* 스크롤 영역에 잘리거나 위치 기준이 바뀌지 않게 body로 뺀다 */}
                       <TooltipPortal>
-                        <TooltipContent className="pointer-events-none !animate-none px-2 py-1 text-[13px]">
+                        <TooltipContent
+                          className="pointer-events-none !animate-none px-2 py-1 text-[13px]"
+                          // 자기 칸을 누른 것은 바깥 누름으로 닫지 않는다. 열고 닫기는 칸의 클릭이 정한다
+                          onPointerDownOutside={(e) => {
+                            if ((e.target as Element).closest?.("[data-date]")?.getAttribute("data-date") === date) e.preventDefault();
+                          }}
+                        >
                           {date} {LEVEL_BY_KEY.get(level)!.label}
                         </TooltipContent>
                       </TooltipPortal>
