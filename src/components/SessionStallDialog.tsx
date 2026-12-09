@@ -26,7 +26,7 @@ export default function SessionStallDialog() {
             다시 시도
           </Button>
           <Button variant="outline" className="h-auto min-h-10 whitespace-normal break-keep" onClick={() => chooseOnSessionStall("guest")}>
-            기록 없이 게스트로 계속
+            기록 없이 플레이
           </Button>
         </div>
       </DialogContent>

@@ -40,11 +40,11 @@ async function submitWhileStalled() {
   return { user, options };
 }
 
-it("세션이 저장된 회원의 세션 확인이 멈춤 → 단어 제출 → 다시 시도·게스트로 계속을 묻고, 다시 시도하면 회원으로 보낸다", async () => {
+it("세션이 저장된 회원의 세션 확인이 멈춤 → 단어 제출 → 다시 시도·기록 없이 플레이를 묻고, 다시 시도하면 회원으로 보낸다", async () => {
   const { user, options } = await submitWhileStalled();
   expect(options.map((b) => b.textContent)).toEqual([
     expect.stringMatching(/다시 시도/),
-    expect.stringMatching(/게스트/),
+    expect.stringMatching(/기록 없이 플레이/),
   ]);
   expect(gameServer.count("guess")).toBe(0);
 

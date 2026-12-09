@@ -60,7 +60,7 @@ it("세션이 저장된 회원, 로그인 확인이 멈춤 → 단어 제출 후
   await user.click(screen.getByRole("button", { name: /제출/ }));
   await act(() => vi.advanceTimersByTimeAsync(5000));
   const dialog = await screen.findByRole("alertdialog");
-  await user.click(within(dialog).getByRole("button", { name: /게스트/ }));
+  await user.click(within(dialog).getByRole("button", { name: /기록 없이 플레이/ }));
 
   await waitFor(() => expect(gameServer.count("guess")).toBe(1));
   expect(gameServer.requests[0].auth?.guestId).toEqual(expect.any(String));
