@@ -1,4 +1,4 @@
-// 통계 캘린더 잔디 범위: 서버 조회 범위와 캘린더 칸이 같이 쓴다
+// 통계 캘린더 범위: 서버 조회 범위와 캘린더 칸이 같이 쓴다
 import { describe, expect, it } from "vitest";
 import { setClock } from "@/test/clock";
 import { calendarRange } from "./statsCalendar";
