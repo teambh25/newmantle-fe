@@ -5,6 +5,7 @@ import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import NewMantleForm from "@/components/classic/NewMantleForm";
 import { gameServer } from "@/test/fakeGameServer";
+import { fakeTimeouts } from "@/test/clock";
 
 const auth = vi.hoisted(() => ({ getSession: vi.fn() }));
 vi.mock("@/utils/supabase/client", () => ({
@@ -19,11 +20,7 @@ vi.mock("@/utils/supabase/client", () => ({
 
 /** 세션이 저장된 회원의 세션 확인이 멈춘 채 단어를 내고, 묻는 창의 선택지(X 제외)를 돌려준다 */
 async function submitWhileStalled() {
-  vi.useRealTimers();
-  vi.useFakeTimers({
-    toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"],
-    shouldAdvanceTime: true,
-  });
+  fakeTimeouts();
   document.cookie = "sb-test-auth-token=base64-session; path=/";
   auth.getSession.mockImplementation(() => new Promise(() => {}));
   const user = userEvent.setup({ pointerEventsCheck: 0, advanceTimers: vi.advanceTimersByTime });

@@ -5,6 +5,7 @@ import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Home from "./page";
 import { gameServer } from "@/test/fakeGameServer";
+import { fakeTimeouts } from "@/test/clock";
 import { PROGRESS_VIEW_TOOLTIP_DONE_KEY } from "@/utils/progressViewTooltip";
 
 // 장애 중이라 세션 확인이 끝나지 않는다. 케이스 안에서 장애가 끝나면 회원 세션을 준다
@@ -54,11 +55,7 @@ it("세션 쿠키가 없는 게스트 → 로그인 버튼이 보인다", async 
 });
 
 it("세션이 저장된 회원, 로그인 확인이 멈춤 → 단어 제출 후 기록 없이 플레이 → 맨 위에 임시 게스트 띠가 보이고 단어가 게스트로 간다. 로그인이 돌아오면 새로고침 안내 띠로 바뀐다", async () => {
-  vi.useRealTimers();
-  vi.useFakeTimers({
-    toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"],
-    shouldAdvanceTime: true,
-  });
+  fakeTimeouts();
   document.cookie = "sb-test-auth-token=base64-session; path=/";
   localStorage.setItem("newmantle_rule_modal_seen", "1");
   localStorage.setItem(PROGRESS_VIEW_TOOLTIP_DONE_KEY.classic, "1");
