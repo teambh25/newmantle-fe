@@ -104,8 +104,6 @@ afterEach(async () => {
   });
   window.history.replaceState(null, "", "/");
   vi.clearAllMocks();
-  // vi.spyOn으로 바꾼 브라우저 값(navigator.onLine 등)과 vi.stubEnv를 되돌린다
-  vi.restoreAllMocks();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   resetNetwork();

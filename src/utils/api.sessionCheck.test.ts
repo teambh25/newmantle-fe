@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { getHint, getRecentAnswer, submitWord } from "@/utils/api";
 import { chooseOnSessionStall, isLoginAvailable, isSessionStalled } from "@/utils/sessionCheck";
 import { gameServer } from "@/test/fakeGameServer";
+import { goOffline } from "@/test/network";
 import * as amplitude from "@amplitude/analytics-browser";
 
 const auth = vi.hoisted(() => ({ getSession: vi.fn() }));
@@ -89,7 +90,7 @@ describe("세션 확인이 기다리는 시간 안에 끝나지 않을 때", () 
   it("오프라인인 회원 → 묻지 않고 기다리는 시간 뒤 요청을 보내지 않고 실패한다", async () => {
     fakeTimeouts();
     storedMember();
-    vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    goOffline();
     auth.getSession.mockImplementation(never);
     let failed = false;
     submitWord("사과", 1, "2026-12-10").catch(() => (failed = true));
