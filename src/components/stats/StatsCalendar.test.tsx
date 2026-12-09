@@ -31,27 +31,26 @@ describe("통계 캘린더 오늘 말풍선", () => {
     expect(screen.queryByRole("link")).toBeNull();
   });
 
-  it("모바일, 서버 캘린더에 오늘 기록이 없음 → 3개월씩 넘겨 1년 전까지 가면 이전 버튼이 없고, 다음으로 돌아오면 말풍선이 다시 보임", async () => {
+  it("모바일, 서버 캘린더에 오늘 기록이 없음 → 3개월씩 넘겨 1년 전까지 가면 이전 버튼을 누를 수 없고, 다음으로 돌아오면 말풍선이 다시 보임", async () => {
     setClock("Asia/Seoul", "2026-12-08T05:00:00Z");
     const user = userEvent.setup();
     render(<StatsCalendar calendar={[]} range={calendarRange()} />);
-    // 넘길 수 있는 쪽 버튼만 있다
-    expect(screen.queryByRole("button", { name: "다음 기간" })).toBeNull();
+    expect(screen.getByRole("button", { name: "다음 기간" })).toBeDisabled();
 
     await user.click(screen.getByRole("button", { name: "이전 기간" }));
     expect(screen.queryByRole("link")).toBeNull();
-    expect(screen.getByRole("button", { name: "다음 기간" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "다음 기간" })).toBeEnabled();
 
     await user.click(screen.getByRole("button", { name: "이전 기간" }));
     await user.click(screen.getByRole("button", { name: "이전 기간" }));
-    expect(screen.queryByRole("button", { name: "이전 기간" })).toBeNull();
+    expect(screen.getByRole("button", { name: "이전 기간" })).toBeDisabled();
 
     for (let k = 0; k < 3; k++) await user.click(screen.getByRole("button", { name: "다음 기간" }));
     expect(screen.getByRole("link")).toHaveAttribute("href", "/");
-    expect(screen.queryByRole("button", { name: "다음 기간" })).toBeNull();
+    expect(screen.getByRole("button", { name: "다음 기간" })).toBeDisabled();
   });
 
-  it("PC, 서버 캘린더에 오늘 기록이 없음 → 6개월씩이라 이전을 한 번 누르면 더 이전 버튼이 없음", async () => {
+  it("PC, 서버 캘린더에 오늘 기록이 없음 → 6개월씩이라 이전을 한 번 누르면 이전 버튼을 더 누를 수 없음", async () => {
     setClock("Asia/Seoul", "2026-12-08T05:00:00Z");
     vi.stubGlobal("matchMedia", (query: string) => ({
       matches: query === "(min-width: 640px)",
@@ -63,7 +62,7 @@ describe("통계 캘린더 오늘 말풍선", () => {
     render(<StatsCalendar calendar={[]} range={calendarRange()} />);
 
     await user.click(screen.getByRole("button", { name: "이전 기간" }));
-    expect(screen.queryByRole("button", { name: "이전 기간" })).toBeNull();
+    expect(screen.getByRole("button", { name: "이전 기간" })).toBeDisabled();
   });
 });
 

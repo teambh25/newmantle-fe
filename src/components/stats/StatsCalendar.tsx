@@ -136,31 +136,6 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range })
 
   return (
     <div ref={cardRef} className="relative mx-auto w-fit max-w-full rounded-lg border bg-white p-2.5 shadow-sm sm:p-4 excel-theme-border">
-      {/* 넘길 수 있는 쪽 버튼만 둔다. 이전은 왼편(오른편은 오늘 칸 말풍선 자리), 다음은 오른편 */}
-      <div className="mb-1 flex h-6 justify-between">
-        {page < lastPage ? (
-          <button
-            type="button"
-            aria-label="이전 기간"
-            onClick={() => setPage(page + 1)}
-            className="flex h-6 w-6 items-center justify-center rounded border text-gray-600 hover:bg-gray-100"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-        ) : (
-          <span />
-        )}
-        {page > 0 && (
-          <button
-            type="button"
-            aria-label="다음 기간"
-            onClick={() => setPage(page - 1)}
-            className="flex h-6 w-6 items-center justify-center rounded border text-gray-600 hover:bg-gray-100"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </button>
-        )}
-      </div>
       {/* 칸 사이를 옮겨 다니는 툴팁이라 기다리지 않고, 툴팁 위로 지나가도 아래 칸으로 바로 바뀌게 한다 */}
       <TooltipProvider delayDuration={0} disableHoverableContent>
         <div ref={scrollRef} className="overflow-x-auto" onScroll={onScroll}>
@@ -265,17 +240,40 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range })
         </div>
       )}
 
-      {/* 범례는 별도 줄 가운데에 둔다 */}
-      <ul className="mt-3 flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs text-gray-600 sm:text-[13px]">
-        {LEVELS.map(({ level, label }) => (
-          <li key={level} className="flex items-center gap-1">
-            <span className="w-3">
-              <Cell level={level} />
-            </span>
-            {label}
-          </li>
-        ))}
-      </ul>
+      {/* 아래 줄: 이전·다음 버튼은 왼쪽(위쪽 오른편은 오늘 칸 말풍선 자리), 범례는 PC에서만 가운데.
+          모바일은 폭이 좁아 범례가 두 줄로 늘어나서 빼고, 칸을 눌러 툴팁으로 이름을 본다 */}
+      <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-x-3">
+        <div className="flex gap-1">
+          <button
+            type="button"
+            aria-label="이전 기간"
+            disabled={page >= lastPage}
+            onClick={() => setPage(page + 1)}
+            className="flex h-6 w-6 items-center justify-center rounded border text-gray-600 hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            aria-label="다음 기간"
+            disabled={page === 0}
+            onClick={() => setPage(page - 1)}
+            className="flex h-6 w-6 items-center justify-center rounded border text-gray-600 hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
+        <ul className="hidden flex-wrap justify-center gap-x-3 gap-y-1 text-[13px] text-gray-600 sm:flex">
+          {LEVELS.map(({ level, label }) => (
+            <li key={level} className="flex items-center gap-1">
+              <span className="w-3">
+                <Cell level={level} />
+              </span>
+              {label}
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 };
