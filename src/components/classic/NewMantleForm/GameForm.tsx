@@ -108,7 +108,7 @@ export const GameForm: React.FC<GameFormProps> = ({
         style={{ position: "absolute", width: 0, height: 0, opacity: 0 }}
         aria-hidden="true"
       />
-      {/* 제출은 엔터. 입력창 안 오른쪽에 힌트·포기 글씨 버튼과 제출(엔터) 아이콘. 가운데 정렬.
+      {/* 제출은 엔터. 입력창 안에 힌트·포기 글씨 버튼: 모바일은 오른쪽, PC는 왼쪽(구분선 뒤에 글씨)이고 PC만 오른쪽에 제출(엔터) 아이콘. 가운데 정렬.
           위 제목과 아래 진행 상황 카드 사이에서 폭이 차츰 넓어지게: 모바일 300px, PC 360px (둘 다 한글 11자) */}
       <div className="relative mx-auto flex max-w-[300px] items-center sm:max-w-[360px]">
         <Input
@@ -119,7 +119,7 @@ export const GameForm: React.FC<GameFormProps> = ({
             onInputEdit?.();
           }}
           placeholder="단어 입력 후 엔터"
-          className={`w-full pr-[112px] sm:pr-[176px] ${inputStyle}`}
+          className={`w-full pr-[112px] sm:pl-[144px] sm:pr-[44px] ${inputStyle}`}
           disabled={isLoading || inputLocked}
           ref={inputRef}
           id={GAME_INPUT_ID}
@@ -128,11 +128,13 @@ export const GameForm: React.FC<GameFormProps> = ({
           autoCapitalize="none"
           autoCorrect="off"
         />
-        <div className="absolute right-1 flex items-center">
+        <div className="absolute right-1 sm:right-auto sm:left-1 flex items-center">
           {hintButton}
           {giveUpButton}
-          {/* 엔터 아이콘은 PC만. 모바일은 키보드 "보내기"로 제출 (docs/archive/ui/input/plan.md 1) */}
           <div className="hidden sm:block w-px h-5 bg-gray-200 dark:bg-zinc-700 mx-1" aria-hidden="true" />
+        </div>
+        {/* 엔터 아이콘은 PC만. 모바일은 키보드 "보내기"로 제출 (docs/archive/ui/input/plan.md 1) */}
+        <div className="absolute right-1 hidden sm:flex items-center">
           <Button
             type="submit"
             disabled={isLoading || inputLocked}
@@ -150,7 +152,7 @@ export const GameForm: React.FC<GameFormProps> = ({
             type="button"
             aria-label="입력 안내"
             onClick={() => inputRef.current?.focus()}
-            className="absolute top-full left-3 mt-2 bg-white dark:bg-card text-gray-700 dark:text-zinc-200 text-xs rounded-md px-2 py-1.5 whitespace-nowrap leading-tight shadow-md border border-gray-200 dark:border-zinc-700/50 z-10"
+            className="absolute top-full left-3 sm:left-[140px] mt-2 bg-white dark:bg-card text-gray-700 dark:text-zinc-200 text-xs rounded-md px-2 py-1.5 whitespace-nowrap leading-tight shadow-md border border-gray-200 dark:border-zinc-700/50 z-10"
           >
             아무 단어나 입력해보세요 ✍️
             <span className="absolute -top-1 left-4 w-2 h-2 bg-white dark:bg-card border-l border-t border-gray-200 dark:border-zinc-700/50 rotate-45" />
