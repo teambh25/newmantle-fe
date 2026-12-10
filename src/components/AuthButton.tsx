@@ -17,7 +17,8 @@ interface AuthButtonProps {
 }
 
 const LOGIN_STYLE = {
-    classic: 'rounded-md bg-blue-600 text-white hover:bg-blue-700 border border-input dark:border-transparent',
+    // 다크 상단바에서 꽉 찬 파랑이 가장 무거운 덩어리가 되어, 다크만 테두리형
+    classic: 'rounded-md bg-blue-600 text-white hover:bg-blue-700 border border-input dark:bg-transparent dark:text-blue-400 dark:border-blue-500 dark:hover:bg-blue-500/10',
     excel: 'rounded-sm border border-gray-300 bg-[#f3f2f1] text-[#217346] hover:bg-[#e1dfdd]',
 }
 
