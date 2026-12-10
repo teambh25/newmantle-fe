@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Settings, X, Palette, Megaphone, User, LayoutPanelTop, MessageSquare, Link2, type LucideIcon } from "lucide-react";
 import { useAuthUser } from "@/hooks/useAuthUser";
 import { UITheme } from "@/hooks/useUITheme";
-import * as RadioGroupPrimitive from "@radix-ui/react-radio-group";
+import { ChoiceGroup, type ChoiceOption } from "@/components/ChoiceGroup";
 import ClassicSurveyForm from "@/components/classic/SurveyForm";
 import ExcelSurveyContent from "@/components/excel/SurveyForm";
 import SettingsTooltip from "@/components/SettingsTooltip";
@@ -17,7 +17,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-type Option<T extends string> = { value: T; label: string };
+type Option<T extends string> = ChoiceOption<T>;
 
 const THEME_OPTIONS: Option<UITheme>[] = [
   { value: "classic", label: "기본" },
@@ -61,7 +61,7 @@ interface SettingsButtonProps {
 /** 패널 안 모든 줄의 높이. 두 칸 버튼 줄과 메뉴 줄 사이가 같아 보이게 하나로 맞춘다 */
 const ROW_HEIGHT = "h-10 px-2";
 
-/** 이름과 두 칸 고르기를 한 줄에. 아이콘·글씨·여백은 아래 메뉴 줄과 같게. 칸 폭은 글자 길이와 상관없이 같게 해 줄마다 버튼 시작이 맞는다 */
+/** 이름과 두 칸 고르기를 한 줄에. 아이콘·글씨·여백은 아래 메뉴 줄과 같게 */
 function ChoiceRow<T extends string>({
   icon: Icon,
   label,
@@ -83,25 +83,7 @@ function ChoiceRow<T extends string>({
         <Icon size={16} />
         <span className={`text-sm whitespace-nowrap ${isExcel ? "font-bold" : "font-semibold"}`}>{label}</span>
       </div>
-      <RadioGroupPrimitive.Root
-        value={value}
-        onValueChange={(v) => onChange(v as T)}
-        aria-label={label}
-        className={`flex p-0.5 ${isExcel ? "border border-gray-300 bg-[#f3f2f1] rounded-sm" : "bg-gray-100 dark:bg-zinc-800 rounded-lg"}`}
-      >
-        {options.map((option) => (
-          <RadioGroupPrimitive.Item
-            key={option.value}
-            value={option.value}
-            className={`w-11 py-0.5 text-sm text-center whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 ${isExcel
-              ? "rounded-sm focus-visible:ring-[#217346] data-[state=checked]:bg-white data-[state=checked]:text-[#217346] data-[state=checked]:font-bold data-[state=checked]:shadow-sm data-[state=unchecked]:text-gray-600 data-[state=unchecked]:hover:bg-[#e1dfdd]"
-              : "rounded-md focus-visible:ring-blue-600 data-[state=checked]:bg-white dark:data-[state=checked]:bg-zinc-900 data-[state=checked]:text-blue-600 dark:data-[state=checked]:text-blue-400 data-[state=checked]:font-semibold data-[state=checked]:shadow-sm data-[state=unchecked]:text-gray-500 dark:data-[state=unchecked]:text-zinc-300 data-[state=unchecked]:hover:text-gray-700 dark:data-[state=unchecked]:hover:text-zinc-200"
-              }`}
-          >
-            {option.label}
-          </RadioGroupPrimitive.Item>
-        ))}
-      </RadioGroupPrimitive.Root>
+      <ChoiceGroup label={label} value={value} options={options} onChange={onChange} isExcel={isExcel} />
     </div>
   );
 }

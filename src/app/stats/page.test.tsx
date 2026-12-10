@@ -107,8 +107,8 @@ describe("통계 페이지 방문", () => {
   });
 });
 
-describe("캘린더 정답만 토글", () => {
-  it("서버 캘린더에 도전한 날·정답인 날·휴식일 → 정답만을 켜면 도전한 날만 기록 없음으로, 끄면 다시 도전으로", async () => {
+describe("캘린더 정답만 보기", () => {
+  it("서버 캘린더에 도전한 날·정답인 날·휴식일 → 정답을 고르면 도전한 날만 기록 없음으로, 전체로 돌아오면 다시 도전으로", async () => {
     setClock("Asia/Seoul", "2026-12-08T05:00:00Z");
     const overview: StatOverviewResp = {
       ...OVERVIEW,
@@ -129,12 +129,12 @@ describe("캘린더 정답만 토글", () => {
     const levelOf = (date: string) =>
       container.querySelector(`[data-date="${date}"] [data-level]`)?.getAttribute("data-level");
 
-    await user.click(await screen.findByRole("switch", { name: "정답만" }));
+    await user.click(await screen.findByRole("radio", { name: "정답" }));
     expect(levelOf("2026-12-05")).toBe("NONE");
     expect(levelOf("2026-12-06")).toBe("SUCCESS_WITH_HINT");
     expect(levelOf("2026-12-07")).toBe("OUTAGE");
 
-    await user.click(screen.getByRole("switch", { name: "정답만" }));
+    await user.click(screen.getByRole("radio", { name: "전체" }));
     expect(levelOf("2026-12-05")).toBe("FAIL");
   });
 });

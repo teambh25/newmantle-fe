@@ -17,7 +17,13 @@ import { createClient } from "@/utils/supabase/client";
 import { markStatsTooltipDismissed } from "@/components/StatsLink";
 import SubpageHeader from "@/components/SubpageHeader";
 import SubpageContent from "@/components/SubpageContent";
-import { cn } from "@/lib/utils";
+import { ChoiceGroup, type ChoiceOption } from "@/components/ChoiceGroup";
+
+// 정답인 날만 보기. 꺼짐 대신 두 칸으로 두어 지금 무엇을 보는지 늘 글자로 보이게 한다
+const CALENDAR_VIEW_OPTIONS: ChoiceOption<"all" | "answers">[] = [
+  { value: "all", label: "전체" },
+  { value: "answers", label: "정답" },
+];
 
 export default function StatsPage() {
   // 저장하지 않는다. 열 때마다 시도도 함께 보이는 기본 화면으로 시작한다
@@ -105,29 +111,12 @@ export default function StatsPage() {
               <section className="space-y-4">
                 <div className="flex items-center justify-between gap-3 border-b pb-2">
                   <h2 className="text-lg sm:text-xl font-bold text-gray-800 dark:text-zinc-100">최근 활동 기록</h2>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={answersOnly}
-                    onClick={() => setAnswersOnly((v) => !v)}
-                    className="flex shrink-0 items-center gap-1.5 text-sm text-gray-600 dark:text-zinc-300"
-                  >
-                    정답만
-                    <span
-                      aria-hidden
-                      className={cn(
-                        "relative h-[18px] w-8 rounded-full transition-colors",
-                        answersOnly ? "bg-blue-600" : "bg-gray-300 dark:bg-zinc-600",
-                      )}
-                    >
-                      <span
-                        className={cn(
-                          "absolute left-0.5 top-0.5 h-3.5 w-3.5 rounded-full bg-white shadow-sm transition-transform",
-                          answersOnly && "translate-x-3.5",
-                        )}
-                      />
-                    </span>
-                  </button>
+                  <ChoiceGroup
+                    label="캘린더 보기"
+                    value={answersOnly ? "answers" : "all"}
+                    options={CALENDAR_VIEW_OPTIONS}
+                    onChange={(v) => setAnswersOnly(v === "answers")}
+                  />
                 </div>
                 <StatsCalendar calendar={overview.calendar} range={range} answersOnly={answersOnly} />
               </section>

@@ -12,7 +12,7 @@ interface GameFormProps {
   submitAction: (word: string) => Promise<{ error?: string }>;
   gameCompleted: boolean;
   displayDate?: string;
-  /** 날짜 제목 둘째 줄에 타일로 보여줄 정답 정보: 진행 중엔 초성, 끝나면 정답. 없으면 "오늘의 정답은?" (docs/archive/ui/word-list/plan.md 4) */
+  /** 날짜 제목 아래 줄에 타일로 보여줄 정답 정보: 진행 중엔 초성, 끝나면 정답. 없으면 그 줄이 없다 */
   reveal?: string | null;
   hintButton?: React.ReactNode;
   giveUpButton?: React.ReactNode;
@@ -75,31 +75,29 @@ export const GameForm: React.FC<GameFormProps> = ({
 
   return (
     <form onSubmit={handleSubmit} className="w-full mb-6 relative" autoComplete="off">
-      {/* 날짜 제목. 타일이 생기거나 날짜를 불러오기 전에도 높이가 그대로이도록 줄마다 높이 고정 */}
-      <h2 className="mt-4 sm:mt-6 mb-3 text-center">
-        <span className="block h-5 sm:h-6 text-sm sm:text-base leading-5 sm:leading-6 font-medium text-gray-500 dark:text-zinc-300 tracking-wide">{displayDate}</span>
-        <span className="mt-0.5 flex h-8 sm:h-9 items-center justify-center gap-1.5 text-xl sm:text-2xl font-bold text-gray-900 dark:text-zinc-200">
-          {reveal ? (
-            <>
-              오늘의 정답
-              {/* 스크린 리더는 타일을 한 글자씩이 아니라 한 단어로 읽게 */}
-              <span className="sr-only">{reveal}</span>
-              <span className="flex gap-1" aria-hidden="true">
-                {Array.from(reveal).map((ch, i) => (
-                  <span
-                    key={i}
-                    // 초성·정답 모두 파랑. 맞힘·포기 구분은 결과창 색이 한다
-                    className="inline-flex h-7 min-w-7 sm:h-8 sm:min-w-8 px-1 items-center justify-center rounded text-lg sm:text-xl leading-none bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300"
-                  >
-                    {ch}
-                  </span>
-                ))}
-              </span>
-            </>
-          ) : (
-            "오늘의 정답은?"
-          )}
+      {/* 날짜 제목: "날짜 정답은?" 한 줄, 초성·정답이 생기면 그 아래 줄에 타일.
+          두 줄일 때도 예전 두 줄(날짜 + "오늘의 정답은?") 높이를 넘지 않게 줄마다 높이 고정. 날짜를 불러오기 전에도 한 줄 높이는 그대로 */}
+      <h2 className="mt-4 sm:mt-6 mb-3 text-center text-gray-900 dark:text-zinc-200">
+        <span className="block h-[26px] sm:h-[30px] text-2xl sm:text-3xl leading-[26px] sm:leading-[30px] font-bold">
+          {displayDate && `${displayDate} 정답은?`}
         </span>
+        {reveal && (
+          <>
+            {/* 스크린 리더는 타일을 한 글자씩이 아니라 한 단어로 읽게 */}
+            <span className="sr-only">{reveal}</span>
+            <span className="flex justify-center gap-1.5" aria-hidden="true">
+              {Array.from(reveal).map((ch, i) => (
+                <span
+                  key={i}
+                  // 초성·정답 모두 파랑. 맞힘·포기 구분은 결과창 색이 한다
+                  className="inline-flex h-7 min-w-7 sm:h-8 sm:min-w-8 px-1 items-center justify-center rounded text-lg sm:text-xl font-bold leading-none bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300"
+                >
+                  {ch}
+                </span>
+              ))}
+            </span>
+          </>
+        )}
       </h2>
       {statusBar}
       <input
