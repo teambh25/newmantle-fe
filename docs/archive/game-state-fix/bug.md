@@ -4,9 +4,9 @@
 
 상태 표기: ✅ 수정됨(미커밋) / 🔧 수정 예정 / ❓ 설계 검토 중 / ⏸ 미착수
 
-힌트 / 포기 관련 항목(#1~#4, #6, 2-1, #9, #10)은 `docs/tasks/hint-giveup-fix/problem.md`로 옮김.
+힌트 / 포기 관련 항목(#1~#4, #6, 2-1, #9, #10)은 `docs/archive/hint-giveup-fix/problem.md`로 옮김.
 
-날짜 관련 항목(#5, 2-2, #12, #13)은 `docs/tasks/kst-date-fix/problem.md`로 옮김.
+날짜 관련 항목(#5, 2-2, #12, #13)은 `docs/archive/kst-date-fix/problem.md`로 옮김.
 
 ## Claude가 추가로 찾은 문제
 

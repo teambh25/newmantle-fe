@@ -1,4 +1,4 @@
-// 화면 레벨: 메인 화면의 첫 방문 모달과 규칙 진입점 (docs/tasks/rule/plan.md)
+// 화면 레벨: 메인 화면의 첫 방문 모달과 규칙 진입점 (docs/archive/rule/plan.md)
 // 문구는 검증하지 않는다. 요소는 역할과 접근 가능한 이름으로 찾는다.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeTimeouts } from "@/test/clock";
@@ -74,7 +74,7 @@ async function renderHome({ strict = false } = {}) {
   return { user, ...view };
 }
 
-/** 이전에 단어를 입력해 본 기존 유저 (입력창 말풍선 대상 아님, docs/tasks/ui/input/plan.md 2) */
+/** 이전에 단어를 입력해 본 기존 유저 (입력창 말풍선 대상 아님, docs/archive/ui/input/plan.md 2) */
 function setPlayed() {
   localStorage.setItem(
     "newmantle_game_data",
@@ -140,8 +140,8 @@ describe("첫 방문 안내 모달", () => {
   });
 
   it("비로그인 첫 방문 시 모달이 열려 있는 동안 로그인 말풍선이 없고, 닫은 뒤 보임", async () => {
-    // 입력해 본 적 없으면 입력창 말풍선이 먼저라 로그인 말풍선이 뒤로 밀린다 (docs/tasks/ui/input/plan.md 2).
-    // 모달 → 로그인 말풍선 순서(docs/tasks/rule/plan.md M-6)는 입력해 본 기존 유저 기준으로 확인한다
+    // 입력해 본 적 없으면 입력창 말풍선이 먼저라 로그인 말풍선이 뒤로 밀린다 (docs/archive/ui/input/plan.md 2).
+    // 모달 → 로그인 말풍선 순서(docs/archive/rule/plan.md M-6)는 입력해 본 기존 유저 기준으로 확인한다
     setPlayed();
     const { user } = await renderHome();
     await screen.findByRole("dialog");
@@ -510,7 +510,7 @@ describe("결과창 모달", () => {
       const dialogs = await screen.findAllByRole("dialog");
       expect(dialogs).toHaveLength(1);
 
-      // 피드백 창을 닫으면 결과창이 다시 열림 (docs/tasks/ui/feedback/decision.md Dec-18)
+      // 피드백 창을 닫으면 결과창이 다시 열림 (docs/archive/ui/feedback/decision.md Dec-18)
       await user.click(within(dialogs[0]).getByRole("button", { name: /close/i }));
       expect(await findResultDialog()).toBeInTheDocument();
       expect(screen.getAllByRole("dialog")).toHaveLength(1);

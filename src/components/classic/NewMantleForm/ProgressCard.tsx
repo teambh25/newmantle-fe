@@ -145,7 +145,7 @@ function BannerContent({ latest }: { latest: LatestRow }) {
 }
 
 /**
- * 진행 상황 카드 (docs/tasks/ui/progress-card/plan.md). 방금 입력 칸을 대체한다.
+ * 진행 상황 카드 (docs/archive/ui/progress-card/plan.md). 방금 입력 칸을 대체한다.
  * 위 줄은 배너(이번 항목, 가운데 고정), 아래 줄은 게이지(왼쪽 순위 밖 → 오른쪽 정답 자리). 1단계: 연출 없음
  */
 const ProgressCard: React.FC<ProgressCardProps> = ({ latest, best, end, error = null, attempts, words }) => {

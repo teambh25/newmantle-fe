@@ -1,12 +1,12 @@
 // 게임판에 보일 것 계산: 날짜 제목에 드러낼 단어, 방금 입력 칸(진행 상황 카드), 기록 표, 게이지 최고 순위, 게임 끝 상태.
-// 저장된 기록과 화면 상태만 받아 계산하는 순수 함수 (docs/tasks/ui/word-list/plan.md 1·4, input/plan.md 3, progress-card/plan.md 2·3)
+// 저장된 기록과 화면 상태만 받아 계산하는 순수 함수 (docs/archive/ui/word-list/plan.md 1·4, input/plan.md 3, progress-card/plan.md 2·3)
 import type { SubmittedWord } from "@/utils/api";
 import { compareByRank, getTopRank } from "@/utils/gameRules";
 import { trackCellBottom, trackCellSize, trackPosition } from "@/utils/rankTrack";
 
 export type TopRowTone = "unknown" | "failed" | "consonant" | "answer" | "givenUp";
 
-/** 방금 입력 칸에 올 수 있는 것 (docs/tasks/ui/progress-card/plan.md 3, input/plan.md 3) */
+/** 방금 입력 칸에 올 수 있는 것 (docs/archive/ui/progress-card/plan.md 3, input/plan.md 3) */
 export type LatestRow =
   | { kind: "word"; word: SubmittedWord; isRepeat: boolean }
   /** 기록 표에 안 들어가는 항목: 없는 단어·제출 실패(저장 안 함), 초성, 정답 */

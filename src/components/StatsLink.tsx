@@ -7,7 +7,7 @@ import { useAuthUser } from '@/hooks/useAuthUser'
 import { useAutoDismiss } from '@/hooks/useAutoDismiss'
 import { headerIconClass } from '@/components/headerIcon'
 
-/** 통계 페이지를 한 번 알려줬는지. `/stats`에 들어가도 저장한다 (docs/tasks/ui/header/plan.md 4) */
+/** 통계 페이지를 한 번 알려줬는지. `/stats`에 들어가도 저장한다 (docs/archive/ui/header/plan.md 4) */
 export const STATS_TOOLTIP_DISMISSED_KEY = 'stats-tooltip-dismissed'
 
 export function markStatsTooltipDismissed() {
@@ -45,7 +45,7 @@ export default function StatsLink({ hideTooltip = false, current = false }: Stat
         setShowTooltip(false)
     }
 
-    // 보인 지 5초 뒤 닫은 것과 같이 처리 (docs/tasks/ui/header/plan.md 5)
+    // 보인 지 5초 뒤 닫은 것과 같이 처리 (docs/archive/ui/header/plan.md 5)
     const tooltipVisible = !!user && showTooltip && !hideTooltip
     useAutoDismiss(tooltipVisible, dismissTooltip)
 

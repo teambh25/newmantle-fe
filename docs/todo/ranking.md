@@ -1,7 +1,7 @@
 # 랭킹 (향후 계획)
 
 게임 종료(정답 / 포기) 후 결과창에 붙일 기능. 아직 구체화 전이라 논의된 내용만 기록.
-결과창 자체는 `docs/tasks/ui/result-box/plan.md`에서 다루며, 거기에는 랭킹이 들어갈 자리만 UI로 고려해 둔다. Top 1000 단어 공개는 `docs/todo/top-1000.md`.
+결과창 자체는 `docs/archive/ui/result-box/plan.md`에서 다루며, 거기에는 랭킹이 들어갈 자리만 UI로 고려해 둔다. Top 1000 단어 공개는 `docs/todo/top-1000.md`.
 
 ## 기준과 가중치
 

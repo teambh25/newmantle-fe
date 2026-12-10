@@ -35,7 +35,7 @@ async function renderForm() {
   await waitFor(() => expect(screen.getByRole("textbox")).toBeEnabled());
 }
 
-/** 방금 입력 칸 = 진행 상황 카드 (docs/tasks/ui/progress-card/plan.md 4) */
+/** 방금 입력 칸 = 진행 상황 카드 (docs/archive/ui/progress-card/plan.md 4) */
 const latestCard = () => screen.queryByRole("region", { name: "방금 입력" });
 const historyTable = () => screen.queryByRole("table", { name: "기록" });
 /** 표 안 머리줄을 뺀 줄 */

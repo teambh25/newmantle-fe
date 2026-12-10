@@ -40,7 +40,7 @@
   - OG 카드 변경, 공유 전용 주소 (Dec-43)
   - 연속 정답 조회 API 구현. newmantle-game에서 한다 (Prerequisites, Dec-47)
   - 통계 페이지 캐시를 기록이 바뀔 때 갱신하기. 통계 개선 작업 몫(`docs/specs/stats-improvement/`)
-  - 결과 상자 자체의 레이아웃 변경 (`docs/tasks/ui/result-box/`)
+  - 결과 상자 자체의 레이아웃 변경 (`docs/archive/ui/result-box/`)
 
 ## 3. Plan
 

@@ -69,7 +69,7 @@ export default function HeaderActions({
         tooltip={settingsTooltip}
         variant="classic"
       />
-      {/* 로그인은 오른쪽 끝 (docs/tasks/ui/header/plan.md 3) */}
+      {/* 로그인은 오른쪽 끝 (docs/archive/ui/header/plan.md 3) */}
       <AuthButton hideTooltip={hideTooltip} tooltipAlign="end" spotlight={spotlight} />
     </div>
   );

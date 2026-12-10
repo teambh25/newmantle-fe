@@ -19,10 +19,10 @@ import SessionStallDialog from "@/components/SessionStallDialog";
 const RESULT_OPEN_DELAY_MS = 700;
 
 interface NewMantleFormProps {
-  /** 첫 입력 유도 말풍선 (docs/tasks/ui/input/plan.md 2). 순서는 메인이 정한다 */
+  /** 첫 입력 유도 말풍선 (docs/archive/ui/input/plan.md 2). 순서는 메인이 정한다 */
   showInputTooltip?: boolean;
   onInputTooltipDone?: () => void;
-  /** 결과창 열림 상태를 메인에 알린다 (헤더 로그인 강조, docs/tasks/ui/result-box/plan.md 요구사항 8) */
+  /** 결과창 열림 상태를 메인에 알린다 (헤더 로그인 강조, docs/archive/ui/result-box/plan.md 요구사항 8) */
   onResultOpenChange?: (open: boolean) => void;
   /** 방금 입력 자리 모양(진행 상황 카드 / 상단바). 설정 패널에서 고르므로 메인이 갖고 있다 */
   progressView: Pick<ReturnType<typeof useProgressView<"classic">>, "view" | "ready">;
@@ -57,7 +57,7 @@ export default function NewMantleForm({
     gameDate,
     game: gameLogic,
   });
-  // 결과창은 정답·포기 그 순간에만 자동으로 연다. 꽃가루와 제목의 정답이 먼저 보이게 짧게 늦춘다 (docs/tasks/ui/result-box/plan.md 요구사항 1)
+  // 결과창은 정답·포기 그 순간에만 자동으로 연다. 꽃가루와 제목의 정답이 먼저 보이게 짧게 늦춘다 (docs/archive/ui/result-box/plan.md 요구사항 1)
   const openResultSoon = () => {
     if (resultTimerRef.current) clearTimeout(resultTimerRef.current);
     setInputLocked(true);
@@ -80,7 +80,7 @@ export default function NewMantleForm({
     handleResultOpenChange(false);
     setFeedbackOpen(true);
   };
-  // 이 피드백 창은 결과창에서만 열린다. 닫으면(보냈든 안 보냈든) 결과창으로 돌아간다 (docs/tasks/ui/feedback/decision.md Dec-18)
+  // 이 피드백 창은 결과창에서만 열린다. 닫으면(보냈든 안 보냈든) 결과창으로 돌아간다 (docs/archive/ui/feedback/decision.md Dec-18)
   const handleFeedbackOpenChange = (open: boolean) => {
     setFeedbackOpen(open);
     if (!open) setResultOpen(true);
@@ -95,7 +95,7 @@ export default function NewMantleForm({
   const gameOver = result.over;
 
   return (
-    // PC는 게임 영역(결과 상자·단어 목록)을 480px로 가운데에, 입력창은 그보다 조금 좁은 420px. 모바일은 화면 폭 그대로 (docs/tasks/ui/input/plan.md 1)
+    // PC는 게임 영역(결과 상자·단어 목록)을 480px로 가운데에, 입력창은 그보다 조금 좁은 420px. 모바일은 화면 폭 그대로 (docs/archive/ui/input/plan.md 1)
     <div className="w-full max-w-2xl sm:max-w-[480px] sm:mx-auto">
       <div className="flex flex-col items-center mx-0">
         {gameOver && (
@@ -116,7 +116,7 @@ export default function NewMantleForm({
           submitAction={async (word) => {
             const res = await submit(word);
             if (res.solved) openResultSoon();
-            // 없는 단어·제출 실패는 목록 맨 위 임시 줄로(훅). 입력창은 없는 단어면 비우고 placeholder 안내, 실패면 단어를 남기고 빨간 배경 (docs/tasks/ui/input/plan.md 3)
+            // 없는 단어·제출 실패는 목록 맨 위 임시 줄로(훅). 입력창은 없는 단어면 비우고 placeholder 안내, 실패면 단어를 남기고 빨간 배경 (docs/archive/ui/input/plan.md 3)
             // 없는 단어: 안내는 카드 배너, 입력창은 비움 (오류로 돌려주지 않음, progress-card/plan.md 3)
             if (res.reason === "unknownWord") return {};
             if (res.reason === "failed") return { error: REQUEST_ERROR_MESSAGES.submit, tone: "error" };
@@ -162,11 +162,11 @@ export default function NewMantleForm({
           }
         />
 
-        {/* 표 자리를 미리 잡지 않는다: 푸터는 화면 맨 아래에 있다가 목록이 거기까지 자라면 밀려 내려간다 (docs/tasks/ui/word-list/plan.md 5) */}
+        {/* 표 자리를 미리 잡지 않는다: 푸터는 화면 맨 아래에 있다가 목록이 거기까지 자라면 밀려 내려간다 (docs/archive/ui/word-list/plan.md 5) */}
         {/* 최소 높이는 카드 높이로 두 모양 같게: 전환해도 아래가 출렁이지 않는다 (progress-view-toggle Dec-6).
             저장값을 읽기 전에는 방금 입력 자리를 그리지 않는다 (Dec-5) */}
         <div className="w-full min-h-[130px]">
-          {/* 방금 입력 칸 = 진행 상황 카드. 시작할 때도 바로 보여 준다 (docs/tasks/ui/progress-card/plan.md) */}
+          {/* 방금 입력 칸 = 진행 상황 카드. 시작할 때도 바로 보여 준다 (docs/archive/ui/progress-card/plan.md) */}
           {viewReady && view === "card" && (
             <ProgressCard
               latest={board.latest}

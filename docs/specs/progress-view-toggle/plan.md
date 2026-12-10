@@ -2,7 +2,7 @@
 > 방금 입력 자리를 게이지(classic 진행 상황 카드, excel 순위 그래프)와 상단바(표 한 줄) 중 유저가 골라 쓰게 한다
 
 ## 1. Context
-- 배경: v2에서 방금 입력 칸(표 한 줄, "상단바")을 진행 상황 카드로 바꿨다(`docs/tasks/ui/progress-card/`). 그 뒤 기존 상단바가 낫다는 유저 피드백이 있었다. 카드 작업 때 "고르기는 안 만들고, 별로면 그때 옵션으로" 정해 두었다. classic을 먼저 만들고(Phase 1), excel에도 순위 그래프 / 상단바 전환을 둔다(Phase 2, Dec-14). 개편 뒤 카드·그래프에 대한 부정적 피드백이 많아, 스위치가 있다는 걸 공지와 함께 스위치 옆 말풍선으로 알린다(Phase 3, Dec-27). 표 머리줄 스위치는 자리가 애매하고 각 쪽이 무엇인지 안 보여서, 설정 패널의 두 칸 고르기로 옮기고 말풍선은 설정 버튼을 가리키게 바꾼다(Phase 4, Dec-41, Dec-45)
+- 배경: v2에서 방금 입력 칸(표 한 줄, "상단바")을 진행 상황 카드로 바꿨다(`docs/archive/ui/progress-card/`). 그 뒤 기존 상단바가 낫다는 유저 피드백이 있었다. 카드 작업 때 "고르기는 안 만들고, 별로면 그때 옵션으로" 정해 두었다. classic을 먼저 만들고(Phase 1), excel에도 순위 그래프 / 상단바 전환을 둔다(Phase 2, Dec-14). 개편 뒤 카드·그래프에 대한 부정적 피드백이 많아, 스위치가 있다는 걸 공지와 함께 스위치 옆 말풍선으로 알린다(Phase 3, Dec-27). 표 머리줄 스위치는 자리가 애매하고 각 쪽이 무엇인지 안 보여서, 설정 패널의 두 칸 고르기로 옮기고 말풍선은 설정 버튼을 가리키게 바꾼다(Phase 4, Dec-41, Dec-45)
 - 외부 제약:
   - excel의 방금 입력 자리는 순위 그래프가 맡는다(`docs/specs/excel-ui/`). excel에는 classic 상단바에 해당하는 행이 없어 새로 만든다 (Dec-15)
   - 게임 규칙과 저장 형식(`useGameState`)은 바꾸지 않는다. 바뀌는 건 보여 주는 방식뿐이다
@@ -14,7 +14,7 @@
   - 화면 설정 저장: `src/hooks/useProgressView.ts`, `src/utils/progressView.ts` (테마 `src/hooks/useUITheme.ts`와 같은 방식)
   - excel 게임 화면: `src/components/excel/NewMantleForm/index.tsx` (행 번호 계산, 결과·그래프 탭), `RankChart.tsx`, `WordTable.tsx`
   - excel 선택된 셀: `src/utils/excelSheet.ts` `latestHistoryIndex`
-  - 말풍선: 입력창 `src/hooks/useInputTooltip.ts`, 로그인 `src/components/AuthButton.tsx`, 통계 `src/components/StatsLink.tsx`, 5초 자동 닫힘 `src/hooks/useAutoDismiss.ts`. classic 순서는 `src/components/classic/ClassicHome.tsx` `hideHeaderTooltip`, 규칙은 `docs/tasks/ui/input/plan.md` 2
+  - 말풍선: 입력창 `src/hooks/useInputTooltip.ts`, 로그인 `src/components/AuthButton.tsx`, 통계 `src/components/StatsLink.tsx`, 5초 자동 닫힘 `src/hooks/useAutoDismiss.ts`. classic 순서는 `src/components/classic/ClassicHome.tsx` `hideHeaderTooltip`, 규칙은 `docs/archive/ui/input/plan.md` 2
 
 ## 2. Scope
 - In:
@@ -207,7 +207,7 @@
 
 ## 6. Glossary
 - **상단바** — 카드 전에 쓰던 방금 입력 칸. 기록 표와 같은 칸(# / 단어 / 순위 / 유사도)의 표 한 줄. excel은 같은 칸(시도 / 단어 / 순위 / 유사도)의 시트 한 행 (Dec-15)
-- **진행 상황 카드** — classic의 방금 입력 자리. 배너 + 가로 게이지 (`docs/tasks/ui/progress-card/`)
+- **진행 상황 카드** — classic의 방금 입력 자리. 배너 + 가로 게이지 (`docs/archive/ui/progress-card/`)
 - **순위 그래프** — excel의 방금 입력 자리. 엑셀 꺾은선 차트 (`docs/specs/excel-ui/`)
 - **게이지 스위치** — 표 머리줄의 켜기 / 끄기 스위치. 켜면 게이지(classic 진행 상황 카드, excel 순위 그래프), 끄면 상단바. classic은 # 칸, excel은 "시도" 칸. Phase 4에서 설정 패널 보기 방식 줄로 바뀜 (Dec-41)
 - **보기 방식 줄** — 설정 패널의 테마 아래 두 칸 고르기. classic 게이지 / 표, excel 차트 / 표 (Dec-41, Dec-48)

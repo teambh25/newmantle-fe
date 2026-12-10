@@ -114,7 +114,7 @@ describe("없는 단어", () => {
 
 });
 
-// 이미 제출한 단어 (docs/tasks/ui/input/plan.md 3)
+// 이미 제출한 단어 (docs/archive/ui/input/plan.md 3)
 describe("이미 제출한 단어", () => {
   async function resubmit(user: User, word: string) {
     await user.type(input(), word);
@@ -133,7 +133,7 @@ describe("이미 제출한 단어", () => {
 
 });
 
-// 요청 실패 안내 (안내 자리는 docs/tasks/ui/progress-card/plan.md 3)
+// 요청 실패 안내 (안내 자리는 docs/archive/ui/progress-card/plan.md 3)
 describe("요청 실패는 카드 배너 알림", () => {
   /** 토스트가 뜨는지도 보기 위해 Toaster를 같이 렌더링한다 */
   async function setupWithToaster() {

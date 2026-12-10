@@ -1,4 +1,4 @@
-// 로직 레벨: 저장된 기록의 날짜 판단 (docs/tasks/kst-date-fix/problem.md)
+// 로직 레벨: 저장된 기록의 날짜 판단 (docs/archive/kst-date-fix/problem.md)
 import { describe, expect, it } from "vitest";
 import { renderGame } from "@/test/gameHarness";
 import { KST_AFTERNOON, SAME_DAY, setClock as setEnvironment } from "@/test/clock";

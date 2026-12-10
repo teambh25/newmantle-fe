@@ -35,16 +35,16 @@ export default function ClassicHome({ theme, setTheme, ruleModal, inputTooltip }
   const hideHeaderTooltip = !ruleModal.closed || !inputTooltip.done || !settingsTooltip.done;
   // 보기 방식(진행 상황 카드 / 상단바): 설정 패널에서 고르고 게임 화면이 그린다
   const progressView = useProgressView("classic");
-  // 결과창이 열린 동안 헤더 로그인 버튼 강조 (docs/tasks/ui/result-box/plan.md 요구사항 8)
+  // 결과창이 열린 동안 헤더 로그인 버튼 강조 (docs/archive/ui/result-box/plan.md 요구사항 8)
   const [resultOpen, setResultOpen] = useState(false);
 
   return (
     <div className="flex flex-col min-h-screen font-sans">
       <TempGuestNotice />
-      {/* 안 읽은 최신 공지만 맨 위 띠로. 전체 목록은 /notices (docs/tasks/ui/notices/plan.md 2) */}
+      {/* 안 읽은 최신 공지만 맨 위 띠로. 전체 목록은 /notices (docs/archive/ui/notices/plan.md 2) */}
       <NoticeBanner />
       <main className="flex-grow flex flex-col items-center justify-start p-4 sm:p-6 md:p-8">
-        {/* 작은 화면(375px)에서 한 줄에 들어가도록 부제를 숨기고 간격을 줄인다 (docs/tasks/ui/header/plan.md 1) */}
+        {/* 작은 화면(375px)에서 한 줄에 들어가도록 부제를 숨기고 간격을 줄인다 (docs/archive/ui/header/plan.md 1) */}
         <div className="w-full max-w-2xl flex flex-row items-center justify-between gap-2 mb-6 mt-2 sm:mt-0">
           <Link href="/" className="flex flex-row items-end justify-start space-x-3 whitespace-nowrap hover:opacity-80 transition-opacity">
             <h1 className="text-2xl sm:text-3xl font-bold text-blue-600 dark:text-blue-400 leading-none">
@@ -54,7 +54,7 @@ export default function ClassicHome({ theme, setTheme, ruleModal, inputTooltip }
               단어 추측 게임
             </p>
           </Link>
-          {/* 오른쪽 상단바는 모든 classic 페이지에 같게 (docs/specs/dark-mode Dec-12). 첫 방문 모달·입력창 말풍선이 끝나기 전에는 헤더 말풍선을 숨긴다 (docs/tasks/rule/plan.md M-6, docs/tasks/ui/input/plan.md 2). 결과창이 열려 있으면 로그인 강조 (docs/tasks/ui/result-box/plan.md) */}
+          {/* 오른쪽 상단바는 모든 classic 페이지에 같게 (docs/specs/dark-mode Dec-12). 첫 방문 모달·입력창 말풍선이 끝나기 전에는 헤더 말풍선을 숨긴다 (docs/archive/rule/plan.md M-6, docs/archive/ui/input/plan.md 2). 결과창이 열려 있으면 로그인 강조 (docs/archive/ui/result-box/plan.md) */}
           <HeaderActions
             theme={theme}
             onThemeChange={setTheme}

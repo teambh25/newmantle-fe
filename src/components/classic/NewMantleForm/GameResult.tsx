@@ -6,7 +6,7 @@ import SurveyForm from "@/components/classic/SurveyForm";
 import type { AnswerData } from "@/utils/api";
 import { SPOTLIGHT_ATTR } from "@/components/AuthButton";
 
-// 결과창 모달 (docs/tasks/ui/result-box/plan.md)
+// 결과창 모달 (docs/archive/ui/result-box/plan.md)
 
 interface ResultDialogProps {
   open: boolean;

@@ -12,7 +12,7 @@ interface GameFormProps {
   submitAction: (word: string) => Promise<{ error?: string }>;
   gameCompleted: boolean;
   displayDate?: string;
-  /** 날짜 제목 둘째 줄에 타일로 보여줄 정답 정보: 진행 중엔 초성, 끝나면 정답. 없으면 "오늘의 정답은?" (docs/tasks/ui/word-list/plan.md 4) */
+  /** 날짜 제목 둘째 줄에 타일로 보여줄 정답 정보: 진행 중엔 초성, 끝나면 정답. 없으면 "오늘의 정답은?" (docs/archive/ui/word-list/plan.md 4) */
   reveal?: string | null;
   hintButton?: React.ReactNode;
   giveUpButton?: React.ReactNode;
@@ -23,9 +23,9 @@ interface GameFormProps {
   requestError?: string | null;
   /** 입력창 글자를 고칠 때. 요청 실패 안내를 닫는 데 쓴다 */
   onInputEdit?: () => void;
-  /** 날짜 제목과 입력창 사이 한 줄 (게임 완료 표시, docs/tasks/ui/result-box/plan.md 요구사항 4) */
+  /** 날짜 제목과 입력창 사이 한 줄 (게임 완료 표시, docs/archive/ui/result-box/plan.md 요구사항 4) */
   statusBar?: React.ReactNode;
-  /** 입력 잠금: 정답·포기 뒤 결과창을 닫을 때까지 (docs/tasks/ui/result-box/plan.md 요구사항 1) */
+  /** 입력 잠금: 정답·포기 뒤 결과창을 닫을 때까지 (docs/archive/ui/result-box/plan.md 요구사항 1) */
   inputLocked?: boolean;
 }
 
@@ -63,12 +63,12 @@ export const GameForm: React.FC<GameFormProps> = ({
     { keepInputOnFailure: true }
   );
 
-  // 안내는 한 번에 하나. 힌트·포기 실패가 뜨면 없는 단어·제출 실패 표시는 푼다 (docs/tasks/ui/input/plan.md 3)
+  // 안내는 한 번에 하나. 힌트·포기 실패가 뜨면 없는 단어·제출 실패 표시는 푼다 (docs/archive/ui/input/plan.md 3)
   useEffect(() => {
     if (requestError) clearError();
   }, [requestError, clearError]);
 
-  // 안내(없는 단어·요청 실패)는 진행 상황 카드 배너가 맡는다 (docs/tasks/ui/progress-card/plan.md 3). 입력창 쪽은:
+  // 안내(없는 단어·요청 실패)는 진행 상황 카드 배너가 맡는다 (docs/archive/ui/progress-card/plan.md 3). 입력창 쪽은:
   // 제출 실패: 단어를 남겨 엔터만 다시 누르면 되게 하고, 빨간 테두리 + 옅은 빨간 배경으로 막힌 느낌만
   const submitFailure = !requestError && isError && errorTone === "error";
   const inputStyle = submitFailure ? "border-red-500 bg-red-50 dark:bg-red-950/40 placeholder:text-gray-400 dark:placeholder:text-zinc-400" : "placeholder:text-gray-400 dark:placeholder:text-zinc-400";
@@ -108,7 +108,7 @@ export const GameForm: React.FC<GameFormProps> = ({
         style={{ position: "absolute", width: 0, height: 0, opacity: 0 }}
         aria-hidden="true"
       />
-      {/* 제출은 엔터. 입력창 안 오른쪽에 힌트·포기 글씨 버튼과 제출(엔터) 아이콘. PC는 폭 420px로 가운데 (docs/tasks/ui/input/plan.md 1) */}
+      {/* 제출은 엔터. 입력창 안 오른쪽에 힌트·포기 글씨 버튼과 제출(엔터) 아이콘. PC는 폭 420px로 가운데 (docs/archive/ui/input/plan.md 1) */}
       <div className="relative flex items-center sm:max-w-[420px] sm:mx-auto">
         <Input
           type="text"
@@ -130,7 +130,7 @@ export const GameForm: React.FC<GameFormProps> = ({
         <div className="absolute right-1 flex items-center">
           {hintButton}
           {giveUpButton}
-          {/* 엔터 아이콘은 PC만. 모바일은 키보드 "보내기"로 제출 (docs/tasks/ui/input/plan.md 1) */}
+          {/* 엔터 아이콘은 PC만. 모바일은 키보드 "보내기"로 제출 (docs/archive/ui/input/plan.md 1) */}
           <div className="hidden sm:block w-px h-5 bg-gray-200 dark:bg-zinc-700 mx-1" aria-hidden="true" />
           <Button
             type="submit"
@@ -143,7 +143,7 @@ export const GameForm: React.FC<GameFormProps> = ({
             <CornerDownLeft className="w-[18px] h-[18px]" />
           </Button>
         </div>
-        {/* 첫 입력 유도 말풍선: 누르면 입력창으로 포커스, 첫 단어를 제출하면 닫힘 (docs/tasks/ui/input/plan.md 2) */}
+        {/* 첫 입력 유도 말풍선: 누르면 입력창으로 포커스, 첫 단어를 제출하면 닫힘 (docs/archive/ui/input/plan.md 2) */}
         {showInputTooltip && (
           <button
             type="button"

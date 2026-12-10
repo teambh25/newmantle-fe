@@ -12,7 +12,7 @@ import { Lightbulb } from "lucide-react";
 import { getRankTier } from "@/utils/rankTier";
 import { TIER_TEXT } from "./tierColors";
 
-/** 기록 표에 기본으로 보이는 줄 수. 넘으면 "더보기" (docs/tasks/ui/word-list/plan.md 5) */
+/** 기록 표에 기본으로 보이는 줄 수. 넘으면 "더보기" (docs/archive/ui/word-list/plan.md 5) */
 export const VISIBLE_HISTORY_COUNT = 7;
 
 // 두 표의 칸 폭을 맞춘다 (table-fixed는 첫 줄 폭을 따름)
@@ -61,7 +61,7 @@ interface WordTableProps {
 }
 
 /**
- * 기록 표 (docs/tasks/ui/word-list/plan.md 1). 방금 항목은 진행 상황 카드가 따로 보여 주고, 표는 낸 단어 전체를 순위순으로.
+ * 기록 표 (docs/archive/ui/word-list/plan.md 1). 방금 항목은 진행 상황 카드가 따로 보여 주고, 표는 낸 단어 전체를 순위순으로.
  * 머리줄은 표 맨 위. 카드 모드는 기록이 없어도 머리줄을 보여 준다 (카드 아래 표 자리를 미리 알린다).
  * 상단바 모드는 머리줄을 상단바가 맡아서 기록이 없으면 표 없음
  */

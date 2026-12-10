@@ -66,7 +66,7 @@
   - Amplitude와 서버 데이터를 엮은 분석, device_id를 게스트 id로 맞추기 (Dec-28)
   - 중도 이탈자의 제출·힌트 횟수를 Amplitude로 보내는 것 (Dec-7)
   - 새 공유 방식 추가. 추가할 때 `method` 값만 늘린다 (Dec-35)
-  - 다른 작업 문서 수정. `Feedback Opened` 삭제로 `docs/tasks/ui/feedback/decision.md`의 Dec-8 일부가 낡고, 속성 이름 변경으로 `docs/rules/hint-giveup.md` E-1의 속성 이름이 낡지만 여기서 고치지 않는다
+  - 다른 작업 문서 수정. `Feedback Opened` 삭제로 `docs/archive/ui/feedback/decision.md`의 Dec-8 일부가 낡고, 속성 이름 변경으로 `docs/rules/hint-giveup.md` E-1의 속성 이름이 낡지만 여기서 고치지 않는다
 
 ## 3. Plan
 ### Phase 0 — 원인 조사, 수집 규칙과 지표 기준 정하기

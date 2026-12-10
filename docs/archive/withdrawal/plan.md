@@ -108,7 +108,7 @@
 
 ## 7. 검증 후보
 
-`docs/tasks/<task>/verification.md`에 케이스부터 작성 (CLAUDE.md 워크플로)
+`docs/archive/<task>/verification.md`에 케이스부터 작성 (CLAUDE.md 워크플로)
 
 - 로그인 상태에서만 탈퇴 버튼이 보임
 - 확인 창에서 취소하면 요청이 가지 않음

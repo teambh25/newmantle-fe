@@ -8,9 +8,9 @@ import { useAutoDismiss } from '@/hooks/useAutoDismiss'
 interface AuthButtonProps {
     /** 다른 안내(첫 방문 모달)가 떠 있는 동안 로그인 말풍선을 숨긴다 */
     hideTooltip?: boolean
-    /** 말풍선 정렬. 화면 오른쪽 끝에 있으면 "end"로 버튼 오른쪽에 맞춰 화면 밖으로 잘리지 않게 (docs/tasks/ui/header/plan.md 3) */
+    /** 말풍선 정렬. 화면 오른쪽 끝에 있으면 "end"로 버튼 오른쪽에 맞춰 화면 밖으로 잘리지 않게 (docs/archive/ui/header/plan.md 3) */
     tooltipAlign?: 'center' | 'end'
-    /** 결과창이 열린 동안 로그인 버튼을 어두운 배경 위로 띄우고 저장 안내 말풍선 (docs/tasks/ui/result-box/plan.md 요구사항 8) */
+    /** 결과창이 열린 동안 로그인 버튼을 어두운 배경 위로 띄우고 저장 안내 말풍선 (docs/archive/ui/result-box/plan.md 요구사항 8) */
     spotlight?: boolean
     /** excel은 녹색 헤더 위라 옆 아이콘 버튼과 같은 밝은 버튼 + 녹색 글씨 (docs/specs/excel-ui Dec-16) */
     variant?: 'classic' | 'excel'
@@ -39,7 +39,7 @@ export default function AuthButton({ hideTooltip = false, tooltipAlign = 'center
         setShowTooltip(false)
     }
 
-    // 보인 지 5초 뒤 닫은 것과 같이 처리 (docs/tasks/ui/header/plan.md 5)
+    // 보인 지 5초 뒤 닫은 것과 같이 처리 (docs/archive/ui/header/plan.md 5)
     // 강조 말풍선이 떠 있는 동안 기존 말풍선은 숨긴다 (5초 카운트도 멈춤)
     const tooltipVisible = !isLoading && !user && showTooltip && !hideTooltip && !spotlight
     const spotlightVisible = !isLoading && !user && spotlight

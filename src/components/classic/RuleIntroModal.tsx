@@ -21,7 +21,7 @@ interface RuleIntroModalProps {
 
 // 첫 방문 안내 모달. 내용 기준: docs/rules/user-guide.md "첫 방문 모달 요약"
 const RuleIntroModal: React.FC<RuleIntroModalProps> = ({ open, onClose, onStart }) => {
-  // "시작하기"로 닫았는지. X / ESC / 바깥 클릭은 입력창으로 보내지 않는다 (docs/tasks/ui/input/plan.md 2)
+  // "시작하기"로 닫았는지. X / ESC / 바깥 클릭은 입력창으로 보내지 않는다 (docs/archive/ui/input/plan.md 2)
   const startedRef = useRef(false);
 
   const handleStart = () => {
@@ -60,7 +60,7 @@ const RuleIntroModal: React.FC<RuleIntroModalProps> = ({ open, onClose, onStart 
               시작하기
             </Button>
           </DialogClose>
-          {/* 다른 선택은 회색 테두리 버튼 (포기 확인 창과 같은 규칙, docs/tasks/rule/plan.md M-7) */}
+          {/* 다른 선택은 회색 테두리 버튼 (포기 확인 창과 같은 규칙, docs/archive/rule/plan.md M-7) */}
           <Button asChild variant="outline" className="w-full">
             <Link href="/rule" onClick={onClose}>
               자세한 규칙 보기

@@ -2,7 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { Github } from "lucide-react";
 
-// 배경은 전체 폭, 내용은 게임 화면과 같은 폭(max-w-2xl)으로 가운데 정렬 (docs/tasks/ui/footer/plan.md)
+// 배경은 전체 폭, 내용은 게임 화면과 같은 폭(max-w-2xl)으로 가운데 정렬 (docs/archive/ui/footer/plan.md)
 const Footer: React.FC = () => {
   return (
     <footer className="w-full mt-6 py-4 bg-gray-100 dark:bg-zinc-800">

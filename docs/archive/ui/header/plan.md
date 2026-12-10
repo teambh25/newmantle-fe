@@ -13,7 +13,7 @@
 - 설정 메뉴
   - 로그인 상태면 맨 아래 "계정" 영역에 로그아웃 버튼. 비로그인이면 영역 자체가 없다
   - 로그아웃 동작: `supabase.auth.signOut()` 후 새로고침
-  - 회원 탈퇴 진입점도 나중에 이 영역에 붙인다 (`docs/tasks/withdrawal/plan.md`)
+  - 회원 탈퇴 진입점도 나중에 이 영역에 붙인다 (`docs/archive/withdrawal/plan.md`)
 - excel 테마도 같은 `AuthButton` / `SettingsButton`을 써서 함께 바뀐다. excel 설정 메뉴에도 로그아웃이 있다
 - 작은 화면(sm 미만) 보정: 이것만으로는 비로그인 상태도 넘쳐서(약 384px > 343px) 함께 적용
   - 부제 "단어 추측 게임" 숨김 (`hidden sm:block`)

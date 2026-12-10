@@ -3,7 +3,7 @@ import React from "react";
 import { Button } from "@/components/ui/button";
 import { FeedbackEntry, useFeedback } from "@/hooks/useFeedback";
 
-// 피드백 창 내용 (docs/tasks/ui/feedback/plan.md). 투표 없이 바로 입력, KST 날짜당 1회
+// 피드백 창 내용 (docs/archive/ui/feedback/plan.md). 투표 없이 바로 입력, KST 날짜당 1회
 const SurveyForm: React.FC<{ entry: FeedbackEntry }> = ({ entry }) => {
   const { text, setText, sent, canSend, submit, maxLength } = useFeedback({
     entry,
