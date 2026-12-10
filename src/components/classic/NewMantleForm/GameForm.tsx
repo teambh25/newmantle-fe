@@ -65,6 +65,8 @@ export const GameForm: React.FC<GameFormProps> = ({
   );
 
   const buttonsRef = useRef<HTMLDivElement>(null);
+  const enabledButtons = () =>
+    Array.from(buttonsRef.current?.querySelectorAll<HTMLButtonElement>("button:not(:disabled)") ?? []);
 
   // 안내는 한 번에 하나. 힌트·포기 실패가 뜨면 없는 단어·제출 실패 표시는 푼다 (docs/archive/ui/input/plan.md 3)
   useEffect(() => {
@@ -129,16 +131,15 @@ export const GameForm: React.FC<GameFormProps> = ({
           disabled={isLoading || inputLocked}
           ref={inputRef}
           id={GAME_INPUT_ID}
-          // Tab은 기록 표로(기록이 없으면 원래대로 다음 버튼), Shift+Tab은 켜진 버튼 중 마지막(포기)으로
+          // Tab은 기록 표로(기록이 없으면 원래대로 다음 버튼), Shift+Tab은 켜진 버튼 중 첫째(힌트)로
           onKeyDown={(e) => {
             const dir = tabDirection(e);
             if (dir === "next" && focusHistoryTable()) e.preventDefault();
             if (dir === "prev") {
-              const enabled = buttonsRef.current?.querySelectorAll<HTMLButtonElement>("button:not(:disabled)");
-              const last = enabled?.[enabled.length - 1];
-              if (last) {
+              const first = enabledButtons()[0];
+              if (first) {
                 e.preventDefault();
-                last.focus();
+                first.focus();
               }
             }
           }}
@@ -148,7 +149,21 @@ export const GameForm: React.FC<GameFormProps> = ({
           autoCorrect="off"
         />
         {/* 입력 글씨와 버튼 묶음 사이는 구분선, 힌트와 포기 사이는 조금 띄움 (잘못 누르지 않게) */}
-        <div ref={buttonsRef} className="absolute right-1 flex items-center gap-1.5">
+        {/* 버튼에서 Shift+Tab은 힌트 → 포기 → 입력창 (자주 쓰는 힌트를 먼저, 포기는 한 번 더 눌러야) */}
+        <div
+          ref={buttonsRef}
+          className="absolute right-1 flex items-center gap-1.5"
+          onKeyDown={(e) => {
+            if (tabDirection(e) !== "prev") return;
+            const buttons = enabledButtons();
+            // 포기 확인 창(포털)의 키도 React에선 여기로 올라온다: 버튼 자신에서 누른 것만
+            const at = buttons.indexOf(e.target as HTMLButtonElement);
+            if (at === -1) return;
+            const next = buttons[at + 1];
+            e.preventDefault();
+            (next ?? inputRef.current)?.focus();
+          }}
+        >
           <div className="w-px h-5 bg-gray-200 dark:bg-zinc-700 -mr-0.5" aria-hidden="true" />
           {hintButton}
           {giveUpButton}
