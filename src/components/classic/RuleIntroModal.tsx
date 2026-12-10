@@ -56,7 +56,7 @@ const RuleIntroModal: React.FC<RuleIntroModalProps> = ({ open, onClose, onStart 
         </DialogHeader>
         <div className="flex flex-col gap-2">
           <DialogClose asChild>
-            <Button className="w-full bg-blue-600 text-white hover:bg-blue-700" onClick={handleStart}>
+            <Button className="w-full bg-blue-600 text-white hover:bg-blue-700 border border-input dark:border-transparent" onClick={handleStart}>
               시작하기
             </Button>
           </DialogClose>

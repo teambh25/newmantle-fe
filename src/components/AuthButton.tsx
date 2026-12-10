@@ -17,7 +17,7 @@ interface AuthButtonProps {
 }
 
 const LOGIN_STYLE = {
-    classic: 'rounded-md bg-blue-600 text-white hover:bg-blue-700',
+    classic: 'rounded-md bg-blue-600 text-white hover:bg-blue-700 border border-input dark:border-transparent',
     excel: 'rounded-sm border border-gray-300 bg-[#f3f2f1] text-[#217346] hover:bg-[#e1dfdd]',
 }
 
