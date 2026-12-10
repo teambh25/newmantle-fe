@@ -246,3 +246,33 @@ describe("요청 실패는 카드 배너 알림", () => {
     expect(input()).not.toHaveAttribute("aria-invalid", "true");
   });
 });
+
+describe("Tab으로 입력창 ↔ 기록 표", () => {
+  const table = () => screen.getByRole("table", { name: "기록" });
+
+  it("기록이 있는 상태, 입력창에 커서 → Tab → 기록 표로, 다시 Tab → 입력창으로", async () => {
+    const { user } = await setup();
+    await submitWord(user, "나무", 300);
+    input().focus();
+    await user.tab();
+    expect(table()).toHaveFocus();
+    await user.tab();
+    expect(input()).toHaveFocus();
+  });
+
+  it("기록 표에 있는 상태 → Shift+Tab → 포기 버튼으로", async () => {
+    const { user } = await setup();
+    await submitWord(user, "나무", 300);
+    input().focus();
+    await user.tab();
+    await user.tab({ shift: true });
+    expect(screen.getByRole("button", { name: "포기" })).toHaveFocus();
+  });
+
+  it("기록이 없는 상태, 입력창에 커서 → Tab → 원래대로 힌트 버튼으로", async () => {
+    const { user } = await setup();
+    input().focus();
+    await user.tab();
+    expect(hintButton()).toHaveFocus();
+  });
+});
