@@ -72,9 +72,9 @@ const WordTable: React.FC<WordTableProps> = ({ history, showAll, underTopBar = f
   return (
     <div className={underTopBar ? "" : "mt-3"}>
       {/* 기록이 있으면 입력창에서 Tab으로 오는 자리. Tab은 입력창으로 돌아가고, Shift+Tab은 원래대로 이전 버튼(포기·힌트)으로.
-          포커스 테두리는 숨긴다: 표 전체에 테두리가 생기면 눈에 거슬린다 */}
+          키보드로 왔을 때만 얇은 안쪽 테두리로 표에 와 있음을 보인다 (감싸는 div가 overflow-auto라 바깥 테두리는 잘린다) */}
       <Table
-        className="table-fixed outline-none"
+        className="table-fixed outline-none focus-visible:outline focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-gray-900 dark:focus-visible:outline-zinc-100"
         aria-label="기록"
         {...(displayed.length > 0 && {
           id: HISTORY_TABLE_ID,
