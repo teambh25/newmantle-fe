@@ -5,6 +5,7 @@ import { SettingsButton } from "@/components/SettingsButton";
 import ExcelSheetTabs from "@/components/excel/SheetTabs";
 import ExcelFooter from "@/components/excel/Footer";
 import Ribbon from "@/components/excel/Ribbon";
+import TempGuestNotice from "@/components/TempGuestNotice";
 import type { UITheme } from "@/hooks/useUITheme";
 import { useGameDate } from "@/hooks/useGameDate";
 import { useProgressViewTooltip } from "@/hooks/useProgressViewTooltip";
@@ -35,6 +36,7 @@ export default function ExcelHome({ theme, setTheme }: ExcelHomeProps) {
 
   return (
     <div className="flex flex-col h-screen excel-theme select-none overflow-hidden">
+      <TempGuestNotice />
       {/* Excel Ribbon Top Bar */}
       <header className="w-full bg-[#217346] text-white px-4 py-2 flex items-center justify-between shrink-0 shadow-sm relative z-50">
          <div className="flex items-center space-x-4">

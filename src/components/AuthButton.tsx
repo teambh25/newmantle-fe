@@ -26,7 +26,7 @@ const SPOTLIGHT_TOOLTIP_ID = 'login-spotlight-tooltip'
 export const SPOTLIGHT_ATTR = 'data-result-spotlight'
 
 export default function AuthButton({ hideTooltip = false, tooltipAlign = 'center', spotlight = false, variant = 'classic' }: AuthButtonProps) {
-    const { user, isLoading } = useAuthUser()
+    const { user, isLoading, signedOutUnknown } = useAuthUser()
     const [showTooltip, setShowTooltip] = useState(false)
 
     useEffect(() => {
@@ -55,7 +55,8 @@ export default function AuthButton({ hideTooltip = false, tooltipAlign = 'center
     }
 
     // 로그인하면 닉네임 버튼(SettingsButton)이 이 자리를 대신한다 (docs/specs/dark-mode Dec-16)
-    if (user) return null
+    // 로그인 정보를 못 가져왔어도 세션이 남아 있으면 로그인 버튼을 보이지 않는다. 장애 중 누르면 실패하고, 새로고침하면 회원으로 돌아온다
+    if (user || signedOutUnknown) return null
 
     return (
         <div className="relative flex flex-col items-center">

@@ -1,20 +1,23 @@
 'use client'
 
 import { createClient } from '@/utils/supabase/client'
+import { hasStoredSession } from '@/utils/sessionCheck'
 import { User } from '@supabase/supabase-js'
 import { useEffect, useMemo, useState } from 'react'
 
 /** 닉네임 상태. unknown: 조회 실패(DB 중단·네트워크)라 닉네임이 있는지 모른다 */
 export type NicknameStatus = 'loading' | 'set' | 'missing' | 'unknown'
 
-type AuthInfo = { user: User | null; nickname: string | null; nicknameStatus: NicknameStatus }
+/** signedOutUnknown: 로그인 정보를 못 가져왔지만 세션 쿠키가 남아 있다. 로그아웃이 아니라 장애일 수 있다 */
+type AuthInfo = { user: User | null; nickname: string | null; nicknameStatus: NicknameStatus; signedOutUnknown?: boolean }
 
 // 헤더의 여러 컴포넌트(계정 영역, 통계 아이콘, 설정 메뉴)와 닉네임 설정 창이 동시에 마운트되므로,
 // 진행 중인 조회 하나를 같이 쓴다
 let inflight: Promise<AuthInfo> | null = null
 
 // 받아온 결과는 페이지를 옮겨도(다시 마운트) 그대로 쓴다. 로그인·로그아웃은 페이지를 새로 불러
-// 이 값이 같이 사라진다. 닉네임 조회가 실패했으면(unknown) 남기지 않아 다음 마운트에 다시 조회한다
+// 이 값이 같이 사라진다. 닉네임 조회가 실패했거나(unknown) 장애로 로그인 정보를 못 가져왔으면(signedOutUnknown)
+// 남기지 않아 다음 마운트에 다시 조회한다
 let cached: AuthInfo | null = null
 
 /** 기억해 둔 로그인 정보를 지운다. 테스트끼리 섞이지 않게 setup.ts도 부른다 */
@@ -26,14 +29,15 @@ function fetchAuthInfo(supabase: ReturnType<typeof createClient>): Promise<AuthI
     if (!inflight) {
         inflight = (async (): Promise<AuthInfo> => {
             const { data: { user } } = await supabase.auth.getUser()
-            if (!user) return { user: null, nickname: null, nicknameStatus: 'missing' }
+            // 세션이 정말 끝났으면 Supabase가 쿠키도 지운다. 남아 있으면 Auth 장애로 조회만 실패한 것으로 본다
+            if (!user) return { user: null, nickname: null, nicknameStatus: 'missing', signedOutUnknown: hasStoredSession() }
             const { data: profile, error } = await supabase.from('profiles').select('nickname').eq('id', user.id).single()
             // 프로필이 없으면 .single()이 PGRST116을 준다. 그 밖의 오류는 닉네임 유무를 모른다
             if (error && error.code !== 'PGRST116') return { user, nickname: null, nicknameStatus: 'unknown' }
             const nickname = profile?.nickname ?? null
             return { user, nickname, nicknameStatus: nickname ? 'set' : 'missing' }
         })().then((info) => {
-            if (info.nicknameStatus !== 'unknown') cached = info
+            if (info.nicknameStatus !== 'unknown' && !info.signedOutUnknown) cached = info
             return info
         }).finally(() => {
             inflight = null
@@ -59,6 +63,7 @@ export function useAuthUser() {
     const [nickname, setNickname] = useState<string | null>(() => cached?.nickname ?? null)
     const [nicknameStatus, setNicknameStatus] = useState<NicknameStatus>(() => cached?.nicknameStatus ?? 'loading')
     const [isLoading, setIsLoading] = useState(() => !cached)
+    const [signedOutUnknown, setSignedOutUnknown] = useState(false)
 
     useEffect(() => {
         let cancelled = false
@@ -68,6 +73,7 @@ export function useAuthUser() {
                 setUser(info.user)
                 setNickname(info.nickname)
                 setNicknameStatus(info.nicknameStatus)
+                setSignedOutUnknown(info.signedOutUnknown ?? false)
                 setIsLoading(false)
             })
         }
@@ -90,5 +96,5 @@ export function useAuthUser() {
 
     const displayName = user ? (nickname || user.email?.split('@')[0] || '') : null
 
-    return { user, displayName, nicknameStatus, isLoading, signOut }
+    return { user, displayName, nicknameStatus, isLoading, signedOutUnknown, signOut }
 }

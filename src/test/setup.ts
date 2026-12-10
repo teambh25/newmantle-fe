@@ -3,6 +3,7 @@ import { afterEach, beforeEach, vi } from "vitest";
 import { cleanup } from "@testing-library/react";
 import { gameServer } from "./fakeGameServer";
 import { feedbackScript } from "./fakeFeedbackScript";
+import { resetNetwork } from "./network";
 
 // 피드백 웹앱 주소. Vitest는 .env를 읽지 않아 테스트용 값을 둔다 (가짜 웹앱이 이 접두어로 가로챈다)
 process.env.NEXT_PUBLIC_FEEDBACK_URL = "https://script.google.com/macros/s/test/exec";
@@ -81,7 +82,9 @@ beforeEach(() => {
     "fetch",
     vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
       const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
-      return feedbackScript.matches(url) ? feedbackScript.fetch(url, init) : gameServer.fetch(input);
+      // 이미 중단된 요청은 브라우저처럼 바로 실패한다 (가짜 서버는 중단 신호를 따르지 않는다)
+      if (init?.signal?.aborted) return Promise.reject(new DOMException("aborted", "AbortError"));
+      return feedbackScript.matches(url) ? feedbackScript.fetch(url, init) : gameServer.fetch(input, init);
     })
   );
   // 요청 실패 케이스의 console.error 출력 억제
@@ -90,13 +93,21 @@ beforeEach(() => {
 
 afterEach(async () => {
   cleanup();
-  // useAuthUser가 기억한 로그인 정보가 다음 테스트로 새지 않게.
+  // useAuthUser가 기억한 로그인 정보, 세션 확인이 멈춰 묻던 질문과 임시 게스트는 모듈 상태라 테스트 사이에 남는다.
   // 맨 위에서 불러오면 테스트 파일의 Supabase mock보다 먼저 이 파일의 mock에 묶이므로 여기서 불러온다
   (await import("@/hooks/useAuthUser")).clearAuthCache();
+  (await import("@/utils/sessionCheck")).resetSessionCheck();
   vi.clearAllTimers();
   vi.useRealTimers();
   localStorage.clear();
+  // 로그인 세션 쿠키 (테스트가 회원 세션이 저장된 상태를 만들 때 쓴다)
+  document.cookie.split(";").forEach((c) => {
+    const name = c.split("=")[0].trim();
+    if (name) document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`;
+  });
   window.history.replaceState(null, "", "/");
   vi.clearAllMocks();
+  vi.unstubAllEnvs();
   vi.unstubAllGlobals();
+  resetNetwork();
 });

@@ -156,6 +156,11 @@ describe("공유 텍스트", () => {
     expect(headline(text(played([500, "answer"])))).not.toMatch(/\d/);
   });
 
+  it("회원 정답, 연속 0일 → 게스트 정답과 같은 첫 줄", () => {
+    const game = played([500, "answer"]);
+    expect(headline(text(game, { streak: 0 }))).toBe(headline(text(game)));
+  });
+
   it("흐름 기록 없음 / 기록 속 제출 수가 시도 횟수와 다름 → 날짜 설명 줄과 스파크라인 없이 나머지는 그대로", () => {
     const complete = played([500, { hint: 400 }, 105, "answer"]);
     const full = lines(text(complete));

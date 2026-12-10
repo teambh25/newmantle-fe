@@ -10,6 +10,8 @@ export interface RecordedRequest {
   path: string;
   word?: string;
   rank?: number;
+  /** 회원이면 Bearer 토큰, 게스트면 X-Guest-Id 값 */
+  auth?: { token?: string; guestId?: string };
 }
 
 type GateResult = "ok" | "fail";
@@ -33,6 +35,12 @@ function createGate(): Gate {
   return { promise, resolve };
 }
 
+function authOf(headers: HeadersInit | undefined): RecordedRequest["auth"] {
+  const h = new Headers(headers);
+  const bearer = h.get("Authorization")?.replace(/^Bearer /, "");
+  return { token: bearer ?? undefined, guestId: h.get("X-Guest-Id") ?? undefined };
+}
+
 const flush = () => new Promise<void>((r) => setTimeout(r, 0));
 
 export const ANSWER = {
@@ -45,7 +53,7 @@ class FakeGameServer {
   requests: RecordedRequest[] = [];
   private guessRanks = new Map<string, number>();
   private unknownWords = new Set<string>();
-  private failNextKinds: RequestKind[] = [];
+  private failNextKinds: { kind: RequestKind; status: number }[] = [];
   private holdNextGates = new Map<RequestKind, Gate[]>();
   private currentStreak = 0;
 
@@ -73,9 +81,9 @@ class FakeGameServer {
     this.guessRanks.set(word, rank);
   }
 
-  /** 다음 kind 요청 1회를 실패(500)시킨다 */
-  failNext(kind: RequestKind) {
-    this.failNextKinds.push(kind);
+  /** 다음 kind 요청 1회를 실패시킨다. 상태 코드를 주지 않으면 500 */
+  failNext(kind: RequestKind, status = 500) {
+    this.failNextKinds.push({ kind, status });
   }
 
   /** 다음 kind 요청 1회(match가 있으면 조건에 맞는 요청)를 직접 응답시키기 전까지 붙잡아 둔다 */
@@ -111,27 +119,26 @@ class FakeGameServer {
     return this.count("hint", (r) => r.rank === 0);
   }
 
-  fetch = async (input: RequestInfo | URL): Promise<Response> => {
+  fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
     const url = typeof input === "string" ? input : input.toString();
     const path = url.replace(/^.*?(\/v2\/)/, "/v2/");
-    const req = this.parse(path);
+    const req = { ...this.parse(path), auth: authOf(init?.headers) };
     this.requests.push(req);
 
-    let fail = false;
-    const failIndex = this.failNextKinds.indexOf(req.kind);
+    let failStatus: number | null = null;
+    const failIndex = this.failNextKinds.findIndex((f) => f.kind === req.kind);
     if (failIndex !== -1) {
-      this.failNextKinds.splice(failIndex, 1);
-      fail = true;
+      failStatus = this.failNextKinds.splice(failIndex, 1)[0].status;
     }
 
     const gates = this.holdNextGates.get(req.kind) ?? [];
     const gateIndex = gates.findIndex((g) => !g.match || g.match(req));
     const gate = gateIndex === -1 ? undefined : gates.splice(gateIndex, 1)[0];
     if (gate) {
-      fail = (await gate.promise) === "fail" || fail;
+      if ((await gate.promise) === "fail") failStatus ??= 500;
     }
 
-    if (fail) return jsonResponse(500, { detail: "fake server error" });
+    if (failStatus !== null) return jsonResponse(failStatus, { detail: "fake server error" });
     if (req.kind === "guess" && this.unknownWords.has(req.word!)) {
       return jsonResponse(404, { detail: "Invalid guess request" });
     }

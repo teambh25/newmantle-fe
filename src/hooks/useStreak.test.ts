@@ -1,9 +1,32 @@
 // 로직: 회원이 정답이면 연속 정답 일수를 한 번 받아 두고, 공유·결과창은 받아 둔 값만 쓴다
-import { describe, expect, it } from "vitest";
-import { renderHook } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { fakeTimeouts } from "@/test/clock";
+import { act, renderHook } from "@testing-library/react";
 import { gameServer } from "@/test/fakeGameServer";
+import { loggedInAfterGuest } from "@/test/guestLink";
 import { useGuestLink } from "./useGuestLink";
 import { useStreak } from "./useStreak";
+import { askOnSessionStall, chooseOnSessionStall } from "@/utils/sessionCheck";
+
+/** 로그인 확인이 멈춰 묻는 창에서 게스트로 계속을 고른 상태 */
+function startTempGuest() {
+  void askOnSessionStall();
+  chooseOnSessionStall("guest");
+}
+
+// 합치기는 로그인 세션이 있어야 보낸다. setup.ts의 게스트 대신 로그인 세션을 준다
+vi.mock("@/utils/supabase/client", () => {
+  const session = { access_token: "test-token", user: { id: "user-1" } };
+  return {
+    createClient: () => ({
+      auth: {
+        getSession: async () => ({ data: { session } }),
+        getUser: async () => ({ data: { user: session.user } }),
+        onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
+      },
+    }),
+  };
+});
 
 const DATE = "2026-12-07";
 const SOLVED = { gameCompleted: true, givenUp: false };
@@ -20,6 +43,12 @@ const settle = () => new Promise((r) => setTimeout(r, 20));
 async function streakOf(h: { result: { current: number | null } }, expected: number) {
   for (let i = 0; i < 50 && h.result.current !== expected; i++) await settle();
   expect(h.result.current).toBe(expected);
+}
+
+/** 홈 방문의 합치기: 페이지의 합치기 훅이 마운트되어 재시도까지 마친다 */
+async function runGuestLink() {
+  renderHook(() => useGuestLink());
+  await act(() => vi.advanceTimersByTimeAsync(10_000));
 }
 
 describe("연속 정답 일수 조회", () => {
@@ -87,6 +116,39 @@ describe("연속 정답 일수 조회", () => {
     expect(streakRequests()).toBe(1);
   });
 
+  it("게스트로 정답 뒤 로그인, 기록 합치기가 재시도까지 실패 → 조회하지 않고 값 없음. 새로고침해도 조회하지 않는다", async () => {
+    fakeTimeouts();
+    gameServer.setStreak(5);
+    loggedInAfterGuest();
+    for (let i = 0; i < 4; i++) gameServer.failNext("stats-link");
+    // 화면처럼 게임 쪽 훅이 먼저 마운트되고, 페이지의 합치기 훅이 뒤따른다
+    const h = open({ userId: "user-1", game: SOLVED });
+    await runGuestLink();
+    expect(gameServer.count("stats-link")).toBe(4);
+    expect(streakRequests()).toBe(0);
+    expect(h.result.current).toBeNull();
+    h.unmount();
+
+    const again = open({ userId: "user-1", game: SOLVED });
+    await settle();
+    expect(streakRequests()).toBe(0);
+    expect(again.result.current).toBeNull();
+  });
+
+  it("합치기 실패 뒤 다음 방문에 합치기 성공 → 그때 한 번 조회한다", async () => {
+    fakeTimeouts();
+    gameServer.setStreak(5);
+    loggedInAfterGuest();
+    for (let i = 0; i < 4; i++) gameServer.failNext("stats-link");
+    await runGuestLink();
+    expect(streakRequests()).toBe(0);
+
+    const h = open({ userId: "user-1", game: SOLVED });
+    await runGuestLink();
+    await streakOf(h, 5);
+    expect(streakRequests()).toBe(1);
+  });
+
   it("조회 실패 → 값 없음, 다시 열면 다시 조회한다", async () => {
     gameServer.setStreak(7);
     gameServer.failNext("streak");
@@ -100,4 +162,20 @@ describe("연속 정답 일수 조회", () => {
     await streakOf(h, 7);
     expect(streakRequests()).toBe(2);
   });
+});
+
+it("임시 게스트(로그인이 늦어 게스트로 계속), 정답 → 회원 연속 일수를 조회하지 않는다", async () => {
+  startTempGuest();
+  const h = open({ userId: "user-1", game: SOLVED });
+  await settle();
+  expect(streakRequests()).toBe(0);
+  expect(h.result.current).toBeNull();
+});
+
+it("회원이 받아 둔 값이 있음 → 임시 게스트가 되어도 받아 둔 값을 준다", async () => {
+  localStorage.setItem("newmantle_streak", JSON.stringify({ date: DATE, userId: "user-1", streak: 9 }));
+  startTempGuest();
+  const h = open({ userId: "user-1", game: SOLVED });
+  await streakOf(h, 9);
+  expect(streakRequests()).toBe(0);
 });

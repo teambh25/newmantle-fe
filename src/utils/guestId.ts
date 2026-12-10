@@ -7,7 +7,7 @@ export const GUEST_ID_KEY = "newmantle_guest_id";
  * 개발 서버에서만 쓰는 고정 게스트 id (`.env.development`의 `NEXT_PUBLIC_DEV_GUEST_ID`).
  * 운영 빌드에서는 값이 있어도 쓰지 않는다 (docs/specs/dev-mode Dec-5)
  */
-function devGuestId(): string | null {
+export function devGuestId(): string | null {
   if (process.env.NODE_ENV !== "development") return null;
   return process.env.NEXT_PUBLIC_DEV_GUEST_ID || null;
 }

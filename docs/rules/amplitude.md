@@ -33,6 +33,7 @@ Amplitude에 무엇을, 언제, 어떤 이름으로 보내는지 정한다. 이�
 | `Result Shared` | 공유에 성공할 때마다 | `quiz_date`, `method`, `link_included` |
 | `Feedback Submitted` | 피드백 제출 | `quiz_date`, `entry` |
 | `Stats Page Visited` | 통계 페이지에 들어올 때, 하루(KST 날짜) 1회 | 없음 |
+| `Temp Guest Started` | 로그인 확인이 멈춰 묻는 창에서 "게스트로 계속"을 고를 때, 페이지(새로고침 전)당 1회. 장애 영향 회원 수를 세는 데 쓴다 (`docs/rules/auth-outage.md`) | `temp_guest_id` |
 
 - "하루", "그날"은 퀴즈 날짜(KST `gameDate`) 기준이다. 자정을 넘겨도 열어 둔 화면은 어제 퀴즈다
 - "제출"은 서버가 단어를 판정한 것만 센다: 순위·정답 응답과 없는 단어 응답. 네트워크·서버 오류와 이미 낸 단어의 재입력은 세지 않는다
@@ -58,6 +59,7 @@ Amplitude에 무엇을, 언제, 어떤 이름으로 보내는지 정한다. 이�
 | `method` | 공유 방식. 공유 방식이 늘면 값을 추가한다 | `native_share`(OS 공유 창), `text_copy`(공유 텍스트 복사. 2026-12 공유 개편 전에는 `link_copy`) |
 | `link_included` | 공유 텍스트에 링크를 넣었는지 (링크 포함 체크박스) | true / false |
 | `entry` | 피드백을 보낸 곳 | `result`(결과창), `settings`(설정) |
+| `temp_guest_id` | 임시 게스트로 보내는 게임 요청의 게스트 id. 저장하지 않는 값이라 게임 서버 원본 로그와 맞춰 볼 때만 쓴다 | UUID |
 
 ## 3. 사용자 속성
 

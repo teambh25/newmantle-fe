@@ -16,6 +16,7 @@ import { useGameDate } from "@/hooks/useGameDate";
 import { excelFileName } from "@/utils/date";
 import HintButton from "../HintButton";
 import GiveUpButton from "../GiveUpButton";
+import SessionStallDialog from "@/components/SessionStallDialog";
 
 /** 기록 아래 빈 행 수 */
 const SHEET_FILLER_ROWS = 30;
@@ -92,6 +93,7 @@ export default function NewMantleForm({ progressView: { view: progressView, read
 
   return (
     <>
+      <SessionStallDialog />
       {/* 열 머리 A~D. 선택된 셀의 열(B)을 강조 */}
       <div className="excel-row bg-[#f8f9fa] border-b border-[#d4d4d4] sticky top-0 z-10">
         <div className="excel-col-header border-b border-[#d4d4d4]"></div>

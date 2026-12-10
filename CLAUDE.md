@@ -108,7 +108,7 @@ src/
 
 ### Development Mode (`npm run dev`)
 Spec: `docs/specs/dev-mode/`. The game server and Supabase are production even in development, so keep dev records identifiable.
-- **Fixed guest id**: `NEXT_PUBLIC_DEV_GUEST_ID` in `.env.development`. `ensureGuestId()` replaces any stored guest id with it, so every dev guest request sends this `X-Guest-Id`. Ignored in production builds. To change it, use a new `crypto.randomUUID()` value (lowercase, hyphenated)
+- **Fixed guest id**: `NEXT_PUBLIC_DEV_GUEST_ID` in `.env.development`. `ensureGuestId()` replaces any stored guest id with it, so every dev guest request sends this `X-Guest-Id`. The temporary guest (login-outage "play without record") uses it too. Ignored in production builds. To change it, use a new `crypto.randomUUID()` value (lowercase, hyphenated)
 - **Amplitude off**: `.env.development` sets `NEXT_PUBLIC_AMPLITUDE_API_KEY` empty, so the SDK is not initialized (`docs/rules/amplitude.md` 7)
 - **Sentry off**: sends only when `NODE_ENV === "production"` (`docs/rules/sentry.md` 5)
 - To see real Amplitude/Sentry delivery, run a local production build: `npm run build && npm start`

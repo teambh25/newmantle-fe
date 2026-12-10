@@ -1,6 +1,7 @@
 // 화면 레벨: classic 설정 안내 말풍선
 // 문구는 검증하지 않는다. 요소는 역할과 접근 가능한 이름으로 찾는다.
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fakeTimeouts } from "@/test/clock";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Home from "./page";
@@ -73,15 +74,6 @@ beforeEach(() => {
 
 /** 시간을 흘려보낸다. 실제 시간도 같이 흐르게 해 두어(shouldAdvanceTime) waitFor·userEvent가 멈추지 않는다 */
 const pass = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
-
-/** setup.ts가 setInterval만 가짜로 깔아 두었으므로, 한 번 풀고 setTimeout까지 다시 깐다 */
-function fakeTimeouts() {
-  vi.useRealTimers();
-  vi.useFakeTimers({
-    toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"],
-    shouldAdvanceTime: true,
-  });
-}
 
 describe("기존 유저: 설정 안내 말풍선 → 로그인 말풍선", () => {
   beforeEach(() => {
