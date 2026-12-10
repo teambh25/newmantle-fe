@@ -184,7 +184,7 @@ export function SettingsButton({ theme, variant, onThemeChange, progressView, to
             : "bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-xl shadow-2xl"
             }`}
         >
-          {/* 로그인했을 때 맨 위에 닉네임, 같은 줄 오른쪽 끝에 테두리 있는 작은 로그아웃 버튼. 메뉴 줄처럼 생기지 않아 피드백 남기기 등과 헷갈려 잘못 누르지 않는다.
+          {/* 로그인했을 때 맨 위에 닉네임, 같은 줄 오른쪽 끝에 작은 글자 로그아웃. 메뉴 줄처럼 생기지 않아 피드백 남기기 등과 헷갈려 잘못 누르지 않는다.
               회원 탈퇴 진입점도 이 계정 줄에 붙인다 */}
           {user && (
             <div className={`flex items-center justify-between gap-2 ${ROW_HEIGHT} pb-2 mb-2 box-content border-b ${isExcel ? "border-gray-200" : "border-gray-100 dark:border-zinc-800"}`}>
@@ -194,7 +194,7 @@ export function SettingsButton({ theme, variant, onThemeChange, progressView, to
               </div>
               <button
                 onClick={signOut}
-                className={`shrink-0 px-2 py-1 text-xs font-semibold border transition-colors ${isExcel ? "rounded-sm border-gray-300 bg-[#f3f2f1] text-gray-700 hover:bg-[#e1dfdd]" : "rounded-md border-gray-200 text-gray-600 hover:bg-gray-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"}`}
+                className={`shrink-0 text-xs font-semibold hover:underline underline-offset-2 ${isExcel ? "text-gray-600 hover:text-[#217346]" : "text-gray-600 hover:text-gray-900 dark:text-zinc-300 dark:hover:text-zinc-100"}`}
               >
                 로그아웃
               </button>
