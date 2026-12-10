@@ -60,20 +60,24 @@ function userKeyFromAuth(req) {
   return key in USERS ? key : null;
 }
 
-/** 통계 페이지: 최근 90일 중 일부를 채운 달력 */
-function statsOverview(endDate) {
+/** 통계 페이지: start_date부터 어제까지 일부를 채운 달력. 끝은 서버 기준 오늘(KST)이다 (docs/api/stats.md) */
+function statsOverview(startDate) {
   const statuses = ["SUCCESS_WITHOUT_HINT", "SUCCESS_WITH_HINT", "FAIL", "OUTAGE"];
   const calendar = [];
-  const end = new Date(`${endDate}T00:00:00Z`);
-  for (let i = 1; i <= 60; i++) {
+  const today = new Date(new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10) + "T00:00:00Z");
+  const start = new Date(`${startDate}T00:00:00Z`);
+  for (let i = 1; i <= 120; i++) {
+    const t = new Date(today.getTime() - i * 86400000);
+    if (Number.isNaN(start.getTime()) || t < start) break;
     if (i % 5 === 3) continue; // 기록 없는 날
-    const d = new Date(end.getTime() - i * 86400000).toISOString().slice(0, 10);
-    calendar.push({ date: d, status: i % 17 === 0 ? statuses[3] : statuses[(i * 7) % 3] });
+    calendar.unshift({ date: t.toISOString().slice(0, 10), status: i % 17 === 0 ? statuses[3] : statuses[(i * 7) % 3] });
   }
   return {
     calendar,
     summary: {
       total_success_days: 31,
+      total_played_days: 45,
+      success_rate: 68.89,
       current_streak: 4,
       max_streak: 12,
       avg_guess_when_correct: 38.4,
@@ -127,7 +131,11 @@ function route(req, url) {
   if (p === "/v2/stats/link") return [204, null];
   if (p === "/v2/stats") {
     if (!userKeyFromAuth(req)) return [401, { detail: "login required" }];
-    return [200, statsOverview(url.searchParams.get("end_date"))];
+    return [200, statsOverview(url.searchParams.get("start_date"))];
+  }
+  if (p === "/v2/stats/streak") {
+    if (!userKeyFromAuth(req)) return [401, { detail: "login required" }];
+    return [200, { current_streak: 4 }];
   }
   if ((m = /^\/v2\/stats\/(guest|user)\/[^/]+\/([^/]+)$/.exec(p))) {
     return [200, { date: m[2], status: "SUCCESS_WITH_HINT", guess_count: 42, hint_count: 1 }];
