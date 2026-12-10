@@ -16,9 +16,9 @@ type AuthInfo = { user: User | null; nickname: string | null; nicknameStatus: Ni
 let inflight: Promise<AuthInfo> | null = null
 
 // 받아온 결과는 페이지를 옮겨도(다시 마운트) 그대로 쓴다. 로그인·로그아웃은 페이지를 새로 불러
-// 이 값이 같이 사라진다. 닉네임 조회가 실패했으면(unknown) 남기지 않아 다음 마운트에 다시 조회한다.
-// 장애로 로그인 정보를 못 가져온 결과(signedOutUnknown)는 남긴다. 페이지를 옮겨 회원으로 돌아온 것처럼 보여도
-// 기록 없이 플레이를 골랐으면 게임은 새로고침 전까지 임시 게스트라, 상단바도 새로고침해야 돌아오게 한다
+// 이 값이 같이 사라진다. 닉네임 조회가 실패했거나(unknown) 장애로 로그인 정보를 못 가져왔으면(signedOutUnknown)
+// 남기지 않아 다음 마운트에 다시 조회한다. 상단바만 조회에 실패하고 게임은 회원으로 하고 있을 수 있어서,
+// 장애가 풀리면 새로고침 없이도 회원으로 보이게 한다
 let cached: AuthInfo | null = null
 
 /** 기억해 둔 로그인 정보를 지운다. 테스트끼리 섞이지 않게 setup.ts도 부른다 */
@@ -38,7 +38,7 @@ function fetchAuthInfo(supabase: ReturnType<typeof createClient>): Promise<AuthI
             const nickname = profile?.nickname ?? null
             return { user, nickname, nicknameStatus: nickname ? 'set' : 'missing' }
         })().then((info) => {
-            if (info.nicknameStatus !== 'unknown') cached = info
+            if (info.nicknameStatus !== 'unknown' && !info.signedOutUnknown) cached = info
             return info
         }).finally(() => {
             inflight = null
@@ -64,7 +64,7 @@ export function useAuthUser() {
     const [nickname, setNickname] = useState<string | null>(() => cached?.nickname ?? null)
     const [nicknameStatus, setNicknameStatus] = useState<NicknameStatus>(() => cached?.nicknameStatus ?? 'loading')
     const [isLoading, setIsLoading] = useState(() => !cached)
-    const [signedOutUnknown, setSignedOutUnknown] = useState(() => cached?.signedOutUnknown ?? false)
+    const [signedOutUnknown, setSignedOutUnknown] = useState(false)
 
     useEffect(() => {
         let cancelled = false

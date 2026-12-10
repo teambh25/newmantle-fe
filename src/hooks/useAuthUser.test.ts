@@ -59,7 +59,7 @@ describe("페이지 이동 때 로그인 정보", () => {
     expect(result.current.displayName).toBe("닉");
   });
 
-  it("세션 쿠키는 남았는데 로그인 정보를 못 가져온 상태 → 다른 페이지로 이동 → 다시 조회하지 않고 처음부터 장애 상태 그대로다", async () => {
+  it("세션 쿠키는 남았는데 로그인 정보를 못 가져온 상태 → 장애가 풀린 뒤 다른 페이지로 이동 → 다시 불러와 닉네임이 생긴다", async () => {
     document.cookie = "sb-test-auth-token=base64-session; path=/";
     supa.getUser.mockResolvedValueOnce({ data: { user: null }, error: { name: "AuthRetryableFetchError" } });
     const first = await visitPage();
@@ -67,9 +67,9 @@ describe("페이지 이동 때 로그인 정보", () => {
 
     const { result } = renderHook(() => useAuthUser());
 
-    expect(result.current.isLoading).toBe(false);
-    expect(result.current.signedOutUnknown).toBe(true);
-    expect(result.current.user).toBeNull();
+    expect(result.current.isLoading).toBe(true);
+    await waitFor(() => expect(result.current.displayName).toBe("닉"));
+    expect(result.current.signedOutUnknown).toBe(false);
   });
 
   it("닉네임을 저장한 상태 → 다른 페이지로 이동 → 로딩 없이 처음부터 새 닉네임이 있다", async () => {
