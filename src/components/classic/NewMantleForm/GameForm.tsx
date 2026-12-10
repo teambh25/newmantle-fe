@@ -117,7 +117,7 @@ export const GameForm: React.FC<GameFormProps> = ({
             onInputEdit?.();
           }}
           placeholder="단어 입력 후 엔터"
-          className={`w-full pr-[134px] sm:pr-[158px] ${inputStyle}`}
+          className={`w-full pr-[128px] sm:pr-[152px] ${inputStyle}`}
           disabled={isLoading || inputLocked}
           ref={inputRef}
           id={GAME_INPUT_ID}
@@ -126,11 +126,10 @@ export const GameForm: React.FC<GameFormProps> = ({
           autoCapitalize="none"
           autoCorrect="off"
         />
-        {/* 입력 글씨와 버튼 묶음 사이는 구분선, 힌트와 포기 사이는 가운데점 (잘못 누르지 않게) */}
+        {/* 입력 글씨와 버튼 묶음 사이는 구분선, 힌트와 포기 사이는 조금 띄움 (잘못 누르지 않게) */}
         <div className="absolute right-1 flex items-center gap-1.5">
           <div className="w-px h-5 bg-gray-200 dark:bg-zinc-700 -mr-0.5" aria-hidden="true" />
           {hintButton}
-          <span className="-mx-0.5 text-gray-300 dark:text-zinc-500" aria-hidden="true">·</span>
           {giveUpButton}
         </div>
         {/* 화면에 안 보이는 제출 버튼: 폼에 글자 입력칸이 둘(위 숨은 입력칸 포함)이라, 제출 버튼이 없으면 엔터로 제출되지 않는다 */}
