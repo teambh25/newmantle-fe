@@ -18,12 +18,13 @@ const STYLES = {
     close: "text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/40",
   },
   incident: {
-    bar: "bg-red-50 dark:bg-red-950/40 border-red-100 dark:border-red-900",
-    link: "text-red-900 dark:text-red-200 hover:text-red-700 dark:hover:text-red-300",
+    // 다크에서 짙은 빨강을 넓게 깔면 탁한 고동색이 되어, 밝은 빨강을 옅게 깐다
+    bar: "bg-red-50 dark:bg-red-500/10 border-red-100 dark:border-red-500/25",
+    link: "text-red-900 dark:text-zinc-100 hover:text-red-700 dark:hover:text-red-300",
     label: "text-red-700 dark:text-red-300",
-    divider: "bg-red-200 dark:bg-red-900/60",
+    divider: "bg-red-200 dark:bg-red-500/35",
     icon: "text-red-400",
-    close: "text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-100 dark:hover:bg-red-900/40",
+    close: "text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-100 dark:hover:bg-red-500/15",
   },
 };
 
