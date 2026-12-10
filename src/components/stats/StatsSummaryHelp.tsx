@@ -17,7 +17,7 @@ export const StatsSummaryHelp: React.FC = () => {
       <Tooltip open={open} onOpenChange={setOpen}>
         <TooltipTrigger
           aria-label="요약 계산 기준"
-          className="text-gray-400 hover:text-gray-600"
+          className="text-gray-400 hover:text-gray-600 dark:text-zinc-400 dark:hover:text-zinc-300"
           onPointerDown={(e) => {
             // Radix가 누르는 순간 닫지 않게 막는다
             e.preventDefault();

@@ -18,20 +18,20 @@ interface StatsCalendarProps {
 
 type Level = "NONE" | CalendarStatus;
 
-// 범례 순서: 회색 계열(기록 없음, 휴식일) 뒤로 도전부터 파랑이 고르게 진해지고, 가장 진한 칸이 브랜드 색(blue-600)이다
+// 장애일은 단계가 아니라서 색 대신 빗금으로 구분한다. 다크 값을 붙이려고 인라인 style 대신 클래스로 둔다
+const OUTAGE_CLASS =
+  "[background-image:repeating-linear-gradient(135deg,#4b5563_0_1.25px,#e5e7eb_1.25px_3.5px)] dark:[background-image:repeating-linear-gradient(135deg,#a1a1aa_0_1.25px,#27272a_1.25px_3.5px)]";
+
+// 범례 순서: 회색 계열(기록 없음, 휴식일) 뒤로 도전부터 파랑이 고르게 진해지고, 가장 진한 칸이 브랜드 색(blue-600)이다.
+// 다크는 어두운 바탕에서 밝을수록 눈에 띄어서 파랑 순서를 뒤집는다
 const LEVELS: { level: Level; label: string; className: string }[] = [
-  { level: "NONE", label: "기록 없음", className: "bg-gray-200" },
-  { level: "OUTAGE", label: "휴식일", className: "" },
-  { level: "FAIL", label: "도전", className: "bg-blue-200" },
-  { level: "SUCCESS_WITH_HINT", label: "정답", className: "bg-blue-400" },
-  { level: "SUCCESS_WITHOUT_HINT", label: "노힌트 정답", className: "bg-blue-600" },
+  { level: "NONE", label: "기록 없음", className: "bg-gray-200 dark:bg-zinc-800" },
+  { level: "OUTAGE", label: "휴식일", className: OUTAGE_CLASS },
+  { level: "FAIL", label: "도전", className: "bg-blue-200 dark:bg-blue-900" },
+  { level: "SUCCESS_WITH_HINT", label: "정답", className: "bg-blue-400 dark:bg-blue-700" },
+  { level: "SUCCESS_WITHOUT_HINT", label: "노힌트 정답", className: "bg-blue-600 dark:bg-blue-400" },
 ];
 const LEVEL_BY_KEY = new Map(LEVELS.map((l) => [l.level, l]));
-
-// 장애일은 단계가 아니라서 색 대신 빗금으로 구분한다
-const OUTAGE_STYLE: React.CSSProperties = {
-  backgroundImage: "repeating-linear-gradient(135deg, #4b5563 0 1.25px, #e5e7eb 1.25px 3.5px)",
-};
 
 const WEEKDAY_LABELS = ["", "월", "", "수", "", "금", ""];
 
@@ -62,7 +62,6 @@ const Cell = ({ level, className }: { level: Level; className?: string }) => {
   return (
     <div
       className={cn("aspect-square w-full rounded-[3px]", meta.className, className)}
-      style={level === "OUTAGE" ? OUTAGE_STYLE : undefined}
     />
   );
 };
@@ -136,7 +135,7 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range })
   }, [placeBubble, page, pageWeeks]);
 
   return (
-    <div ref={cardRef} className="relative mx-auto w-fit max-w-full rounded-lg border bg-white p-2.5 shadow-sm sm:p-4 excel-theme-border">
+    <div ref={cardRef} className="relative mx-auto w-fit max-w-full rounded-lg border bg-white dark:bg-card p-2.5 shadow-sm sm:p-4 excel-theme-border">
       {/* 칸 사이를 옮겨 다니는 툴팁이라 기다리지 않고, 툴팁 위로 지나가도 아래 칸으로 바로 바뀌게 한다 */}
       <TooltipProvider delayDuration={0} disableHoverableContent>
         <div ref={scrollRef} className="overflow-x-auto" onScroll={onScroll}>
@@ -148,10 +147,10 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range })
             style={{ "--weeks": weeks.length } as React.CSSProperties}
           >
             {/* 월 라벨 줄 */}
-            <div className="sticky left-0 z-10 bg-white" />
+            <div className="sticky left-0 z-10 bg-white dark:bg-card" />
             {weeks.map((week, i) => (
               <div key={`m-${week[0]}`} className="relative h-5">
-                <span className="absolute left-0 top-0 whitespace-nowrap text-xs leading-5 text-gray-700 sm:text-sm">
+                <span className="absolute left-0 top-0 whitespace-nowrap text-xs leading-5 text-gray-700 dark:text-zinc-200 sm:text-sm">
                   {monthLabel(weeks, i)}
                 </span>
               </div>
@@ -161,8 +160,8 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range })
             {WEEKDAY_LABELS.map((weekday, row) => (
               <React.Fragment key={`r-${row}`}>
                 {/* 글자가 칸보다 커서, 줄 높이를 늘리지 않게 칸 가운데에 겹쳐 띄운다 */}
-                <div className="sticky left-0 z-10 bg-white">
-                  <span className="absolute right-1 top-1/2 -translate-y-1/2 text-xs leading-none text-gray-700 sm:right-2 sm:text-sm">
+                <div className="sticky left-0 z-10 bg-white dark:bg-card">
+                  <span className="absolute right-1 top-1/2 -translate-y-1/2 text-xs leading-none text-gray-700 dark:text-zinc-200 sm:right-2 sm:text-sm">
                     {weekday}
                   </span>
                 </div>
@@ -196,7 +195,7 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range })
                         <div ref={isToday ? todayRef : undefined} data-date={date}>
                           <Cell
                             level={level}
-                            className={isToday && showBubble ? "ring-1 ring-gray-900 ring-offset-1" : undefined}
+                            className={isToday && showBubble ? "ring-1 ring-gray-900 ring-offset-1 dark:ring-zinc-200 dark:ring-offset-zinc-900" : undefined}
                           />
                         </div>
                       </TooltipTrigger>
@@ -223,7 +222,7 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range })
 
       {showBubble && anchor && (
         <div
-          className="absolute z-20 -translate-y-full rounded-md bg-gray-900 text-[13px] font-medium text-white shadow-md after:absolute after:right-[6px] after:top-full after:border-4 after:border-transparent after:border-t-gray-900"
+          className="absolute z-20 -translate-y-full rounded-md bg-gray-900 text-[13px] font-medium text-white shadow-md after:absolute after:right-[6px] after:top-full after:border-4 after:border-transparent after:border-t-gray-900 dark:bg-zinc-200 dark:text-zinc-900 dark:after:border-t-zinc-200"
           style={{ top: anchor.top - 6, right: anchor.right - 4 }}
         >
           <Link href="/" className="block whitespace-nowrap px-2.5 py-1 hover:underline">
@@ -234,7 +233,7 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range })
             type="button"
             aria-label="말풍선 닫기"
             onClick={() => setDismissed(true)}
-            className="absolute -right-1.5 -top-1.5 flex h-3.5 w-3.5 items-center justify-center rounded-full border border-white bg-gray-500 text-white hover:bg-gray-700"
+            className="absolute -right-1.5 -top-1.5 flex h-3.5 w-3.5 items-center justify-center rounded-full border border-white bg-gray-500 text-white hover:bg-gray-700 dark:border-zinc-900"
           >
             <X className="h-2 w-2" strokeWidth={3} />
           </button>
@@ -250,7 +249,7 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range })
             aria-label="이전 기간"
             disabled={page >= lastPage}
             onClick={() => setPage(page + 1)}
-            className="flex h-6 w-6 items-center justify-center rounded border text-gray-600 hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent"
+            className="flex h-6 w-6 items-center justify-center rounded border text-gray-600 hover:bg-gray-100 dark:text-zinc-300 dark:hover:bg-zinc-800 disabled:opacity-30 disabled:hover:bg-transparent"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -259,12 +258,12 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range })
             aria-label="다음 기간"
             disabled={page === 0}
             onClick={() => setPage(page - 1)}
-            className="flex h-6 w-6 items-center justify-center rounded border text-gray-600 hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent"
+            className="flex h-6 w-6 items-center justify-center rounded border text-gray-600 hover:bg-gray-100 dark:text-zinc-300 dark:hover:bg-zinc-800 disabled:opacity-30 disabled:hover:bg-transparent"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
         </div>
-        <ul className="hidden flex-wrap justify-center gap-x-3 gap-y-1 text-[13px] text-gray-600 sm:flex">
+        <ul className="hidden flex-wrap justify-center gap-x-3 gap-y-1 text-[13px] text-gray-600 dark:text-zinc-300 sm:flex">
           {LEVELS.map(({ level, label }) => (
             <li key={level} className="flex items-center gap-1">
               <span className="w-3">
