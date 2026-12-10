@@ -108,8 +108,9 @@ export const GameForm: React.FC<GameFormProps> = ({
         style={{ position: "absolute", width: 0, height: 0, opacity: 0 }}
         aria-hidden="true"
       />
-      {/* 제출은 엔터. 입력창 안 오른쪽에 힌트·포기 글씨 버튼과 제출(엔터) 아이콘. PC는 폭 420px로 가운데 (docs/archive/ui/input/plan.md 1) */}
-      <div className="relative flex items-center sm:max-w-[420px] sm:mx-auto">
+      {/* 제출은 엔터. 입력창 안 오른쪽에 힌트·포기 글씨 버튼과 제출(엔터) 아이콘. 가운데 정렬.
+          위 제목과 아래 진행 상황 카드 사이에서 폭이 차츰 넓어지게: 모바일 300px, PC 360px (둘 다 한글 11자) */}
+      <div className="relative mx-auto flex max-w-[300px] items-center sm:max-w-[360px]">
         <Input
           type="text"
           value={inputWord}
