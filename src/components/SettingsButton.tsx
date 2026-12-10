@@ -39,7 +39,7 @@ const VIEW_OPTIONS = {
 type ShareLinkChoice = "include" | "exclude";
 const SHARE_LINK_OPTIONS: Option<ShareLinkChoice>[] = [
   { value: "include", label: "포함" },
-  { value: "exclude", label: "빼기" },
+  { value: "exclude", label: "제외" },
 ];
 
 interface SettingsButtonProps {
