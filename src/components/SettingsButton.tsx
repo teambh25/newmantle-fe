@@ -106,8 +106,8 @@ export function SettingsButton({ theme, variant, onThemeChange, progressView, to
   const rowClass = `w-full flex items-center gap-2 p-2 rounded-md transition-colors hover:bg-gray-50 dark:hover:bg-zinc-800/50 ${isExcel ? "text-[#217346]" : "text-gray-600 dark:text-zinc-300"}`;
   const rowLabelClass = `text-sm ${isExcel ? "font-bold" : "font-semibold"}`;
   const { user, displayName, isLoading, signOut } = useAuthUser();
-  // 닉네임 첫 글자. 닉네임 버튼 동그라미에 들어간다
-  const initial = displayName ? Array.from(displayName)[0]?.toUpperCase() ?? "" : "";
+  // 닉네임 첫 글자. 닉네임 버튼 동그라미에 들어간다. 로그인했는데 닉네임 조회가 실패했으면 ?
+  const initial = displayName ? Array.from(displayName)[0]?.toUpperCase() ?? "" : "?";
 
   return (
     <div className="relative inline-block">
@@ -120,7 +120,7 @@ export function SettingsButton({ theme, variant, onThemeChange, progressView, to
         <button
           id="settings-toggle-btn"
           onClick={toggleOpen}
-          aria-label={`${displayName} 메뉴`}
+          aria-label={displayName ? `${displayName} 메뉴` : "계정 메뉴"}
           aria-expanded={open}
           title={displayName ?? undefined}
           className={`w-8 h-8 flex items-center justify-center text-sm font-bold rounded-full transition-colors ${isExcel
@@ -156,7 +156,7 @@ export function SettingsButton({ theme, variant, onThemeChange, progressView, to
           {user && (
             <div className={`flex items-center gap-2 p-2 pb-3 mb-2 border-b text-sm font-bold ${isExcel ? "border-gray-200 text-[#217346]" : "border-gray-100 dark:border-zinc-800 text-gray-900 dark:text-zinc-200"}`}>
               <User size={16} className="shrink-0" />
-              <span className="truncate">{displayName}님</span>
+              <span className="truncate">{displayName ? `${displayName}님` : "닉네임을 불러오지 못했어요"}</span>
             </div>
           )}
 

@@ -59,6 +59,19 @@ describe("페이지 이동 때 로그인 정보", () => {
     expect(result.current.displayName).toBe("닉");
   });
 
+  it("세션 쿠키는 남았는데 로그인 정보를 못 가져온 상태 → 다른 페이지로 이동 → 다시 조회하지 않고 처음부터 장애 상태 그대로다", async () => {
+    document.cookie = "sb-test-auth-token=base64-session; path=/";
+    supa.getUser.mockResolvedValueOnce({ data: { user: null }, error: { name: "AuthRetryableFetchError" } });
+    const first = await visitPage();
+    expect(first.signedOutUnknown).toBe(true);
+
+    const { result } = renderHook(() => useAuthUser());
+
+    expect(result.current.isLoading).toBe(false);
+    expect(result.current.signedOutUnknown).toBe(true);
+    expect(result.current.user).toBeNull();
+  });
+
   it("닉네임을 저장한 상태 → 다른 페이지로 이동 → 로딩 없이 처음부터 새 닉네임이 있다", async () => {
     supa.profile.mockResolvedValue({ data: null, error: { code: "PGRST116" } });
     const { result, unmount } = renderHook(() => useAuthUser());
@@ -71,4 +84,13 @@ describe("페이지 이동 때 로그인 정보", () => {
     expect(next.result.current.isLoading).toBe(false);
     expect(next.result.current.displayName).toBe("새닉");
   });
+});
+
+it("로그인했고 닉네임 조회가 실패한 상태 → 표시 이름이 없다. 이메일 앞부분으로 대신하지 않는다", async () => {
+  supa.profile.mockResolvedValueOnce({ data: null, error: { code: "500" } });
+
+  const seen = await visitPage();
+
+  expect(seen.user).not.toBeNull();
+  expect(seen.displayName).toBeNull();
 });
