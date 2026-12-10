@@ -68,7 +68,7 @@ describe("첫 방문 안내 모달", () => {
 });
 
 describe("로그아웃 위치", () => {
-  // 로그인하면 닉네임 버튼이 설정 메뉴를 겸한다 (docs/specs/dark-mode Dec-16)
+  // 로그인하면 닉네임 버튼이 설정 메뉴를 겸한다
   it("로그인하면 닉네임 버튼 메뉴에 로그아웃이 있고 설정 버튼은 따로 없음", async () => {
     auth.user = { id: "user-1", email: "tester@example.com" };
     const { user } = await renderExcelHome();

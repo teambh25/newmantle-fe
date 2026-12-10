@@ -21,7 +21,7 @@ export function markStatsTooltipDismissed() {
 interface StatsLinkProps {
     /** 다른 안내(첫 방문 모달)가 떠 있는 동안 통계 말풍선을 숨긴다 */
     hideTooltip?: boolean
-    /** 통계 페이지에서는 지금 페이지로 강조 (docs/specs/dark-mode Dec-13) */
+    /** 통계 페이지에서는 지금 페이지로 강조 */
     current?: boolean
 }
 

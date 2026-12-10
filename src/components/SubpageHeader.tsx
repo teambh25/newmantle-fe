@@ -13,7 +13,7 @@ interface SubpageHeaderProps {
 
 /**
  * 하위 페이지(통계·규칙·공지·약관) 머리: 왼쪽은 ‹ + 제목, 오른쪽은 공통 상단바.
- * ‹는 이전 페이지가 아니라 메인으로 간다. 375px에서 한 줄에 들어가게 제목을 줄인다 (docs/specs/dark-mode Dec-12, Dec-14)
+ * ‹는 이전 페이지가 아니라 메인으로 간다. 375px에서 한 줄에 들어가게 제목을 줄인다
  * 열릴 때 위에서 내려온다. 본문은 SubpageContent로 아래에서 올라온다
  */
 export default function SubpageHeader({ title, icon, current }: SubpageHeaderProps) {

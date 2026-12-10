@@ -27,7 +27,7 @@ interface HeaderActionsProps {
 
 /**
  * classic 모든 페이지의 오른쪽 상단바: 규칙·통계·다크 모드·설정·로그인. 순서와 자리는 모든 페이지에서 같다.
- * 로그인하면 설정·로그인 자리가 닉네임 버튼 하나가 된다 (docs/specs/dark-mode Dec-12, Dec-16)
+ * 로그인하면 설정·로그인 자리가 닉네임 버튼 하나가 된다
  */
 export default function HeaderActions({
   theme,

@@ -186,7 +186,7 @@ describe("로그아웃 위치", () => {
     expect(logoutButton()).not.toBeInTheDocument();
   });
 
-  // 로그인하면 닉네임 버튼이 설정 메뉴를 겸한다 (docs/specs/dark-mode Dec-16)
+  // 로그인하면 닉네임 버튼이 설정 메뉴를 겸한다
   it("로그인한 상태 → 닉네임 버튼을 누르면 UI 테마와 로그아웃이 있는 메뉴가 열리고 설정 버튼은 따로 없다. 로그아웃을 누르면 signOut 호출", async () => {
     logIn();
     const { user } = await renderHome();
