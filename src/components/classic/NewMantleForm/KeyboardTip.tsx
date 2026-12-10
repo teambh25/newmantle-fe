@@ -3,12 +3,13 @@ import { Keyboard } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 /**
- * 기록 표 위 오른쪽 키보드 아이콘. 마우스를 올리면 Tab 이동을 알려 준다.
+ * 입력창 왼쪽 바깥 키보드 아이콘. 마우스를 올리면 키보드 이동을 알려 준다.
  * 마우스 기기에서만 보인다 (터치 기기는 Tab을 쓰지 않는다).
  * Tab 순서에서 빼서 포기 → Tab → 기록 표 흐름을 끊지 않는다
  */
 export const KeyboardTip: React.FC = () => (
-  <div className="hidden justify-end px-1 [@media(pointer:fine)]:flex">
+  // 입력창 묶음 바깥에 띄워서 입력창 가운데 정렬을 건드리지 않는다
+  <div className="absolute right-full mr-2 hidden items-center [@media(pointer:fine)]:flex">
     <TooltipProvider delayDuration={0}>
       <Tooltip>
         <TooltipTrigger
@@ -18,9 +19,10 @@ export const KeyboardTip: React.FC = () => (
         >
           <Keyboard className="h-4 w-4" aria-hidden="true" />
         </TooltipTrigger>
-        <TooltipContent side="left" className="text-xs font-normal leading-relaxed whitespace-nowrap">
+        <TooltipContent side="bottom" align="start" className="text-xs font-normal leading-relaxed whitespace-nowrap">
           <p>Tab: 입력창 ↔ 기록 표</p>
           <p>Shift+Tab: 입력창 → 포기 → 힌트</p>
+          <p>Space: 힌트·포기 누르기</p>
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>

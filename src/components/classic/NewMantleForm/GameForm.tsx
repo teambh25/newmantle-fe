@@ -4,6 +4,7 @@ import { useGameForm } from "@/hooks/useGameForm";
 
 /** 게임 입력창. 첫 방문 모달이 닫힌 뒤 포커스를 옮길 때 쓴다 */
 import { GAME_INPUT_ID, focusHistoryTable, tabDirection } from "./focusTargets";
+import { KeyboardTip } from "./KeyboardTip";
 
 export { GAME_INPUT_ID };
 
@@ -115,6 +116,7 @@ export const GameForm: React.FC<GameFormProps> = ({
       {/* 제출은 엔터(모바일은 키보드 "보내기"). 입력창 안 오른쪽에 힌트·포기 버튼. 가운데 정렬.
           위 제목과 아래 진행 상황 카드 사이에서 폭이 차츰 넓어지게: 모바일 300px, PC 360px */}
       <div className="relative mx-auto flex max-w-[300px] items-center sm:max-w-[360px]">
+        <KeyboardTip />
         <Input
           type="text"
           value={inputWord}
