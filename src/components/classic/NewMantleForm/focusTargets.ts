@@ -13,6 +13,8 @@ export function focusHistoryTable(): boolean {
   return true;
 }
 
-/** 수정키 없는 Tab (Shift+Tab 등은 브라우저 기본 이동에 맡긴다) */
-export const isPlainTab = (e: React.KeyboardEvent) =>
-  e.key === "Tab" && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey;
+/** Tab(next)·Shift+Tab(prev). Alt·Ctrl·Cmd와 같이 누른 Tab은 브라우저에 맡긴다(null) */
+export function tabDirection(e: React.KeyboardEvent): "next" | "prev" | null {
+  if (e.key !== "Tab" || e.altKey || e.ctrlKey || e.metaKey) return null;
+  return e.shiftKey ? "prev" : "next";
+}

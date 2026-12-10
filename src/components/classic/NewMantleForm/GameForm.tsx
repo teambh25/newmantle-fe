@@ -1,9 +1,9 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { Input } from "@/components/ui/input";
 import { useGameForm } from "@/hooks/useGameForm";
 
 /** 게임 입력창. 첫 방문 모달이 닫힌 뒤 포커스를 옮길 때 쓴다 */
-import { GAME_INPUT_ID, focusHistoryTable, isPlainTab } from "./focusTargets";
+import { GAME_INPUT_ID, focusHistoryTable, tabDirection } from "./focusTargets";
 
 export { GAME_INPUT_ID };
 
@@ -63,6 +63,8 @@ export const GameForm: React.FC<GameFormProps> = ({
     { keepInputOnFailure: true }
   );
 
+  const buttonsRef = useRef<HTMLDivElement>(null);
+
   // 안내는 한 번에 하나. 힌트·포기 실패가 뜨면 없는 단어·제출 실패 표시는 푼다 (docs/archive/ui/input/plan.md 3)
   useEffect(() => {
     if (requestError) clearError();
@@ -107,6 +109,8 @@ export const GameForm: React.FC<GameFormProps> = ({
         ref={dummyInputRef}
         style={{ position: "absolute", width: 0, height: 0, opacity: 0 }}
         aria-hidden="true"
+        // 코드로만 커서를 옮긴다. Tab으로 오면 커서가 사라진 것처럼 보인다
+        tabIndex={-1}
       />
       {/* 제출은 엔터(모바일은 키보드 "보내기"). 입력창 안 오른쪽에 힌트·포기 버튼. 가운데 정렬.
           위 제목과 아래 진행 상황 카드 사이에서 폭이 차츰 넓어지게: 모바일 300px, PC 360px */}
@@ -123,9 +127,18 @@ export const GameForm: React.FC<GameFormProps> = ({
           disabled={isLoading || inputLocked}
           ref={inputRef}
           id={GAME_INPUT_ID}
-          // Tab은 기록 표로 (기록이 없으면 원래대로 다음 버튼)
+          // Tab은 기록 표로(기록이 없으면 원래대로 다음 버튼), Shift+Tab은 켜진 버튼 중 마지막(포기)으로
           onKeyDown={(e) => {
-            if (isPlainTab(e) && focusHistoryTable()) e.preventDefault();
+            const dir = tabDirection(e);
+            if (dir === "next" && focusHistoryTable()) e.preventDefault();
+            if (dir === "prev") {
+              const enabled = buttonsRef.current?.querySelectorAll<HTMLButtonElement>("button:not(:disabled)");
+              const last = enabled?.[enabled.length - 1];
+              if (last) {
+                e.preventDefault();
+                last.focus();
+              }
+            }
           }}
           enterKeyHint="send"
           autoComplete="off"
@@ -133,7 +146,7 @@ export const GameForm: React.FC<GameFormProps> = ({
           autoCorrect="off"
         />
         {/* 입력 글씨와 버튼 묶음 사이는 구분선, 힌트와 포기 사이는 조금 띄움 (잘못 누르지 않게) */}
-        <div className="absolute right-1 flex items-center gap-1.5">
+        <div ref={buttonsRef} className="absolute right-1 flex items-center gap-1.5">
           <div className="w-px h-5 bg-gray-200 dark:bg-zinc-700 -mr-0.5" aria-hidden="true" />
           {hintButton}
           {giveUpButton}

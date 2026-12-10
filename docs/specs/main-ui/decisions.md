@@ -111,4 +111,16 @@
 선택 — C
 근거 — A는 한글 입력기가 첫 키에서 조합을 시작해 첫 자모가 빠지거나 깨질 수 있다. B는 구현까지 했다가 사용자가 표와 입력창을 오가는 쪽을 원해 바꿨다. D는 Tab의 원래 동작을 해치지 않지만 알아채기 어렵다. C로 잃는 Tab 이동(힌트·포기·더보기)은 기록 표에서 Shift+Tab으로 갈 수 있게 남긴다(ai-suggested). 기록이 없으면 Tab은 원래대로 둔다(ai-selected)
 영향 — `GameForm`, `WordTable`
+상태 — active (Shift+Tab 부분은 superseded by Dec-9)
+
+### Dec-9. 힌트·포기로 가는 키
+영향도: local · 출처: user-suggested
+
+문제 — Tab을 표로 돌리면서 잃은 힌트·포기 키보드 이동을 어디서 하게 할까?
+옵션
+  (A) 기록 표에서 Shift+Tab으로 포기 → 힌트 (Dec-8)
+  (B) 입력창에서 Shift+Tab으로 포기 → 힌트. 기록 표에서는 Tab·Shift+Tab 모두 입력창으로
+선택 — B
+근거 — A는 힌트·포기에 가려면 표를 거쳐야 한다. B는 입력창 하나를 가운데 두고 Tab은 표, Shift+Tab은 버튼으로 바로 간다. 꺼진 버튼은 건너뛰고, 둘 다 꺼져 있으면 Shift+Tab은 원래대로 둔다(ai-selected). 입력창 앞(상단바 등)으로 Shift+Tab으로 거슬러 가는 길은 없어진다(Tab으로는 그대로 간다)
+영향 — `GameForm`, `WordTable`, Dec-8
 상태 — active
