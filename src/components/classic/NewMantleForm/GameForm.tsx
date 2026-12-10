@@ -3,9 +3,9 @@ import { Input } from "@/components/ui/input";
 import { useGameForm } from "@/hooks/useGameForm";
 
 /** 게임 입력창. 첫 방문 모달이 닫힌 뒤 포커스를 옮길 때 쓴다 */
-export const GAME_INPUT_ID = "game-input";
-/** 입력창에 커서를 둔다. 모바일 키보드를 올리려면 누르는 동작 처리 안에서 불러야 한다 (iOS) */
-export const focusGameInput = () => document.getElementById(GAME_INPUT_ID)?.focus();
+import { GAME_INPUT_ID, focusHistoryTable, isPlainTab } from "./focusTargets";
+
+export { GAME_INPUT_ID };
 
 
 interface GameFormProps {
@@ -123,6 +123,10 @@ export const GameForm: React.FC<GameFormProps> = ({
           disabled={isLoading || inputLocked}
           ref={inputRef}
           id={GAME_INPUT_ID}
+          // Tab은 기록 표로 (기록이 없으면 원래대로 다음 버튼)
+          onKeyDown={(e) => {
+            if (isPlainTab(e) && focusHistoryTable()) e.preventDefault();
+          }}
           enterKeyHint="send"
           autoComplete="off"
           autoCapitalize="none"
@@ -135,7 +139,7 @@ export const GameForm: React.FC<GameFormProps> = ({
           {giveUpButton}
         </div>
         {/* 화면에 안 보이는 제출 버튼: 폼에 글자 입력칸이 둘(위 숨은 입력칸 포함)이라, 제출 버튼이 없으면 엔터로 제출되지 않는다 */}
-        <button type="submit" className="hidden" disabled={isLoading || inputLocked} aria-label="제출" />
+        <button type="submit" className="hidden" tabIndex={-1} disabled={isLoading || inputLocked} aria-label="제출" />
         {/* 첫 입력 유도 말풍선: 누르면 입력창으로 포커스, 첫 단어를 제출하면 닫힘 (docs/archive/ui/input/plan.md 2) */}
         {showInputTooltip && (
           <button
