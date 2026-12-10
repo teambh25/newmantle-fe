@@ -18,7 +18,7 @@ interface AuthButtonProps {
 
 const LOGIN_STYLE = {
     // 다크 상단바에서 꽉 찬 파랑이 가장 밝은 덩어리가 되어, 다크만 한 톤 어둡게
-    classic: 'rounded-md bg-blue-600 dark:bg-blue-700 text-white hover:bg-blue-700 dark:hover:bg-blue-800 border border-input dark:border-transparent',
+    classic: 'rounded-md bg-blue-600 dark:bg-blue-700 text-white hover:bg-blue-700 dark:hover:bg-blue-800',
     excel: 'rounded-sm border border-gray-300 bg-[#f3f2f1] text-[#217346] hover:bg-[#e1dfdd]',
 }
 
