@@ -25,7 +25,7 @@ const itemVariants = {
 
 interface SummaryCard {
   title: string;
-  /** PC 3열 순서. 위 줄은 정답 일수·연속 기록, 아래 줄은 성공률·두 평균이다 */
+  /** PC 3열 순서. 위 줄은 정답 일수·연속 기록, 아래 줄은 정답률·두 평균이다 */
   pcOrder: string;
   value: React.ReactNode;
   icon: React.ReactNode;
@@ -41,7 +41,7 @@ export const StatsSummaryCards: React.FC<StatsSummaryCardsProps> = ({ summary })
       icon: <Trophy className="h-5 w-5 text-yellow-500 dark:text-yellow-400" />,
     },
     {
-      title: "성공률",
+      title: "정답률",
       pcOrder: "sm:order-4",
       value: `${Math.round(summary.success_rate)}%`,
       icon: <Percent className="h-5 w-5 text-indigo-500" />,

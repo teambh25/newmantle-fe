@@ -1,6 +1,7 @@
 // 화면 레벨: 통계 화면의 조회 범위가 캘린더 범위와 같은지. KST 날짜 계산은 utils/statsCalendar.test.ts에서 검증한다
 import { describe, expect, it, vi } from "vitest";
-import { render, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { setClock } from "@/test/clock";
 import type { StatOverviewResp } from "@/types/stats";
@@ -103,5 +104,37 @@ describe("통계 페이지 방문", () => {
     open().unmount();
     open();
     expect(amplitudeEvents("Stats Page Visited")).toHaveLength(1);
+  });
+});
+
+describe("캘린더 정답만 토글", () => {
+  it("서버 캘린더에 도전한 날·정답인 날·휴식일 → 정답만을 켜면 도전한 날만 기록 없음으로, 끄면 다시 도전으로", async () => {
+    setClock("Asia/Seoul", "2026-12-08T05:00:00Z");
+    const overview: StatOverviewResp = {
+      ...OVERVIEW,
+      calendar: [
+        { date: "2026-12-05", status: "FAIL" },
+        { date: "2026-12-06", status: "SUCCESS_WITH_HINT" },
+        { date: "2026-12-07", status: "OUTAGE" },
+      ],
+    };
+    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, status: 200, json: async () => overview }) as Response));
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    const { container } = render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <StatsPage />
+      </QueryClientProvider>
+    );
+    // 칸에는 접근 가능한 이름이 없어, 칸이 보여 주는 단계를 속성으로 읽는다
+    const levelOf = (date: string) =>
+      container.querySelector(`[data-date="${date}"] [data-level]`)?.getAttribute("data-level");
+
+    await user.click(await screen.findByRole("switch", { name: "정답만" }));
+    expect(levelOf("2026-12-05")).toBe("NONE");
+    expect(levelOf("2026-12-06")).toBe("SUCCESS_WITH_HINT");
+    expect(levelOf("2026-12-07")).toBe("OUTAGE");
+
+    await user.click(screen.getByRole("switch", { name: "정답만" }));
+    expect(levelOf("2026-12-05")).toBe("FAIL");
   });
 });

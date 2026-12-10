@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { fetchStatsOverview } from "@/utils/api";
 import { statsChangedMarker } from "@/utils/statsCache";
 import { getKSTDateString } from "@/utils/date";
@@ -17,8 +17,11 @@ import { createClient } from "@/utils/supabase/client";
 import { markStatsTooltipDismissed } from "@/components/StatsLink";
 import SubpageHeader from "@/components/SubpageHeader";
 import SubpageContent from "@/components/SubpageContent";
+import { cn } from "@/lib/utils";
 
 export default function StatsPage() {
+  // 저장하지 않는다. 열 때마다 시도도 함께 보이는 기본 화면으로 시작한다
+  const [answersOnly, setAnswersOnly] = useState(false);
 
   // 통계 페이지를 한 번 봤으면 메인의 통계 안내 말풍선은 더 띄우지 않는다 (docs/archive/ui/header/plan.md 4)
   useEffect(() => {
@@ -100,8 +103,33 @@ export default function StatsPage() {
               </section>
               
               <section className="space-y-4">
-                <h2 className="text-lg sm:text-xl font-bold text-gray-800 dark:text-zinc-100 border-b pb-2">최근 활동 기록</h2>
-                <StatsCalendar calendar={overview.calendar} range={range} />
+                <div className="flex items-center justify-between gap-3 border-b pb-2">
+                  <h2 className="text-lg sm:text-xl font-bold text-gray-800 dark:text-zinc-100">최근 활동 기록</h2>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={answersOnly}
+                    onClick={() => setAnswersOnly((v) => !v)}
+                    className="flex shrink-0 items-center gap-1.5 text-sm text-gray-600 dark:text-zinc-300"
+                  >
+                    정답만
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "relative h-[18px] w-8 rounded-full transition-colors",
+                        answersOnly ? "bg-blue-600" : "bg-gray-300 dark:bg-zinc-600",
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          "absolute left-0.5 top-0.5 h-3.5 w-3.5 rounded-full bg-white shadow-sm transition-transform",
+                          answersOnly && "translate-x-3.5",
+                        )}
+                      />
+                    </span>
+                  </button>
+                </div>
+                <StatsCalendar calendar={overview.calendar} range={range} answersOnly={answersOnly} />
               </section>
             </SubpageContent>
           ) : null}

@@ -37,7 +37,7 @@ export const StatsSummaryHelp: React.FC = () => {
         <TooltipContent className="max-w-[calc(100vw-2rem)] text-xs font-normal leading-relaxed sm:max-w-none sm:whitespace-nowrap">
           <div>
             <p>평균 추측 횟수와 힌트 사용은 정답을 맞힌 날만 집계해요.</p>
-            <p>성공률은 오늘 진행 중인 게임을 제외해요.</p>
+            <p>정답률은 오늘 진행 중인 게임을 제외해요.</p>
             <p>휴식일은 모든 통계에서 제외해요.</p>
           </div>
         </TooltipContent>

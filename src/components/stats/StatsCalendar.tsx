@@ -14,6 +14,8 @@ interface StatsCalendarProps {
   calendar: CalendarEntry[];
   /** 조회에 쓴 범위. 캘린더가 스스로 오늘을 다시 구하면 자정을 넘긴 뒤 다시 그릴 때 데이터와 어긋난다 */
   range: CalendarRange;
+  /** 켜면 도전한 날을 기록 없음 색으로 보여 정답인 날만 눈에 띄게 한다 */
+  answersOnly?: boolean;
 }
 
 type Level = "NONE" | CalendarStatus;
@@ -61,6 +63,7 @@ const Cell = ({ level, className }: { level: Level; className?: string }) => {
   const meta = LEVEL_BY_KEY.get(level)!;
   return (
     <div
+      data-level={level}
       className={cn("aspect-square w-full rounded-[3px]", meta.className, className)}
     />
   );
@@ -69,7 +72,7 @@ const Cell = ({ level, className }: { level: Level; className?: string }) => {
 /** 카드 기준 오늘 칸의 위치. 오늘 칸이 화면에 없으면 null */
 type BubbleAnchor = { top: number; right: number } | null;
 
-export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range }) => {
+export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range, answersOnly = false }) => {
   const { today } = range;
   // 0이 오늘이 든 최근 6개월, 1이 그 앞 6개월
   const pageWeeks = useMediaQuery(PC_QUERY) ? PC_PAGE_WEEKS : MOBILE_PAGE_WEEKS;
@@ -170,6 +173,8 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range })
                   // 오늘 뒤의 날은 칸을 그리지 않는다
                   if (!date) return <div key={`e-${week[0]}-${row}`} />;
                   const level: Level = statusByDate.get(date) ?? "NONE";
+                  // 칸 색만 바꾸고 툴팁은 원래 단계를 보여 준다. 그날 도전한 사실은 숨기지 않는다
+                  const shown: Level = answersOnly && level === "FAIL" ? "NONE" : level;
                   const isToday = date === today;
                   return (
                     <Tooltip
@@ -194,7 +199,7 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range })
                       >
                         <div ref={isToday ? todayRef : undefined} data-date={date}>
                           <Cell
-                            level={level}
+                            level={shown}
                             className={isToday && showBubble ? "ring-1 ring-gray-900 ring-offset-1 dark:ring-zinc-200 dark:ring-offset-zinc-900" : undefined}
                           />
                         </div>
@@ -265,7 +270,7 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range })
         </div>
         <ul className="hidden flex-wrap justify-center gap-x-3 gap-y-1 text-[13px] text-gray-600 dark:text-zinc-300 sm:flex">
           {LEVELS.map(({ level, label }) => (
-            <li key={level} className="flex items-center gap-1">
+            <li key={level} className={cn("flex items-center gap-1", answersOnly && level === "FAIL" && "opacity-40")}>
               <span className="w-3">
                 <Cell level={level} />
               </span>
