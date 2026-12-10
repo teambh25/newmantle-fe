@@ -60,6 +60,7 @@ export default function ClassicHome({ theme, setTheme, ruleModal, inputTooltip }
             onThemeChange={setTheme}
             progressView={{ view: progressView.view, onChange: (v) => progressView.setView(v as typeof progressView.view) }}
             settingsTooltip={{ show: showSettingsTooltip, onDismiss: settingsTooltip.dismiss }}
+            showShareLink
             hideTooltip={hideHeaderTooltip}
             spotlight={resultOpen}
           />

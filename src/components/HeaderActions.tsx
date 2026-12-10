@@ -13,10 +13,11 @@ import { headerIconClass } from "@/components/headerIcon";
 
 interface HeaderActionsProps {
   theme: UITheme;
-  /** 메인 화면만: 설정 패널의 테마·보기 방식 줄과 설정 안내 말풍선 */
+  /** 메인 화면만: 설정 패널의 테마·보기 방식·공유 링크 줄과 설정 안내 말풍선 */
   onThemeChange?: SettingsProps["onThemeChange"];
   progressView?: SettingsProps["progressView"];
   settingsTooltip?: SettingsProps["tooltip"];
+  showShareLink?: SettingsProps["showShareLink"];
   /** 지금 보고 있는 페이지. 그 버튼을 강조한다 */
   current?: "rule" | "stats";
   /** 메인: 첫 방문 모달·말풍선이 끝나기 전에는 헤더 말풍선을 숨긴다 */
@@ -34,6 +35,7 @@ export default function HeaderActions({
   onThemeChange,
   progressView,
   settingsTooltip,
+  showShareLink,
   current,
   hideTooltip = false,
   spotlight = false,
@@ -67,6 +69,7 @@ export default function HeaderActions({
         onThemeChange={onThemeChange}
         progressView={progressView}
         tooltip={settingsTooltip}
+        showShareLink={showShareLink}
         variant="classic"
       />
       {/* 로그인은 오른쪽 끝 (docs/archive/ui/header/plan.md 3) */}

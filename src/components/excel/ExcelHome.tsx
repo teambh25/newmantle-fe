@@ -61,6 +61,7 @@ export default function ExcelHome({ theme, setTheme }: ExcelHomeProps) {
              onThemeChange={setTheme}
              progressView={{ view: progressView.view, onChange: (v) => progressView.setView(v as typeof progressView.view) }}
              tooltip={{ show: settingsTooltip.show, onDismiss: settingsTooltip.dismiss }}
+             showShareLink
              variant="excel"
            />
          </div>

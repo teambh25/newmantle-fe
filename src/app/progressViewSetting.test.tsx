@@ -103,7 +103,7 @@ describe("classic 설정 패널 보기 방식", () => {
     await waitFor(() => expect(within(topBar()!).getByRole("alert")).toBeInTheDocument());
   });
 
-  it("하위 페이지에서 설정을 열면 테마·보기 방식 줄이 없음 (공지사항·피드백은 있음)", async () => {
+  it("하위 페이지에서 설정을 열면 테마·보기 방식·공유 링크 줄이 없음 (공지사항·피드백은 있음)", async () => {
     const user = userEvent.setup({ pointerEventsCheck: 0 });
     render(<RulePage />);
     await user.click(await screen.findByRole("button", { name: "설정" }));
@@ -112,5 +112,6 @@ describe("classic 설정 패널 보기 방식", () => {
     expect(screen.getByRole("button", { name: "피드백 남기기" })).toBeInTheDocument();
     expect(themeGroup()).not.toBeInTheDocument();
     expect(viewGroup()).not.toBeInTheDocument();
+    expect(screen.queryByRole("radiogroup", { name: "공유 링크" })).not.toBeInTheDocument();
   });
 });

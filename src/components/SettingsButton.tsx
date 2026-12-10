@@ -1,7 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import Link from "next/link";
-import { Settings, X, Palette, LogOut, Megaphone, User, LayoutPanelTop, MessageSquare, type LucideIcon } from "lucide-react";
+import { Settings, X, Palette, LogOut, Megaphone, User, LayoutPanelTop, MessageSquare, Link2, type LucideIcon } from "lucide-react";
 import { useAuthUser } from "@/hooks/useAuthUser";
 import { UITheme } from "@/hooks/useUITheme";
 import * as RadioGroupPrimitive from "@radix-ui/react-radio-group";
@@ -9,6 +9,7 @@ import ClassicSurveyForm from "@/components/classic/SurveyForm";
 import ExcelSurveyContent from "@/components/excel/SurveyForm";
 import SettingsTooltip from "@/components/SettingsTooltip";
 import type { ExcelProgressView, ProgressView } from "@/utils/progressView";
+import { readIncludeLink, writeIncludeLink } from "@/utils/shareLinkSetting";
 import {
   Dialog,
   DialogContent,
@@ -35,6 +36,12 @@ const VIEW_OPTIONS = {
   ] as Option<ExcelProgressView>[],
 };
 
+type ShareLinkChoice = "include" | "exclude";
+const SHARE_LINK_OPTIONS: Option<ShareLinkChoice>[] = [
+  { value: "include", label: "포함" },
+  { value: "exclude", label: "빼기" },
+];
+
 interface SettingsButtonProps {
   theme: UITheme;
   variant?: "classic" | "excel";
@@ -47,7 +54,12 @@ interface SettingsButtonProps {
   };
   /** 설정 안내 말풍선. 순서는 메인이 정한다 */
   tooltip?: { show: boolean; onDismiss: () => void };
+  /** 메인 화면에서만. 공유는 메인 결과창에서만 해서 하위 페이지에는 공유 링크 줄을 두지 않는다 */
+  showShareLink?: boolean;
 }
+
+/** 패널 안 모든 줄의 높이. 두 칸 버튼 줄과 메뉴 줄 사이가 같아 보이게 하나로 맞춘다 */
+const ROW_HEIGHT = "h-10 px-2";
 
 /** 이름과 두 칸 고르기를 한 줄에. 아이콘·글씨·여백은 아래 메뉴 줄과 같게 */
 function ChoiceRow<T extends string>({
@@ -66,7 +78,7 @@ function ChoiceRow<T extends string>({
   isExcel: boolean;
 }) {
   return (
-    <div className={`flex items-center justify-between gap-3 p-2 ${isExcel ? "text-[#217346]" : "text-gray-600 dark:text-zinc-300"}`}>
+    <div className={`flex items-center justify-between gap-3 ${ROW_HEIGHT} ${isExcel ? "text-[#217346]" : "text-gray-600 dark:text-zinc-300"}`}>
       <div className="flex items-center gap-2">
         <Icon size={16} />
         <span className={`text-sm whitespace-nowrap ${isExcel ? "font-bold" : "font-semibold"}`}>{label}</span>
@@ -81,7 +93,7 @@ function ChoiceRow<T extends string>({
           <RadioGroupPrimitive.Item
             key={option.value}
             value={option.value}
-            className={`px-3 py-1 text-sm whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 ${isExcel
+            className={`px-3 py-0.5 text-sm whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 ${isExcel
               ? "rounded-sm focus-visible:ring-[#217346] data-[state=checked]:bg-white data-[state=checked]:text-[#217346] data-[state=checked]:font-bold data-[state=checked]:shadow-sm data-[state=unchecked]:text-gray-600 data-[state=unchecked]:hover:bg-[#e1dfdd]"
               : "rounded-md focus-visible:ring-blue-600 data-[state=checked]:bg-white dark:data-[state=checked]:bg-zinc-900 data-[state=checked]:text-blue-600 dark:data-[state=checked]:text-blue-400 data-[state=checked]:font-semibold data-[state=checked]:shadow-sm data-[state=unchecked]:text-gray-500 dark:data-[state=unchecked]:text-zinc-300 data-[state=unchecked]:hover:text-gray-700 dark:data-[state=unchecked]:hover:text-zinc-200"
               }`}
@@ -94,7 +106,26 @@ function ChoiceRow<T extends string>({
   );
 }
 
-export function SettingsButton({ theme, variant, onThemeChange, progressView, tooltip }: SettingsButtonProps) {
+/** 공유 텍스트에 링크 넣기/빼기. 지금 화면에 보이는 변화가 없어 골라도 패널을 닫지 않고 고른 값 강조로 알린다 */
+function ShareLinkRow({ isExcel }: { isExcel: boolean }) {
+  // 패널을 열 때마다 새로 그려지므로 저장값을 그때 읽는다
+  const [choice, setChoice] = useState<ShareLinkChoice>(() => (readIncludeLink() ? "include" : "exclude"));
+  return (
+    <ChoiceRow
+      icon={Link2}
+      label="공유 링크"
+      value={choice}
+      options={SHARE_LINK_OPTIONS}
+      onChange={(v) => {
+        setChoice(v);
+        writeIncludeLink(v === "include");
+      }}
+      isExcel={isExcel}
+    />
+  );
+}
+
+export function SettingsButton({ theme, variant, onThemeChange, progressView, tooltip, showShareLink = false }: SettingsButtonProps) {
   const [open, setOpen] = useState(false);
   const [showSurvey, setShowSurvey] = useState(false);
   const isExcel = variant === "excel";
@@ -103,7 +134,7 @@ export function SettingsButton({ theme, variant, onThemeChange, progressView, to
     setOpen((v) => !v);
     if (tooltip?.show) tooltip.onDismiss();
   };
-  const rowClass = `w-full flex items-center gap-2 p-2 rounded-md transition-colors hover:bg-gray-50 dark:hover:bg-zinc-800/50 ${isExcel ? "text-[#217346]" : "text-gray-600 dark:text-zinc-300"}`;
+  const rowClass = `w-full flex items-center gap-2 ${ROW_HEIGHT} rounded-md transition-colors hover:bg-gray-50 dark:hover:bg-zinc-800/50 ${isExcel ? "text-[#217346]" : "text-gray-600 dark:text-zinc-300"}`;
   const rowLabelClass = `text-sm ${isExcel ? "font-bold" : "font-semibold"}`;
   const { user, displayName, isLoading, signOut } = useAuthUser();
   // 닉네임 첫 글자. 닉네임 버튼 동그라미에 들어간다. 로그인했는데 닉네임 조회가 실패했으면 ?
@@ -188,6 +219,8 @@ export function SettingsButton({ theme, variant, onThemeChange, progressView, to
               isExcel={isExcel}
             />
           )}
+
+          {showShareLink && <ShareLinkRow isExcel={isExcel} />}
 
           <Link href="/notices" onClick={() => setOpen(false)} className={rowClass}>
             <Megaphone size={16} />
