@@ -238,7 +238,7 @@
   (B) 어두운 바탕에서는 밝을수록 강하게 보이도록 단계를 뒤집는다. 글씨는 한 단계 밝게(600→400), 옅은 바탕은 진하고 투명하게(50→950/40), 진한 버튼 바탕(blue-600 등)은 그대로
 선택 — B
 근거 — 라이트에서 진할수록 강한 순위 단계는 다크에서 그대로 쓰면 가장 강한 색(blue-800)이 바탕에 묻힌다. 순위 단계는 gray-400 → gray-300 → gray-200 → blue-400 → blue-300 → blue-200 순으로 밝아진다. 가장 옅은 gray-400도 gray-900 바탕 대비 4.5:1 이상이다. 통계 달력은 기존 `dark:` 값(힌트 없이 성공 blue-600, 힌트 성공 blue-400, 기록 없음 gray-800)을 그대로 쓴다. 색 목록은 plan.md 3. Plan에 있다
-영향 — `tierColors.ts`, `utils/notifications.ts`, `CompetitiveBar`, `StatsCalendar`, Phase 6. 회색 글씨 값은 Dec-20에서 한 단계 밝아짐
+영향 — `tierColors.ts`, `utils/notifications.ts`, `CompetitiveBar`, `StatsCalendar`, Phase 6. 회색 글씨 값은 Dec-20에서 한 단계 밝아짐. 경쟁 막대는 main에서 지워졌고(2026-12-10), 통계 달력 값은 main의 달력 개편으로 맞지 않게 돼 Phase 7에서 다시 정한다
 상태 — active
 
 
