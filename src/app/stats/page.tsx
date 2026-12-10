@@ -64,7 +64,8 @@ export default function StatsPage() {
   });
 
   const isLoading = sessionLoading || overviewLoading;
-  const error = !sessionLoading && !userId ? "로그인이 필요합니다." : queryError ? (queryError as Error).message : null;
+  const needsLogin = !sessionLoading && !userId;
+  const error = needsLogin ? "로그인이 필요합니다." : queryError ? (queryError as Error).message : null;
 
   return (
     <div className="flex flex-col min-h-screen font-sans bg-background text-foreground">
@@ -78,7 +79,14 @@ export default function StatsPage() {
               <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
             </div>
           ) : error ? (
-            <div className="bg-destructive/15 text-destructive dark:text-red-400 p-4 rounded-md text-center">
+            // 게스트는 오류가 아니라 안내라서 회색, 조회 실패만 빨간색
+            <div
+              className={`p-4 rounded-md text-center border ${
+                needsLogin
+                  ? "bg-gray-50 text-gray-700 border-gray-200 dark:bg-zinc-800/60 dark:text-zinc-200 dark:border-zinc-700"
+                  : "bg-red-50 text-red-700 border-red-100 dark:bg-red-950/40 dark:text-red-300 dark:border-red-900"
+              }`}
+            >
               {error}
             </div>
           ) : overview ? (
