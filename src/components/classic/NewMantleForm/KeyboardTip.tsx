@@ -19,7 +19,7 @@ export const KeyboardTip: React.FC = () => (
         >
           <Keyboard className="h-4 w-4" aria-hidden="true" />
         </TooltipTrigger>
-        <TooltipContent side="bottom" align="start" className="text-xs font-normal leading-relaxed whitespace-nowrap">
+        <TooltipContent side="top" align="start" className="text-xs font-normal leading-relaxed whitespace-nowrap">
           <p>Tab: 입력창 ↔ 기록 표</p>
           <p>Shift+Tab: 입력창 → 포기 → 힌트</p>
           <p>Space: 힌트·포기 누르기</p>
