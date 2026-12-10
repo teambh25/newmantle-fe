@@ -97,7 +97,7 @@ function BannerFailure({ text }: { text: string }) {
 /** 정답 글자 색: 맞힘·초성(사실상 정답)은 맞힘 폭죽·채움과 같은 파랑, 포기는 회색 */
 const ANSWER_TEXT = "text-blue-600 dark:text-blue-400";
 
-/** 배너 내용 (plan.md 3 표). 아이콘 단어 순위 (유사도), 순위권 밖은 아이콘 단어 점수. 제출 횟수는 카드 왼쪽 위가 맡는다 */
+/** 배너 내용 (plan.md 3 표). 아이콘 단어 순위 (유사도), 순위권 밖은 순위 자리에 "순위 밖". 제출 횟수는 카드 왼쪽 위가 맡는다 */
 function BannerContent({ latest }: { latest: LatestRow }) {
   if (latest.kind === "pending") {
     return <BannerRow mark={<Loader2 className={`${icon} animate-spin text-gray-400 dark:text-zinc-400`} aria-hidden="true" />} word={latest.word} />;
@@ -136,12 +136,10 @@ function BannerContent({ latest }: { latest: LatestRow }) {
   ) : w.attempt === -1 ? (
     <Mark label="힌트로 받은 단어"><Lightbulb className={icon} aria-hidden="true" /></Mark>
   ) : null;
-  // 순위권: 순위 + 끝에 작은 유사도. 순위권 밖: 순위 자리에 유사도 점수
-  return w.rank === -1 ? (
-    <BannerRow mark={mark} word={w.word} stat={<span className={tone}>{similarity}점</span>} />
-  ) : (
-    <BannerRow mark={mark} word={w.word} stat={<span className={tone}>{w.rank}위</span>} sub={`(${similarity})`} />
-  );
+  // 순위권 안팎 모두 순위 자리 + 끝에 작은 유사도. 순위권 밖만 점수로 보이면 순위 단어와 모양이 너무 달라서.
+  // "순위 밖"은 굵지 않게: 굵으면 순위 단어보다 더 눈에 띈다
+  const stat = w.rank === -1 ? <span className={`${tone} font-normal`}>순위 밖</span> : <span className={tone}>{w.rank}위</span>;
+  return <BannerRow mark={mark} word={w.word} stat={stat} sub={`(${similarity})`} />;
 }
 
 /**

@@ -90,14 +90,9 @@ function TitleContent({ latest }: { latest: LatestRow }) {
     <>
       {mark}
       <span className="truncate">{w.word}</span>
-      {w.rank === -1 ? (
-        <span className={`shrink-0 ${rankStyle(-1)}`}>{formatSimilarity(w.similarity)}점</span>
-      ) : (
-        <>
-          <span className={`shrink-0 ${rankStyle(w.rank)}`}>{w.rank}위</span>
-          <span className="shrink-0 text-sm font-normal text-gray-500">({formatSimilarity(w.similarity)})</span>
-        </>
-      )}
+      {/* "순위 밖"은 굵지 않게: 굵은 제목 안에서 순위 단어보다 더 눈에 띄지 않도록 */}
+      <span className={`shrink-0 ${rankStyle(w.rank)} ${w.rank === -1 ? "font-normal" : ""}`}>{w.rank === -1 ? "순위 밖" : `${w.rank}위`}</span>
+      <span className="shrink-0 text-sm font-normal text-gray-500">({formatSimilarity(w.similarity)})</span>
     </>
   );
 }
