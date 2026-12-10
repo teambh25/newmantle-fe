@@ -260,13 +260,15 @@ describe("Tab으로 입력창 ↔ 기록 표", () => {
     expect(input()).toHaveFocus();
   });
 
-  it("입력창에 커서 → Shift+Tab → 포기 버튼으로, 다시 Shift+Tab → 힌트 버튼으로", async () => {
+  it("입력창에 커서 → Shift+Tab → 힌트, 포기, 다시 입력창으로", async () => {
     const { user } = await setup();
     input().focus();
     await user.tab({ shift: true });
+    expect(hintButton()).toHaveFocus();
+    await user.tab({ shift: true });
     expect(screen.getByRole("button", { name: "포기" })).toHaveFocus();
     await user.tab({ shift: true });
-    expect(hintButton()).toHaveFocus();
+    expect(input()).toHaveFocus();
   });
 
   it("기록 표에 있는 상태 → Shift+Tab → 입력창으로", async () => {
