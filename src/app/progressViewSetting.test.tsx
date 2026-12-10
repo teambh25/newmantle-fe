@@ -58,12 +58,12 @@ async function chooseView(user: User, name: string) {
 }
 
 describe("classic 설정 패널 보기 방식", () => {
-  it("처음 들어오면(단어 없음) 카드, 보기 방식은 게이지 → 표를 고르면 패널이 닫히고 상단바, 게이지를 고르면 카드로 돌아오고 매번 저장됨", async () => {
+  it("처음 들어오면(단어 없음) 카드, 보기 방식은 카드 → 표를 고르면 패널이 닫히고 상단바, 카드를 고르면 카드로 돌아오고 매번 저장됨", async () => {
     const user = await renderHome();
     expect(latestCard()).toBeInTheDocument();
     expect(topBar()).not.toBeInTheDocument();
     const group = await openSettings(user);
-    expect(group.getByRole("radio", { name: "게이지" })).toBeChecked();
+    expect(group.getByRole("radio", { name: "카드" })).toBeChecked();
 
     await user.click(group.getByRole("radio", { name: "표" }));
 
@@ -72,7 +72,7 @@ describe("classic 설정 패널 보기 방식", () => {
     expect(latestCard()).not.toBeInTheDocument();
     expect(localStorage.getItem(STORAGE_KEY)).toBe("bar");
 
-    await chooseView(user, "게이지");
+    await chooseView(user, "카드");
 
     expect(latestCard()).toBeInTheDocument();
     expect(topBar()).not.toBeInTheDocument();

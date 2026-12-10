@@ -24,10 +24,10 @@ const THEME_OPTIONS: Option<UITheme>[] = [
   { value: "excel", label: "엑셀" },
 ];
 
-/** 보기 방식: 왼쪽이 게이지(classic 진행 상황 카드, excel 순위 그래프), 오른쪽이 상단바 */
+/** 보기 방식: 왼쪽이 게이지가 있는 쪽(classic 진행 상황 카드, excel 순위 그래프), 오른쪽이 상단바 */
 const VIEW_OPTIONS = {
   classic: [
-    { value: "card", label: "게이지" },
+    { value: "card", label: "카드" },
     { value: "bar", label: "표" },
   ] as Option<ProgressView>[],
   excel: [
@@ -93,7 +93,7 @@ function ChoiceRow<T extends string>({
           <RadioGroupPrimitive.Item
             key={option.value}
             value={option.value}
-            className={`w-12 py-0.5 text-sm text-center whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 ${isExcel
+            className={`w-10 py-0.5 text-sm text-center whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 ${isExcel
               ? "rounded-sm focus-visible:ring-[#217346] data-[state=checked]:bg-white data-[state=checked]:text-[#217346] data-[state=checked]:font-bold data-[state=checked]:shadow-sm data-[state=unchecked]:text-gray-600 data-[state=unchecked]:hover:bg-[#e1dfdd]"
               : "rounded-md focus-visible:ring-blue-600 data-[state=checked]:bg-white dark:data-[state=checked]:bg-zinc-900 data-[state=checked]:text-blue-600 dark:data-[state=checked]:text-blue-400 data-[state=checked]:font-semibold data-[state=checked]:shadow-sm data-[state=unchecked]:text-gray-500 dark:data-[state=unchecked]:text-zinc-300 data-[state=unchecked]:hover:text-gray-700 dark:data-[state=unchecked]:hover:text-zinc-200"
               }`}
@@ -179,7 +179,7 @@ export function SettingsButton({ theme, variant, onThemeChange, progressView, to
       {/* 설정 패널 */}
       {open && (
         <div
-          className={`absolute top-full right-0 mt-2 z-50 w-64 p-4 ${isExcel
+          className={`absolute top-full right-0 mt-2 z-50 w-60 p-4 ${isExcel
             ? "bg-white border border-gray-300 shadow-xl rounded-sm"
             : "bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-xl shadow-2xl"
             }`}
