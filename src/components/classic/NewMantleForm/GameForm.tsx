@@ -107,7 +107,7 @@ export const GameForm: React.FC<GameFormProps> = ({
         aria-hidden="true"
       />
       {/* 제출은 엔터(모바일은 키보드 "보내기"). 입력창 안 오른쪽에 힌트·포기 버튼. 가운데 정렬.
-          위 제목과 아래 진행 상황 카드 사이에서 폭이 차츰 넓어지게: 모바일 300px, PC 360px (둘 다 한글 11자) */}
+          위 제목과 아래 진행 상황 카드 사이에서 폭이 차츰 넓어지게: 모바일 300px, PC 360px */}
       <div className="relative mx-auto flex max-w-[300px] items-center sm:max-w-[360px]">
         <Input
           type="text"
@@ -117,7 +117,7 @@ export const GameForm: React.FC<GameFormProps> = ({
             onInputEdit?.();
           }}
           placeholder="단어 입력 후 엔터"
-          className={`w-full pr-[124px] sm:pr-[140px] ${inputStyle}`}
+          className={`w-full pr-[112px] sm:pr-[136px] ${inputStyle}`}
           disabled={isLoading || inputLocked}
           ref={inputRef}
           id={GAME_INPUT_ID}
@@ -126,7 +126,7 @@ export const GameForm: React.FC<GameFormProps> = ({
           autoCapitalize="none"
           autoCorrect="off"
         />
-        <div className="absolute right-1.5 flex items-center gap-1">
+        <div className="absolute right-1 flex items-center">
           {hintButton}
           {giveUpButton}
         </div>
