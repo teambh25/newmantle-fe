@@ -3,7 +3,7 @@
 
 ## 1. Context
 - 배경
-  - 다크 모드 요청. 할 일 메모: `docs/todo/dark-mode.md`
+  - 다크 모드 요청
 - 현황 (2026-11-30 확인)
   - `tailwind.config.ts`에 `darkMode: ["class"]`가 있고, `src/app/globals.css`의 `.dark` 아래에 다크 색 변수(`--background`, `--card`, `--border` 등)가 있다
   - `components/ui`(shadcn)는 의미 토큰(`bg-background`, `text-muted-foreground` 등)을 써서 변수만 바뀌면 같이 바뀐다
