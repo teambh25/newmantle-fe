@@ -31,8 +31,8 @@ export default function SubpageHeader({ title, icon, current }: SubpageHeaderPro
         >
           <ChevronLeft className="w-6 h-6" />
         </Link>
-        {icon && <span className="hidden sm:block text-blue-600 dark:text-blue-700">{icon}</span>}
-        <h1 className="text-lg sm:text-2xl font-bold text-blue-600 dark:text-blue-700 leading-none whitespace-nowrap">
+        {icon && <span className="hidden sm:block text-blue-600 dark:text-blue-400">{icon}</span>}
+        <h1 className="text-lg sm:text-2xl font-bold text-blue-600 dark:text-blue-400 leading-none whitespace-nowrap">
           {title}
         </h1>
       </div>

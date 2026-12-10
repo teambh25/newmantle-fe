@@ -91,7 +91,7 @@ export default function NicknameSetupModal() {
           <Button
             onClick={handleSubmit}
             disabled={!nickname || isDuplicate === true || isChecking || isSubmitting}
-            className="w-full bg-blue-600 dark:bg-blue-700 hover:bg-blue-700 dark:hover:bg-blue-800 font-semibold border border-input dark:border-transparent"
+            className="w-full bg-blue-600 hover:bg-blue-700 font-semibold border border-input dark:border-transparent"
           >
             {isSubmitting ? '저장 중...' : '시작하기'}
           </Button>
