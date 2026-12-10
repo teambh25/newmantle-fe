@@ -1,7 +1,7 @@
 'use client'
 
 import { createClient } from '@/utils/supabase/client'
-import { hasStoredSession } from '@/utils/sessionCheck'
+import { hasAuthCookie } from '@/utils/authHint'
 import { User } from '@supabase/supabase-js'
 import { useEffect, useMemo, useState } from 'react'
 
@@ -30,7 +30,7 @@ function fetchAuthInfo(supabase: ReturnType<typeof createClient>): Promise<AuthI
         inflight = (async (): Promise<AuthInfo> => {
             const { data: { user } } = await supabase.auth.getUser()
             // 세션이 정말 끝났으면 Supabase가 쿠키도 지운다. 남아 있으면 Auth 장애로 조회만 실패한 것으로 본다
-            if (!user) return { user: null, nickname: null, nicknameStatus: 'missing', signedOutUnknown: hasStoredSession() }
+            if (!user) return { user: null, nickname: null, nicknameStatus: 'missing', signedOutUnknown: hasAuthCookie(document.cookie) }
             const { data: profile, error } = await supabase.from('profiles').select('nickname').eq('id', user.id).single()
             // 프로필이 없으면 .single()이 PGRST116을 준다. 그 밖의 오류는 닉네임 유무를 모른다
             if (error && error.code !== 'PGRST116') return { user, nickname: null, nicknameStatus: 'unknown' }
