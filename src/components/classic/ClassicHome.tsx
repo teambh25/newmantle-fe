@@ -47,7 +47,7 @@ export default function ClassicHome({ theme, setTheme, ruleModal, inputTooltip }
         {/* 작은 화면(375px)에서 한 줄에 들어가도록 부제를 숨기고 간격을 줄인다 (docs/archive/ui/header/plan.md 1) */}
         <div className="w-full max-w-2xl flex flex-row items-center justify-between gap-2 mb-6 mt-2 sm:mt-0">
           <Link href="/" className="flex flex-row items-end justify-start space-x-3 whitespace-nowrap hover:opacity-80 transition-opacity">
-            <h1 className="text-2xl sm:text-3xl font-bold text-blue-600 dark:text-blue-400 leading-none">
+            <h1 className="text-2xl sm:text-3xl font-bold text-blue-600 dark:text-blue-700 leading-none">
               뉴맨틀
             </h1>
             <p className="hidden sm:block text-base sm:text-lg text-gray-600 dark:text-zinc-300 leading-none pb-0.5">

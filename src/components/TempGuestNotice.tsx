@@ -13,7 +13,7 @@ export default function TempGuestNotice() {
   if (!tempGuest) return null;
   if (loginAvailable) {
     return (
-      <div role="status" aria-label="로그인 가능" className={`${BAR} bg-blue-600`}>
+      <div role="status" aria-label="로그인 가능" className={`${BAR} bg-blue-600 dark:bg-blue-700`}>
         로그인 되었습니다. 새로고침해 주세요.
       </div>
     );

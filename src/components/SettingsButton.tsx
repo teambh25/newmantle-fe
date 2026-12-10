@@ -139,7 +139,7 @@ export function SettingsButton({ theme, variant, onThemeChange, progressView, to
           title={displayName ?? undefined}
           className={`w-8 h-8 flex items-center justify-center text-sm font-bold rounded-full transition-colors ${isExcel
             ? "!rounded-full bg-white text-[#217346] hover:bg-[#e1dfdd]"
-            : "bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600"
+            : "bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-800"
             }`}
         >
           {initial}

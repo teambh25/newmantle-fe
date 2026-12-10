@@ -200,11 +200,11 @@ const ProgressCard: React.FC<ProgressCardProps> = ({ latest, best, end, error = 
           aria-valuemax={100}
           aria-valuenow={solved ? 100 : Math.round(fill * 1000) / 10}
           aria-valuetext={solved ? "정답" : best === null ? "기록 없음" : `최고 ${best}위`}
-          className="absolute top-1/2 left-0 h-2 -translate-y-1/2 overflow-hidden rounded-full bg-gray-200 dark:bg-zinc-700"
+          className="absolute top-1/2 left-0 h-2 -translate-y-1/2 overflow-hidden rounded-full bg-gray-200 dark:bg-zinc-800"
           style={{ width: pct(BAR_END) }}
         >
           {/* 채움: 최고 순위까지 파랑 한 색 */}
-          <div className="absolute inset-y-0 left-0 bg-blue-600" style={{ width: pct(fill / BAR_END) }} />
+          <div className="absolute inset-y-0 left-0 bg-blue-600 dark:bg-blue-700" style={{ width: pct(fill / BAR_END) }} />
           {/* 단계 경계 금 */}
           {BOUNDARIES.map((t) => (
             <div
@@ -232,7 +232,7 @@ const ProgressCard: React.FC<ProgressCardProps> = ({ latest, best, end, error = 
         <span
           role="img"
           aria-label={end === "solved" ? "정답" : end === "givenUp" ? "포기" : "정답 자리"}
-          className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 ${end === "solved" ? "text-blue-600 dark:text-blue-400" : "text-gray-400 dark:text-zinc-400"}`}
+          className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 ${end === "solved" ? "text-blue-600 dark:text-blue-700" : "text-gray-400 dark:text-zinc-400"}`}
           style={{ left: pct(TRACK_END_POSITION) }}
         >
           {end === "givenUp" ? <X className="h-5 w-5" aria-hidden="true" /> : <PartyPopper className="h-5 w-5" aria-hidden="true" />}
