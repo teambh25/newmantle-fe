@@ -138,6 +138,7 @@ export function SettingsButton({ theme, variant, onThemeChange, progressView, to
   const rowLabelClass = `text-sm ${isExcel ? "font-bold" : "font-semibold"}`;
   const { user, displayName, isLoading, signOut } = useAuthUser();
   // 닉네임 첫 글자. 닉네임 버튼 동그라미에 들어간다. 로그인했는데 닉네임 조회가 실패했으면 ?
+  const hasChoiceRows = Boolean(onThemeChange || progressView || showShareLink);
   const initial = displayName ? Array.from(displayName)[0]?.toUpperCase() ?? "" : "?";
 
   return (
@@ -183,7 +184,7 @@ export function SettingsButton({ theme, variant, onThemeChange, progressView, to
             : "bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-xl shadow-2xl"
             }`}
         >
-          {/* 로그인했을 때 맨 위에 닉네임. 구분선은 이 아래에만 두고 나머지 줄은 같은 간격 */}
+          {/* 로그인했을 때 맨 위에 닉네임. 아래에 구분선 */}
           {user && (
             <div className={`flex items-center gap-2 p-2 pb-3 mb-2 border-b text-sm font-bold ${isExcel ? "border-gray-200 text-[#217346]" : "border-gray-100 dark:border-zinc-800 text-gray-900 dark:text-zinc-200"}`}>
               <User size={16} className="shrink-0" />
@@ -191,36 +192,41 @@ export function SettingsButton({ theme, variant, onThemeChange, progressView, to
             </div>
           )}
 
-          {onThemeChange && (
-            <ChoiceRow
-              icon={Palette}
-              label="테마"
-              value={theme}
-              options={THEME_OPTIONS}
-              onChange={(v) => {
-                onThemeChange(v);
-                setOpen(false);
-              }}
-              isExcel={isExcel}
-            />
-          )}
+          {/* 고르는 줄(두 칸 버튼)과 눌러서 옮겨 가는 메뉴 줄은 하는 일이 달라 선으로 나눈다. 하위 페이지에는 고르는 줄이 없다 */}
+          {hasChoiceRows && (
+            <div className={`pb-2 mb-2 border-b ${isExcel ? "border-gray-200" : "border-gray-100 dark:border-zinc-800"}`}>
+              {onThemeChange && (
+                <ChoiceRow
+                  icon={Palette}
+                  label="테마"
+                  value={theme}
+                  options={THEME_OPTIONS}
+                  onChange={(v) => {
+                    onThemeChange(v);
+                    setOpen(false);
+                  }}
+                  isExcel={isExcel}
+                />
+              )}
 
-          {progressView && (
-            <ChoiceRow<ProgressView | ExcelProgressView>
-              icon={LayoutPanelTop}
-              label="보기 방식"
-              value={progressView.view}
-              options={VIEW_OPTIONS[isExcel ? "excel" : "classic"]}
-              onChange={(v) => {
-                progressView.onChange(v);
-                // 고르면 바로 게임 화면에서 바뀐 걸 보도록 닫는다
-                setOpen(false);
-              }}
-              isExcel={isExcel}
-            />
-          )}
+              {progressView && (
+                <ChoiceRow<ProgressView | ExcelProgressView>
+                  icon={LayoutPanelTop}
+                  label="보기 방식"
+                  value={progressView.view}
+                  options={VIEW_OPTIONS[isExcel ? "excel" : "classic"]}
+                  onChange={(v) => {
+                    progressView.onChange(v);
+                    // 고르면 바로 게임 화면에서 바뀐 걸 보도록 닫는다
+                    setOpen(false);
+                  }}
+                  isExcel={isExcel}
+                />
+              )}
 
-          {showShareLink && <ShareLinkRow isExcel={isExcel} />}
+              {showShareLink && <ShareLinkRow isExcel={isExcel} />}
+            </div>
+          )}
 
           <Link href="/notices" onClick={() => setOpen(false)} className={rowClass}>
             <Megaphone size={16} />
