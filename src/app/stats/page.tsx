@@ -81,7 +81,7 @@ export default function StatsPage() {
           ) : error ? (
             // 게스트는 오류가 아니라 안내라서 회색, 조회 실패만 빨간색
             <div
-              className={`p-4 rounded-md text-center border ${
+              className={`w-full max-w-sm mx-auto p-4 rounded-md text-center border ${
                 needsLogin
                   ? "bg-gray-50 text-gray-700 border-gray-200 dark:bg-zinc-800/60 dark:text-zinc-200 dark:border-zinc-700"
                   : "bg-red-50 text-red-700 border-red-100 dark:bg-red-950/40 dark:text-red-300 dark:border-red-900"
