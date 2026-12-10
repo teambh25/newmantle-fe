@@ -27,6 +27,8 @@ interface GameFormProps {
   inputLocked?: boolean;
 }
 
+const DIVIDER = "w-px h-5 bg-gray-200 dark:bg-zinc-700 mx-1";
+
 export const GameForm: React.FC<GameFormProps> = ({
   submitAction,
   gameCompleted,
@@ -117,7 +119,7 @@ export const GameForm: React.FC<GameFormProps> = ({
             onInputEdit?.();
           }}
           placeholder="단어 입력 후 엔터"
-          className={`w-full pr-[112px] sm:pr-[136px] ${inputStyle}`}
+          className={`w-full pr-[130px] sm:pr-[154px] ${inputStyle}`}
           disabled={isLoading || inputLocked}
           ref={inputRef}
           id={GAME_INPUT_ID}
@@ -126,8 +128,11 @@ export const GameForm: React.FC<GameFormProps> = ({
           autoCapitalize="none"
           autoCorrect="off"
         />
+        {/* 구분선: 입력 글씨와 버튼 묶음 사이, 힌트와 포기 사이 (잘못 누르지 않게 칸을 나눔) */}
         <div className="absolute right-1 flex items-center">
+          <div className={DIVIDER} aria-hidden="true" />
           {hintButton}
+          <div className={DIVIDER} aria-hidden="true" />
           {giveUpButton}
         </div>
         {/* 화면에 안 보이는 제출 버튼: 폼에 글자 입력칸이 둘(위 숨은 입력칸 포함)이라, 제출 버튼이 없으면 엔터로 제출되지 않는다 */}
