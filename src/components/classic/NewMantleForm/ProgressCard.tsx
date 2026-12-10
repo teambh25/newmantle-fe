@@ -272,7 +272,7 @@ const ProgressCard: React.FC<ProgressCardProps> = ({ latest, best, end, error = 
                 style={{ left: `clamp(7px, ${p * 100}%, calc(100% - 7px))` }}
               />
               <span
-                className="absolute -top-[3px] h-0 w-0 -translate-x-1/2 border-x-[4px] border-b-[4px] border-x-transparent border-b-white"
+                className="absolute -top-[3px] h-0 w-0 -translate-x-1/2 border-x-[4px] border-b-[4px] border-x-transparent border-b-white dark:border-b-background"
                 style={{ left: `clamp(7px, ${p * 100}%, calc(100% - 7px))` }}
               />
             </div>
