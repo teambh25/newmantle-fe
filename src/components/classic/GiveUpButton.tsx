@@ -46,13 +46,11 @@ const GiveUpButton: React.FC<GiveUpButtonProps> = ({
         disabled={disabled}
         variant="ghost"
         size="sm"
-        title="포기"
-        className="h-8 px-1.5 gap-0.5 sm:w-8 sm:px-0 text-xs text-gray-900 dark:text-zinc-200"
+        className="h-7 px-1.5 sm:px-2 gap-0.5 sm:gap-1 rounded-md bg-gray-100 hover:bg-gray-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-xs sm:text-[13px] text-gray-900 dark:text-zinc-200"
         aria-label="포기"
       >
-        <Flag className="w-3.5 h-3.5 sm:w-[18px] sm:h-[18px]" />
-        {/* PC는 아이콘만 (이름은 aria-label, 마우스를 올리면 title) */}
-        <span className="sm:hidden">포기</span>
+        <Flag className="w-3.5 h-3.5" />
+        포기
       </Button>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>

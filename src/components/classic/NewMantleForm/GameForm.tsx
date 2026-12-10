@@ -1,8 +1,6 @@
 import React, { useEffect } from "react";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { useGameForm } from "@/hooks/useGameForm";
-import { CornerDownLeft } from "lucide-react";
 
 /** 게임 입력창. 첫 방문 모달이 닫힌 뒤 포커스를 옮길 때 쓴다 */
 export const GAME_INPUT_ID = "game-input";
@@ -108,7 +106,7 @@ export const GameForm: React.FC<GameFormProps> = ({
         style={{ position: "absolute", width: 0, height: 0, opacity: 0 }}
         aria-hidden="true"
       />
-      {/* 제출은 엔터. 입력창 안에 힌트·포기 버튼: 모바일은 오른쪽에 아이콘 + 글씨, PC는 왼쪽에 아이콘만(구분선 뒤에 글씨)이고 PC만 오른쪽에 제출(엔터) 아이콘. 가운데 정렬.
+      {/* 제출은 엔터(모바일은 키보드 "보내기"). 입력창 안 오른쪽에 힌트·포기 버튼. 가운데 정렬.
           위 제목과 아래 진행 상황 카드 사이에서 폭이 차츰 넓어지게: 모바일 300px, PC 360px (둘 다 한글 11자) */}
       <div className="relative mx-auto flex max-w-[300px] items-center sm:max-w-[360px]">
         <Input
@@ -119,7 +117,7 @@ export const GameForm: React.FC<GameFormProps> = ({
             onInputEdit?.();
           }}
           placeholder="단어 입력 후 엔터"
-          className={`w-full pr-[112px] sm:pl-[84px] sm:pr-[44px] ${inputStyle}`}
+          className={`w-full pr-[124px] sm:pr-[140px] ${inputStyle}`}
           disabled={isLoading || inputLocked}
           ref={inputRef}
           id={GAME_INPUT_ID}
@@ -128,31 +126,19 @@ export const GameForm: React.FC<GameFormProps> = ({
           autoCapitalize="none"
           autoCorrect="off"
         />
-        <div className="absolute right-1 sm:right-auto sm:left-1 flex items-center">
+        <div className="absolute right-1.5 flex items-center gap-1">
           {hintButton}
           {giveUpButton}
-          <div className="hidden sm:block w-px h-5 bg-gray-200 dark:bg-zinc-700 mx-1" aria-hidden="true" />
         </div>
-        {/* 엔터 아이콘은 PC만. 모바일은 키보드 "보내기"로 제출 (docs/archive/ui/input/plan.md 1) */}
-        <div className="absolute right-1 hidden sm:flex items-center">
-          <Button
-            type="submit"
-            disabled={isLoading || inputLocked}
-            aria-label="제출"
-            variant="ghost"
-            size="icon"
-            className="hidden sm:inline-flex sm:w-8 sm:h-8 text-gray-900 dark:text-zinc-200"
-          >
-            <CornerDownLeft className="w-[18px] h-[18px]" />
-          </Button>
-        </div>
+        {/* 화면에 안 보이는 제출 버튼: 폼에 글자 입력칸이 둘(위 숨은 입력칸 포함)이라, 제출 버튼이 없으면 엔터로 제출되지 않는다 */}
+        <button type="submit" className="hidden" disabled={isLoading || inputLocked} aria-label="제출" />
         {/* 첫 입력 유도 말풍선: 누르면 입력창으로 포커스, 첫 단어를 제출하면 닫힘 (docs/archive/ui/input/plan.md 2) */}
         {showInputTooltip && (
           <button
             type="button"
             aria-label="입력 안내"
             onClick={() => inputRef.current?.focus()}
-            className="absolute top-full left-3 sm:left-[80px] mt-2 bg-white dark:bg-card text-gray-700 dark:text-zinc-200 text-xs rounded-md px-2 py-1.5 whitespace-nowrap leading-tight shadow-md border border-gray-200 dark:border-zinc-700/50 z-10"
+            className="absolute top-full left-3 mt-2 bg-white dark:bg-card text-gray-700 dark:text-zinc-200 text-xs rounded-md px-2 py-1.5 whitespace-nowrap leading-tight shadow-md border border-gray-200 dark:border-zinc-700/50 z-10"
           >
             아무 단어나 입력해보세요 ✍️
             <span className="absolute -top-1 left-4 w-2 h-2 bg-white dark:bg-card border-l border-t border-gray-200 dark:border-zinc-700/50 rotate-45" />
