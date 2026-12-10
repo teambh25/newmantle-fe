@@ -5,7 +5,7 @@ import WordTable, { VISIBLE_HISTORY_COUNT } from "./WordTable";
 import ProgressCard from "./ProgressCard";
 import TopBar from "./TopBar";
 import type { useProgressView } from "@/hooks/useProgressView";
-import { GameForm } from "./GameForm";
+import { GameForm, focusGameInput } from "./GameForm";
 import { FeedbackDialog, ResultDialog, ResultStrip } from "./GameResult";
 import { REQUEST_ERROR_MESSAGES, useGameScreen } from "@/hooks/useGameScreen";
 import { useShareLink } from "@/hooks/useShareLink";
@@ -137,7 +137,11 @@ export default function NewMantleForm({
           }
           hintButton={
             <HintButton
-              onHintRequest={startRequest(gameLogic.requestHint)}
+              onHintRequest={() => {
+                // 누르는 동작 안에서 입력창에 커서: 모바일 키보드가 올라와 바로 이어서 입력한다
+                focusGameInput();
+                startRequest(gameLogic.requestHint)();
+              }}
               disabled={
                 gameLogic.hintDisabled ||
                 gameLogic.gameCompleted ||
@@ -158,6 +162,7 @@ export default function NewMantleForm({
               }
               onInitialConsonantHint={startRequest(gameLogic.requestInitialConsonantHint)}
               initialConsonantHintUsed={gameLogic.initialConsonantHintUsed}
+              onReturnToGame={focusGameInput}
             />
           }
         />

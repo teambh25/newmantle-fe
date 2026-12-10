@@ -4,6 +4,8 @@ import { useGameForm } from "@/hooks/useGameForm";
 
 /** 게임 입력창. 첫 방문 모달이 닫힌 뒤 포커스를 옮길 때 쓴다 */
 export const GAME_INPUT_ID = "game-input";
+/** 입력창에 커서를 둔다. 모바일 키보드를 올리려면 누르는 동작 처리 안에서 불러야 한다 (iOS) */
+export const focusGameInput = () => document.getElementById(GAME_INPUT_ID)?.focus();
 
 
 interface GameFormProps {
