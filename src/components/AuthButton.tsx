@@ -66,7 +66,7 @@ export default function AuthButton({ hideTooltip = false, tooltipAlign = 'center
                 href="/login"
                 aria-describedby={spotlightVisible ? SPOTLIGHT_TOOLTIP_ID : undefined}
                 {...(spotlightVisible ? { [SPOTLIGHT_ATTR]: '' } : {})}
-                className={`text-sm px-3 py-1.5 ${LOGIN_STYLE[variant]} transition font-semibold whitespace-nowrap ${spotlightVisible ? 'relative z-[60] pointer-events-auto ring-2 ring-white shadow-[0_0_18px_6px_rgba(147,197,253,0.75)]' : ''}`}
+                className={`text-sm px-3 py-1.5 ${LOGIN_STYLE[variant]} transition font-semibold whitespace-nowrap ${spotlightVisible ? 'relative z-[60] pointer-events-auto shadow-[0_0_18px_6px_rgba(147,197,253,0.75)] dark:shadow-[0_0_14px_4px_rgba(147,197,253,0.4)]' : ''}`}
             >
                 로그인
             </a>
