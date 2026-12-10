@@ -109,6 +109,8 @@ export const GameForm: React.FC<GameFormProps> = ({
         ref={dummyInputRef}
         style={{ position: "absolute", width: 0, height: 0, opacity: 0 }}
         aria-hidden="true"
+        // 코드로만 커서를 옮긴다. Tab으로 오면 커서가 사라진 것처럼 보인다
+        tabIndex={-1}
       />
       {/* 제출은 엔터(모바일은 키보드 "보내기"). 입력창 안 오른쪽에 힌트·포기 버튼. 가운데 정렬.
           위 제목과 아래 진행 상황 카드 사이에서 폭이 차츰 넓어지게: 모바일 300px, PC 360px */}
