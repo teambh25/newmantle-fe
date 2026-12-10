@@ -81,7 +81,7 @@ export default function AuthButton({ hideTooltip = false, tooltipAlign = 'center
             )}
             {tooltipVisible && (
                 <div
-                    className={`absolute top-full mt-1.5 ${tooltipAlign === 'end' ? 'right-0' : ''} bg-white dark:bg-card text-gray-700 dark:text-zinc-200 text-xs rounded-md px-2 py-1.5 whitespace-nowrap leading-tight text-center shadow-md border border-gray-200 dark:border-zinc-700/50 z-[9999] cursor-pointer`}
+                    className={`absolute top-full mt-1.5 ${tooltipAlign === 'end' ? 'right-0' : ''} bg-white dark:bg-card text-gray-700 dark:text-zinc-200 text-xs rounded-md px-2 py-1.5 whitespace-nowrap leading-tight text-center shadow-md border border-gray-200 dark:border-zinc-700/50 z-40 cursor-pointer`}
                     onClick={dismissTooltip}
                 >
                     <button
