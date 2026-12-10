@@ -116,7 +116,7 @@ export function SettingsButton({ theme, variant, onThemeChange, progressView, to
     setOpen((v) => !v);
     if (tooltip?.show) tooltip.onDismiss();
   };
-  const rowClass = `w-full flex items-center gap-2 ${ROW_HEIGHT} rounded-md transition-colors hover:bg-gray-50 dark:hover:bg-zinc-800/50 ${isExcel ? "text-[#217346]" : "text-gray-600 dark:text-zinc-300"}`;
+  const rowClass = `w-full flex items-center gap-2 ${ROW_HEIGHT} rounded-md transition-colors hover:bg-gray-50 dark:hover:bg-zinc-800 ${isExcel ? "text-[#217346]" : "text-gray-600 dark:text-zinc-300"}`;
   const rowLabelClass = `text-sm ${isExcel ? "font-bold" : "font-semibold"}`;
   const { user, displayName, isLoading, signOut } = useAuthUser();
   // 닉네임 첫 글자. 닉네임 버튼 동그라미에 들어간다. 로그인했는데 닉네임 조회가 실패했으면 ?
@@ -163,13 +163,13 @@ export function SettingsButton({ theme, variant, onThemeChange, progressView, to
         <div
           className={`absolute top-full right-0 mt-2 z-50 w-56 p-3 ${isExcel
             ? "bg-white border border-gray-300 shadow-xl rounded-sm"
-            : "bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-xl shadow-2xl"
+            : "bg-white dark:bg-card border border-gray-200 dark:border-zinc-700 rounded-xl shadow-2xl dark:shadow-[0_0_0_1px_rgba(255,255,255,0.04),0_24px_60px_rgba(0,0,0,0.7)]"
             }`}
         >
           {/* 로그인했을 때 맨 위에 닉네임, 같은 줄 오른쪽 끝에 작은 글자 로그아웃. 메뉴 줄처럼 생기지 않아 피드백 남기기 등과 헷갈려 잘못 누르지 않는다.
               회원 탈퇴 진입점도 이 계정 줄에 붙인다 */}
           {user && (
-            <div className={`flex items-center justify-between gap-2 ${ROW_HEIGHT} pb-2 mb-2 box-content border-b ${isExcel ? "border-gray-200" : "border-gray-100 dark:border-zinc-800"}`}>
+            <div className={`flex items-center justify-between gap-2 ${ROW_HEIGHT} pb-2 mb-2 box-content border-b ${isExcel ? "border-gray-200" : "border-gray-100 dark:border-zinc-700/50"}`}>
               <div className={`flex items-center gap-2 min-w-0 text-sm font-bold ${isExcel ? "text-[#217346]" : "text-gray-900 dark:text-zinc-200"}`}>
                 <User size={16} className="shrink-0" />
                 <span className="truncate">{displayName ? `${displayName}님` : "닉네임을 불러오지 못했어요"}</span>
@@ -185,7 +185,7 @@ export function SettingsButton({ theme, variant, onThemeChange, progressView, to
 
           {/* 고르는 줄(두 칸 버튼)과 눌러서 옮겨 가는 메뉴 줄은 하는 일이 달라 선으로 나눈다. 하위 페이지에는 고르는 줄이 없다 */}
           {hasChoiceRows && (
-            <div className={`pb-2 mb-2 border-b ${isExcel ? "border-gray-200" : "border-gray-100 dark:border-zinc-800"}`}>
+            <div className={`pb-2 mb-2 border-b ${isExcel ? "border-gray-200" : "border-gray-100 dark:border-zinc-700/50"}`}>
               {onThemeChange && (
                 <ChoiceRow
                   icon={Palette}

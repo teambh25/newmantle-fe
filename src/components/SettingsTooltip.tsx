@@ -3,7 +3,7 @@ import { X } from "lucide-react";
 import { useAutoDismiss } from "@/hooks/useAutoDismiss";
 
 const BODY_STYLE = {
-  classic: "rounded-md border border-gray-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-gray-700 dark:text-zinc-200 shadow-md",
+  classic: "rounded-md border border-gray-200 dark:border-zinc-700/50 bg-white dark:bg-card text-gray-700 dark:text-zinc-200 shadow-md",
   excel: "rounded-sm border border-[#d4d4d4] bg-white text-[#333] shadow-md",
 } as const;
 
@@ -23,7 +23,7 @@ export default function SettingsTooltip({
   useAutoDismiss(true, onDismiss);
 
   return (
-    <div className="absolute top-full right-0 mt-2 z-[9999]">
+    <div className="absolute top-full right-0 mt-2 z-40">
       <button
         type="button"
         aria-label="설정 안내"
@@ -45,8 +45,8 @@ export default function SettingsTooltip({
       {/* 꼬리: 위 설정 버튼(폭 32px) 가운데를 가리킨다 */}
       <div
         aria-hidden="true"
-        className={`absolute -top-1 right-3 w-2 h-2 rotate-45 bg-white dark:bg-zinc-900 border-l border-t ${
-          variant === "excel" ? "border-[#d4d4d4]" : "border-gray-200 dark:border-zinc-800"
+        className={`absolute -top-1 right-3 w-2 h-2 rotate-45 bg-white dark:bg-card border-l border-t ${
+          variant === "excel" ? "border-[#d4d4d4]" : "border-gray-200 dark:border-zinc-700/50"
         }`}
       />
     </div>

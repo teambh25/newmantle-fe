@@ -8,7 +8,7 @@ export default function NotificationFeed() {
       {sortNotifications(notifications).map((notification) => (
         <article
           key={notification.id}
-          className="border border-gray-200 dark:border-zinc-800 rounded-lg p-4 bg-white dark:bg-zinc-900"
+          className="border border-gray-200 dark:border-zinc-700/50 rounded-lg p-4 bg-white dark:bg-card"
         >
           <div className="flex items-center gap-2 mb-2">
             <span

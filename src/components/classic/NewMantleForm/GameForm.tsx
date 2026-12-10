@@ -149,10 +149,10 @@ export const GameForm: React.FC<GameFormProps> = ({
             type="button"
             aria-label="입력 안내"
             onClick={() => inputRef.current?.focus()}
-            className="absolute top-full left-3 mt-2 bg-white dark:bg-zinc-900 text-gray-700 dark:text-zinc-200 text-xs rounded-md px-2 py-1.5 whitespace-nowrap leading-tight shadow-md border border-gray-200 dark:border-zinc-800 z-10"
+            className="absolute top-full left-3 mt-2 bg-white dark:bg-card text-gray-700 dark:text-zinc-200 text-xs rounded-md px-2 py-1.5 whitespace-nowrap leading-tight shadow-md border border-gray-200 dark:border-zinc-700/50 z-10"
           >
             아무 단어나 입력해보세요 ✍️
-            <span className="absolute -top-1 left-4 w-2 h-2 bg-white dark:bg-zinc-900 border-l border-t border-gray-200 dark:border-zinc-800 rotate-45" />
+            <span className="absolute -top-1 left-4 w-2 h-2 bg-white dark:bg-card border-l border-t border-gray-200 dark:border-zinc-700/50 rotate-45" />
           </button>
         )}
       </div>

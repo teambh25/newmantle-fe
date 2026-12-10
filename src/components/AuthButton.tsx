@@ -73,15 +73,15 @@ export default function AuthButton({ hideTooltip = false, tooltipAlign = 'center
             {spotlightVisible && (
                 <div
                     id={SPOTLIGHT_TOOLTIP_ID}
-                    className={`absolute top-full mt-2.5 ${tooltipAlign === 'end' ? 'right-0' : ''} bg-white dark:bg-zinc-900 text-gray-800 dark:text-zinc-100 text-xs sm:text-sm font-medium rounded-md px-2.5 py-1.5 whitespace-nowrap leading-tight shadow-lg z-[9999]`}
+                    className={`absolute top-full mt-2.5 ${tooltipAlign === 'end' ? 'right-0' : ''} bg-white dark:bg-card text-gray-800 dark:text-zinc-100 text-xs sm:text-sm font-medium rounded-md px-2.5 py-1.5 whitespace-nowrap leading-tight shadow-lg z-[9999]`}
                 >
                     로그인해서 오늘의 플레이 기록을 저장하세요!
-                    <div className={`absolute -top-1 ${tooltipAlign === 'end' ? 'right-6' : 'left-1/2 -translate-x-1/2'} w-2 h-2 bg-white dark:bg-zinc-900 rotate-45`} />
+                    <div className={`absolute -top-1 ${tooltipAlign === 'end' ? 'right-6' : 'left-1/2 -translate-x-1/2'} w-2 h-2 bg-white dark:bg-card rotate-45`} />
                 </div>
             )}
             {tooltipVisible && (
                 <div
-                    className={`absolute top-full mt-1.5 ${tooltipAlign === 'end' ? 'right-0' : ''} bg-white dark:bg-zinc-900 text-gray-700 dark:text-zinc-200 text-xs rounded-md px-2 py-1.5 whitespace-nowrap leading-tight text-center shadow-md border border-gray-200 dark:border-zinc-800 z-[9999] cursor-pointer`}
+                    className={`absolute top-full mt-1.5 ${tooltipAlign === 'end' ? 'right-0' : ''} bg-white dark:bg-card text-gray-700 dark:text-zinc-200 text-xs rounded-md px-2 py-1.5 whitespace-nowrap leading-tight text-center shadow-md border border-gray-200 dark:border-zinc-700/50 z-[9999] cursor-pointer`}
                     onClick={dismissTooltip}
                 >
                     <button
@@ -92,7 +92,7 @@ export default function AuthButton({ hideTooltip = false, tooltipAlign = 'center
                         <X size={10} />
                     </button>
                     비로그인은<br />기록이 날아가요 😲
-                    <div className={`absolute -top-1 ${tooltipAlign === 'end' ? 'right-6' : 'left-1/2 -translate-x-1/2'} w-2 h-2 bg-white dark:bg-zinc-900 border-l border-t border-gray-200 dark:border-zinc-800 rotate-45`} />
+                    <div className={`absolute -top-1 ${tooltipAlign === 'end' ? 'right-6' : 'left-1/2 -translate-x-1/2'} w-2 h-2 bg-white dark:bg-card border-l border-t border-gray-200 dark:border-zinc-700/50 rotate-45`} />
                 </div>
             )}
         </div>
