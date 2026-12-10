@@ -61,7 +61,7 @@ interface SettingsButtonProps {
 /** 패널 안 모든 줄의 높이. 두 칸 버튼 줄과 메뉴 줄 사이가 같아 보이게 하나로 맞춘다 */
 const ROW_HEIGHT = "h-10 px-2";
 
-/** 이름과 두 칸 고르기를 한 줄에. 아이콘·글씨·여백은 아래 메뉴 줄과 같게 */
+/** 이름과 두 칸 고르기를 한 줄에. 아이콘·글씨·여백은 아래 메뉴 줄과 같게. 칸 폭은 글자 길이와 상관없이 같게 해 줄마다 버튼 시작이 맞는다 */
 function ChoiceRow<T extends string>({
   icon: Icon,
   label,
@@ -93,7 +93,7 @@ function ChoiceRow<T extends string>({
           <RadioGroupPrimitive.Item
             key={option.value}
             value={option.value}
-            className={`px-3 py-0.5 text-sm whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 ${isExcel
+            className={`w-12 py-0.5 text-sm text-center whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 ${isExcel
               ? "rounded-sm focus-visible:ring-[#217346] data-[state=checked]:bg-white data-[state=checked]:text-[#217346] data-[state=checked]:font-bold data-[state=checked]:shadow-sm data-[state=unchecked]:text-gray-600 data-[state=unchecked]:hover:bg-[#e1dfdd]"
               : "rounded-md focus-visible:ring-blue-600 data-[state=checked]:bg-white dark:data-[state=checked]:bg-zinc-900 data-[state=checked]:text-blue-600 dark:data-[state=checked]:text-blue-400 data-[state=checked]:font-semibold data-[state=checked]:shadow-sm data-[state=unchecked]:text-gray-500 dark:data-[state=unchecked]:text-zinc-300 data-[state=unchecked]:hover:text-gray-700 dark:data-[state=unchecked]:hover:text-zinc-200"
               }`}

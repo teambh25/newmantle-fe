@@ -2,6 +2,7 @@
 
 import { createClient } from '@/utils/supabase/client'
 import { hasAuthCookie } from '@/utils/authHint'
+import { SESSION_WAIT_MS } from '@/utils/sessionCheck'
 import { User } from '@supabase/supabase-js'
 import { useEffect, useMemo, useState } from 'react'
 
@@ -68,8 +69,17 @@ export function useAuthUser() {
 
     useEffect(() => {
         let cancelled = false
+        let waitTimer: ReturnType<typeof setTimeout> | undefined
         if (!cached) {
+            // 세션 확인(토큰 갱신)이 멈추면 조회가 끝나지 않아 닉네임 자리만 빈 채 설정을 열 수 없다.
+            // 게임 요청이 회원에게 묻는 때와 같이 장애로 보고 ⚙를 보인다. 조회가 늦게라도 끝나면 그 결과로 바꾼다
+            waitTimer = setTimeout(() => {
+                if (cancelled) return
+                setSignedOutUnknown(hasAuthCookie(document.cookie))
+                setIsLoading(false)
+            }, SESSION_WAIT_MS)
             fetchAuthInfo(supabase).then((info) => {
+                clearTimeout(waitTimer)
                 if (cancelled) return
                 setUser(info.user)
                 setNickname(info.nickname)
@@ -85,6 +95,7 @@ export function useAuthUser() {
         nicknameListeners.add(onSaved)
         return () => {
             cancelled = true
+            clearTimeout(waitTimer)
             nicknameListeners.delete(onSaved)
         }
     }, [supabase])

@@ -1,7 +1,9 @@
 // 페이지를 옮겨도(다시 마운트) 받아온 로그인 정보로 바로 보이고, 쓸데없이 다시 로딩하지 않는다
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { notifyNicknameSaved, useAuthUser } from "./useAuthUser";
+import { SESSION_WAIT_MS } from "@/utils/sessionCheck";
+import { fakeTimeouts } from "@/test/clock";
 
 const USER = { id: "user-1", email: "someone@example.com" };
 
@@ -93,4 +95,23 @@ it("로그인했고 닉네임 조회가 실패한 상태 → 표시 이름이 �
 
   expect(seen.user).not.toBeNull();
   expect(seen.displayName).toBeNull();
+});
+
+it("세션 쿠키가 있고 로그인 정보 조회가 끝나지 않는 상태 → 게임 요청이 세션 확인을 기다리는 시간이 지남 → 로딩이 끝나고 로그인 정보를 못 가져온 장애로 본다. 그 뒤 조회가 끝나면 닉네임이 생긴다", async () => {
+  fakeTimeouts();
+  document.cookie = "sb-test-auth-token=base64-session; path=/";
+  let finish: (value: unknown) => void = () => {};
+  supa.getUser.mockReturnValueOnce(new Promise((resolve) => (finish = resolve)));
+  const { result } = renderHook(() => useAuthUser());
+
+  act(() => vi.advanceTimersByTime(SESSION_WAIT_MS - 1));
+  expect(result.current.isLoading).toBe(true);
+  act(() => vi.advanceTimersByTime(1));
+  expect(result.current.isLoading).toBe(false);
+  expect(result.current.user).toBeNull();
+  expect(result.current.signedOutUnknown).toBe(true);
+
+  finish({ data: { user: USER } });
+  await waitFor(() => expect(result.current.displayName).toBe("닉"));
+  expect(result.current.signedOutUnknown).toBe(false);
 });
