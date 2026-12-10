@@ -93,7 +93,7 @@ function ChoiceRow<T extends string>({
           <RadioGroupPrimitive.Item
             key={option.value}
             value={option.value}
-            className={`w-10 py-0.5 text-sm text-center whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 ${isExcel
+            className={`w-11 py-0.5 text-sm text-center whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 ${isExcel
               ? "rounded-sm focus-visible:ring-[#217346] data-[state=checked]:bg-white data-[state=checked]:text-[#217346] data-[state=checked]:font-bold data-[state=checked]:shadow-sm data-[state=unchecked]:text-gray-600 data-[state=unchecked]:hover:bg-[#e1dfdd]"
               : "rounded-md focus-visible:ring-blue-600 data-[state=checked]:bg-white dark:data-[state=checked]:bg-zinc-900 data-[state=checked]:text-blue-600 dark:data-[state=checked]:text-blue-400 data-[state=checked]:font-semibold data-[state=checked]:shadow-sm data-[state=unchecked]:text-gray-500 dark:data-[state=unchecked]:text-zinc-300 data-[state=unchecked]:hover:text-gray-700 dark:data-[state=unchecked]:hover:text-zinc-200"
               }`}
@@ -179,16 +179,22 @@ export function SettingsButton({ theme, variant, onThemeChange, progressView, to
       {/* 설정 패널 */}
       {open && (
         <div
-          className={`absolute top-full right-0 mt-2 z-50 w-60 p-4 ${isExcel
+          className={`absolute top-full right-0 mt-2 z-50 w-56 p-3 ${isExcel
             ? "bg-white border border-gray-300 shadow-xl rounded-sm"
             : "bg-white dark:bg-zinc-900 border border-gray-200 dark:border-zinc-800 rounded-xl shadow-2xl"
             }`}
         >
-          {/* 로그인했을 때 맨 위에 닉네임. 아래에 구분선 */}
+          {/* 로그인했을 때 맨 위에 닉네임과 로그아웃. 로그아웃을 맨 아래 피드백 옆에 두면 잘못 누르기 쉬워 계정 묶음으로 올린다. 회원 탈퇴 진입점도 이 묶음에 붙인다 */}
           {user && (
-            <div className={`flex items-center gap-2 p-2 pb-3 mb-2 border-b text-sm font-bold ${isExcel ? "border-gray-200 text-[#217346]" : "border-gray-100 dark:border-zinc-800 text-gray-900 dark:text-zinc-200"}`}>
-              <User size={16} className="shrink-0" />
-              <span className="truncate">{displayName ? `${displayName}님` : "닉네임을 불러오지 못했어요"}</span>
+            <div className={`pb-2 mb-2 border-b ${isExcel ? "border-gray-200" : "border-gray-100 dark:border-zinc-800"}`}>
+              <div className={`flex items-center gap-2 ${ROW_HEIGHT} text-sm font-bold ${isExcel ? "text-[#217346]" : "text-gray-900 dark:text-zinc-200"}`}>
+                <User size={16} className="shrink-0" />
+                <span className="truncate">{displayName ? `${displayName}님` : "닉네임을 불러오지 못했어요"}</span>
+              </div>
+              <button onClick={signOut} className={rowClass}>
+                <LogOut size={16} />
+                <span className={rowLabelClass}>로그아웃</span>
+              </button>
             </div>
           )}
 
@@ -242,14 +248,6 @@ export function SettingsButton({ theme, variant, onThemeChange, progressView, to
             <MessageSquare size={16} />
             <span className={rowLabelClass}>피드백 남기기</span>
           </button>
-
-          {/* 계정: 로그인했을 때만. 회원 탈퇴 진입점도 여기에 붙인다 */}
-          {user && (
-            <button onClick={signOut} className={rowClass}>
-              <LogOut size={16} />
-              <span className={rowLabelClass}>로그아웃</span>
-            </button>
-          )}
 
           {/* excel 모바일: 상태 표시줄에서 뺀 약관·문의 링크. 메뉴 줄이 아닌 작은 링크라 선으로 나눈다. 주소는 푸터와 같게 */}
           {isExcel && (
