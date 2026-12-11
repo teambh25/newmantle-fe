@@ -11,7 +11,7 @@ import { SubmittedWord } from "@/utils/api";
 import { Lightbulb } from "lucide-react";
 import { getRankTier } from "@/utils/rankTier";
 import { TIER_TEXT } from "./tierColors";
-import { HISTORY_TABLE_ID, onHistoryTab } from "@/utils/gameFocus";
+import { HISTORY_TABLE_ID, onHistoryKeyDown } from "@/utils/gameFocus";
 
 /** 기록 표에 기본으로 보이는 줄 수. 넘으면 "더보기" (docs/archive/ui/word-list/plan.md 5) */
 export const VISIBLE_HISTORY_COUNT = 7;
@@ -71,7 +71,7 @@ const WordTable: React.FC<WordTableProps> = ({ history, showAll, underTopBar = f
   if (displayed.length === 0 && underTopBar) return null;
   return (
     <div className={underTopBar ? "" : "mt-3"}>
-      {/* 기록이 있으면 입력창에서 Tab으로 오는 자리. Tab·Shift+Tab 모두 입력창으로 돌아간다.
+      {/* 기록이 있으면 빈 입력창에서 Space로 오는 자리. Space·Tab·Shift+Tab 모두 입력창으로 돌아간다.
           키보드로 왔을 때만 얇은 안쪽 테두리로 표에 와 있음을 보인다 (감싸는 div가 overflow-auto라 바깥 테두리는 잘린다) */}
       <Table
         className="table-fixed outline-none focus-visible:outline focus-visible:outline-[1.5px] focus-visible:-outline-offset-1 focus-visible:outline-gray-900 dark:focus-visible:outline-zinc-100"
@@ -79,7 +79,7 @@ const WordTable: React.FC<WordTableProps> = ({ history, showAll, underTopBar = f
         {...(displayed.length > 0 && {
           id: HISTORY_TABLE_ID,
           tabIndex: 0,
-          onKeyDown: onHistoryTab,
+          onKeyDown: onHistoryKeyDown,
         })}
       >
         {/* 상단바 모드는 상단바 머리줄을 같이 쓴다 */}

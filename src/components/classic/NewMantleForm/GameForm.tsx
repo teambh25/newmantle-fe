@@ -3,7 +3,7 @@ import { Input } from "@/components/ui/input";
 import { useGameForm } from "@/hooks/useGameForm";
 
 /** 게임 입력창. 첫 방문 모달이 닫힌 뒤 포커스를 옮길 때 쓴다 */
-import { GAME_INPUT_ID, onGameButtonsTab, onGameInputTab } from "@/utils/gameFocus";
+import { GAME_INPUT_ID, onGameButtonsTab, onGameInputKeyDown } from "@/utils/gameFocus";
 import { KeyboardTip } from "./KeyboardTip";
 
 export { GAME_INPUT_ID };
@@ -147,7 +147,7 @@ export const GameForm: React.FC<GameFormProps> = ({
           ref={inputRef}
           id={GAME_INPUT_ID}
           // Tab은 기록 표로(기록이 없으면 원래대로 다음 버튼), Shift+Tab은 켜진 버튼 중 첫째(힌트)로
-          onKeyDown={(e) => onGameInputTab(e, buttonsRef.current)}
+          onKeyDown={(e) => onGameInputKeyDown(e, buttonsRef.current)}
           enterKeyHint="send"
           autoComplete="off"
           autoCapitalize="none"

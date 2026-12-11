@@ -247,44 +247,57 @@ describe("요청 실패는 카드 배너 알림", () => {
   });
 });
 
-describe("Tab으로 입력창 ↔ 기록 표", () => {
+describe("키보드로 입력창 ↔ 힌트·포기, 기록 표", () => {
   const table = () => screen.getByRole("table", { name: "기록" });
+  const giveUpButton = () => screen.getByRole("button", { name: "포기" });
 
-  it("기록이 있는 상태, 입력창에 커서 → Tab → 기록 표로, 다시 Tab → 입력창으로", async () => {
+  it("입력창에 커서 → Tab → 힌트, 포기, 다시 입력창으로", async () => {
+    const { user } = await setup();
+    input().focus();
+    await user.tab();
+    expect(hintButton()).toHaveFocus();
+    await user.tab();
+    expect(giveUpButton()).toHaveFocus();
+    await user.tab();
+    expect(input()).toHaveFocus();
+  });
+
+  it("입력창에 커서 → Shift+Tab → 포기, 힌트, 다시 입력창으로", async () => {
+    const { user } = await setup();
+    input().focus();
+    await user.tab({ shift: true });
+    expect(giveUpButton()).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(hintButton()).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(input()).toHaveFocus();
+  });
+
+  it("기록이 있는 상태, 빈 입력창에 커서 → Space → 기록 표로, 다시 Space → 입력창으로", async () => {
     const { user } = await setup();
     await submitWord(user, "나무", 300);
     input().focus();
-    await user.tab();
+    await user.keyboard(" ");
     expect(table()).toHaveFocus();
-    await user.tab();
+    await user.keyboard(" ");
     expect(input()).toHaveFocus();
+    expect(input()).toHaveValue("");
   });
 
-  it("입력창에 커서 → Shift+Tab → 힌트, 포기, 다시 입력창으로", async () => {
-    const { user } = await setup();
-    input().focus();
-    await user.tab({ shift: true });
-    expect(hintButton()).toHaveFocus();
-    await user.tab({ shift: true });
-    expect(screen.getByRole("button", { name: "포기" })).toHaveFocus();
-    await user.tab({ shift: true });
-    expect(input()).toHaveFocus();
-  });
-
-  it("기록 표에 있는 상태 → Shift+Tab → 입력창으로", async () => {
+  it("기록이 있는 상태, 입력창에 글자가 있음 → Space → 커서는 입력창에 그대로", async () => {
     const { user } = await setup();
     await submitWord(user, "나무", 300);
-    input().focus();
-    await user.tab();
-    await user.tab({ shift: true });
+    await user.type(input(), "하늘");
+    await user.keyboard(" ");
     expect(input()).toHaveFocus();
   });
 
-  it("기록이 없는 상태, 입력창에 커서 → Tab → 원래대로 힌트 버튼으로", async () => {
+  it("기록 표에 있는 상태 → Tab → 입력창으로", async () => {
     const { user } = await setup();
-    input().focus();
+    await submitWord(user, "나무", 300);
+    table().focus();
     await user.tab();
-    expect(hintButton()).toHaveFocus();
+    expect(input()).toHaveFocus();
   });
 
   it("입력창·기록 표 밖(페이지)에 커서 → Esc → 커서가 입력창에 있다", async () => {

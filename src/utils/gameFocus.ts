@@ -22,35 +22,46 @@ export function tabDirection(e: React.KeyboardEvent): "next" | "prev" | null {
 const enabledButtons = (group: HTMLElement | null) =>
   Array.from(group?.querySelectorAll<HTMLButtonElement>("button:not(:disabled)") ?? []);
 
-/** 입력창 키: Tab은 기록으로(기록이 없으면 원래대로), Shift+Tab은 켜진 버튼 중 첫째(힌트)로 */
-export function onGameInputTab(e: React.KeyboardEvent, buttons: HTMLElement | null) {
+/** 기록 표·입력창을 오가는 Space. Alt·Ctrl·Cmd·Shift와 같이 누른 것과 한글 조합 중인 것은 제외 */
+const isPlainSpace = (e: React.KeyboardEvent) =>
+  e.key === " " && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.nativeEvent.isComposing;
+
+/**
+ * 입력창 키: Tab은 켜진 버튼 첫째(힌트)로, Shift+Tab은 마지막(포기)으로. 켜진 버튼이 없으면 브라우저에 맡긴다.
+ * 입력창이 비어 있을 때 Space는 기록으로 (단어를 치는 중에는 한글 조합이 깨지지 않게 그대로 둔다)
+ */
+export function onGameInputKeyDown(e: React.KeyboardEvent<HTMLInputElement>, buttons: HTMLElement | null) {
+  if (isPlainSpace(e) && e.currentTarget.value === "" && focusHistoryTable()) {
+    e.preventDefault();
+    return;
+  }
   const dir = tabDirection(e);
-  if (dir === "next" && focusHistoryTable()) e.preventDefault();
-  if (dir === "prev") {
-    const first = enabledButtons(buttons)[0];
-    if (first) {
-      e.preventDefault();
-      first.focus();
-    }
+  if (!dir) return;
+  const list = enabledButtons(buttons);
+  const to = dir === "next" ? list[0] : list[list.length - 1];
+  if (to) {
+    e.preventDefault();
+    to.focus();
   }
 }
 
-/** 버튼 묶음 키: Shift+Tab은 힌트 → 포기 → 입력창 (자주 쓰는 힌트를 먼저, 포기는 한 번 더 눌러야) */
+/** 버튼 묶음 키: Tab은 힌트 → 포기 → 입력창, Shift+Tab은 그 반대 */
 export function onGameButtonsTab(e: React.KeyboardEvent<HTMLElement>) {
-  if (tabDirection(e) !== "prev") return;
+  const dir = tabDirection(e);
+  if (!dir) return;
   const buttons = enabledButtons(e.currentTarget);
   // 포기 확인 창(포털)의 키도 React에선 여기로 올라온다: 버튼 자신에서 누른 것만
   const at = buttons.indexOf(e.target as HTMLButtonElement);
   if (at === -1) return;
   e.preventDefault();
-  const next = buttons[at + 1];
+  const next = buttons[dir === "next" ? at + 1 : at - 1];
   if (next) next.focus();
   else focusGameInput();
 }
 
-/** 기록 키: Tab·Shift+Tab 모두 입력창으로 */
-export function onHistoryTab(e: React.KeyboardEvent) {
-  if (!tabDirection(e)) return;
+/** 기록 키: Tab·Shift+Tab·Space 모두 입력창으로 */
+export function onHistoryKeyDown(e: React.KeyboardEvent) {
+  if (!tabDirection(e) && !isPlainSpace(e)) return;
   e.preventDefault();
   focusGameInput();
 }
