@@ -3,7 +3,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import WordTable, { VISIBLE_HISTORY_COUNT } from "./WordTable";
 import ProgressCard from "./ProgressCard";
-import TopBar from "./TopBar";
+import StickyTopBar from "./StickyTopBar";
 import type { useProgressView } from "@/hooks/useProgressView";
 import { GameForm } from "./GameForm";
 import { focusGameInput } from "@/utils/gameFocus";
@@ -44,6 +44,8 @@ export default function NewMantleForm({
   const [inputLocked, setInputLocked] = useState(false);
   const resultTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { view, ready: viewReady } = progressView;
+  // PC에서 붙은 입력창 띠의 아래 끝. 상단바를 그 밑에 붙인다
+  const [stuckBottom, setStuckBottom] = useState(0);
   // 게임 상태·게임판·임시 줄·결과 정보·실패 안내는 excel과 같이 쓰는 훅에서. classic만의 것은 결과창 모달 흐름
   const {
     game: gameLogic,
@@ -131,6 +133,7 @@ export default function NewMantleForm({
           requestError={requestError}
           onInputEdit={clearRequestError}
           inputLocked={inputLocked}
+          onStuckBottomChange={setStuckBottom}
           statusBar={
             gameOver ? (
               <ResultStrip givenUp={result.givenUp} attempts={result.attempts} onReopen={() => setResultOpen(true)} />
@@ -184,8 +187,10 @@ export default function NewMantleForm({
               words={gameLogic.submittedWords}
             />
           )}
-          {/* 상단바: 요청 실패도 board.latest로 온다 (Dec-8) */}
-          {viewReady && view === "bar" && <TopBar latest={board.latest} />}
+          {/* 상단바: 요청 실패도 board.latest로 온다 (Dec-8). PC에서는 모드 상관없이 붙은 입력창 밑에 붙는다 */}
+          {viewReady && (
+            <StickyTopBar latest={board.latest} top={stuckBottom} onlyWhenStuck={view === "card"} />
+          )}
           {viewReady && (
             <WordTable
               history={board.history}

@@ -1,0 +1,57 @@
+import React, { useEffect, useRef, useState } from "react";
+import type { LatestRow } from "@/utils/board";
+import TopBar from "./TopBar";
+
+const BG = "bg-background dark:bg-card";
+
+/**
+ * PC에서 입력창이 화면 위에 붙으면 그 바로 밑에 상단바(머리줄 + 방금 입력)도 붙인다: 표를 보려고 내려도 방금 낸 단어의 결과가 보인다.
+ * 상단바 모드는 상단바 자체를 붙이고, 카드 모드는 카드가 붙은 띠 밑으로 다 지나간 뒤에만 상단바를 겹쳐 띄운다(평소엔 카드가 같은 정보를 보여 준다)
+ */
+export default function StickyTopBar({
+  latest,
+  top,
+  onlyWhenStuck,
+}: {
+  latest: LatestRow | null;
+  /** 붙은 입력창 띠 아래 끝 (화면 위에서 px) */
+  top: number;
+  onlyWhenStuck: boolean;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [stuck, setStuck] = useState(false);
+
+  useEffect(() => {
+    if (!onlyWhenStuck) return;
+    // 높이 0인 붙는 자리가 띠 아래 끝에 닿았으면 카드가 다 지나간 것
+    const check = () => {
+      const el = ref.current;
+      setStuck(!!el && top > 0 && el.getBoundingClientRect().top <= top + 1);
+    };
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("resize", check);
+    return () => {
+      window.removeEventListener("scroll", check);
+      window.removeEventListener("resize", check);
+    };
+  }, [onlyWhenStuck, top]);
+
+  if (!onlyWhenStuck) {
+    return (
+      <div className={`z-10 ${BG} [@media(pointer:fine)]:sticky`} style={{ top }}>
+        <TopBar latest={latest} />
+      </div>
+    );
+  }
+  // 카드와 같은 정보의 겹친 사본이라 스크린 리더에서는 숨긴다
+  return (
+    <div ref={ref} aria-hidden="true" className="sticky z-10 hidden h-0 [@media(pointer:fine)]:block" style={{ top }}>
+      {stuck && (
+        <div className={BG}>
+          <TopBar latest={latest} />
+        </div>
+      )}
+    </div>
+  );
+}

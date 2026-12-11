@@ -28,6 +28,8 @@ interface GameFormProps {
   statusBar?: React.ReactNode;
   /** 입력 잠금: 정답·포기 뒤 결과창을 닫을 때까지 (docs/archive/ui/result-box/plan.md 요구사항 1) */
   inputLocked?: boolean;
+  /** PC에서 입력창이 붙었을 때 화면 위에서 붙은 띠 아래 끝까지의 높이(px). 그 밑에 상단바를 붙이는 데 쓴다 */
+  onStuckBottomChange?: (px: number) => void;
 }
 
 export const GameForm: React.FC<GameFormProps> = ({
@@ -43,6 +45,7 @@ export const GameForm: React.FC<GameFormProps> = ({
   onInputEdit,
   statusBar,
   inputLocked = false,
+  onStuckBottomChange,
 }) => {
   const {
     inputWord,
@@ -74,12 +77,16 @@ export const GameForm: React.FC<GameFormProps> = ({
   useLayoutEffect(() => {
     const form = formRef.current;
     if (!form) return;
-    const measure = () => setStickTop(Math.max(0, (inputRowRef.current?.offsetTop ?? 0) - 12));
+    const measure = () => {
+      const top = Math.max(0, (inputRowRef.current?.offsetTop ?? 0) - 12);
+      setStickTop(top);
+      onStuckBottomChange?.(Math.max(0, form.offsetHeight - top));
+    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(form);
     return () => observer.disconnect();
-  }, []);
+  }, [onStuckBottomChange]);
 
   // 안내는 한 번에 하나. 힌트·포기 실패가 뜨면 없는 단어·제출 실패 표시는 푼다 (docs/archive/ui/input/plan.md 3)
   useEffect(() => {
