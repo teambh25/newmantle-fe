@@ -76,7 +76,10 @@ export const GameForm: React.FC<GameFormProps> = ({
   // 안내(없는 단어·요청 실패)는 진행 상황 카드 배너가 맡는다 (docs/archive/ui/progress-card/plan.md 3). 입력창 쪽은:
   // 제출 실패: 단어를 남겨 엔터만 다시 누르면 되게 하고, 빨간 테두리 + 옅은 빨간 배경으로 막힌 느낌만
   const submitFailure = !requestError && isError && errorTone === "error";
-  const inputStyle = submitFailure ? "border-red-500 bg-red-50 dark:bg-red-950/40 placeholder:text-gray-400 dark:placeholder:text-zinc-400" : "placeholder:text-gray-400 dark:placeholder:text-zinc-400";
+  // 라이트 테두리는 누를 곳이 보이게 한 단계 진하게 + 옅은 그림자. 포커스는 기록 표·버튼의 Tab 포커스와 같은 검정(다크는 밝은 회색)
+  const inputStyle = submitFailure
+    ? "border-red-500 bg-red-50 dark:bg-red-950/40 placeholder:text-gray-400 dark:placeholder:text-zinc-400"
+    : "border-slate-300 shadow-[0_1px_3px_rgba(0,0,0,0.06)] dark:border-input dark:shadow-none focus-visible:border-gray-900 dark:focus-visible:border-zinc-100 placeholder:text-gray-400 dark:placeholder:text-zinc-400";
 
   return (
     <form onSubmit={handleSubmit} className="w-full mb-6 relative" autoComplete="off">
