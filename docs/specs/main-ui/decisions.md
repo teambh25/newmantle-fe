@@ -111,7 +111,7 @@
 선택 — C
 근거 — A는 한글 입력기가 첫 키에서 조합을 시작해 첫 자모가 빠지거나 깨질 수 있다. B는 구현까지 했다가 사용자가 표와 입력창을 오가는 쪽을 원해 바꿨다. D는 Tab의 원래 동작을 해치지 않지만 알아채기 어렵다. C로 잃는 Tab 이동(힌트·포기·더보기)은 기록 표에서 Shift+Tab으로 갈 수 있게 남긴다(ai-suggested). 기록이 없으면 Tab은 원래대로 둔다(ai-selected)
 영향 — `GameForm`, `WordTable`
-상태 — active (Shift+Tab 부분은 superseded by Dec-9)
+상태 — superseded by Dec-16 (Shift+Tab 부분은 그 전에 Dec-9)
 
 ### Dec-9. 힌트·포기로 가는 키
 영향도: local · 출처: user-suggested
@@ -123,7 +123,7 @@
 선택 — B
 근거 — A는 힌트·포기에 가려면 표를 거쳐야 한다. B는 입력창 하나를 가운데 두고 Tab은 표, Shift+Tab은 버튼으로 바로 간다. 꺼진 버튼은 건너뛰고, 둘 다 꺼져 있으면 Shift+Tab은 원래대로 둔다(ai-selected). 입력창 앞(상단바 등)으로 Shift+Tab으로 거슬러 가는 길은 없어진다(Tab으로는 그대로 간다)
 영향 — `GameForm`, `WordTable`, Dec-8
-상태 — active (버튼 순서는 superseded by Dec-12)
+상태 — superseded by Dec-16 (버튼 순서는 그 전에 Dec-12)
 
 ### Dec-10. Tab 이동 안내 자리
 영향도: local · 출처: user-suggested
@@ -161,7 +161,7 @@
 선택 — B
 근거 — 자주 쓰는 힌트에 한 번에 가고, 포기는 한 번 더 눌러야 가서 실수로 갈 일이 줄어든다. C는 키보드만 쓰는 사람이 게임을 끝낼 수 없다. 포기는 확인 창이 먼저 떠서 키보드로 눌러도 되돌릴 수 있다
 영향 — `GameForm`, Dec-9
-상태 — active
+상태 — superseded by Dec-16
 
 ### Dec-13. 이동 안내 아이콘은 정보 아이콘
 영향도: local · 출처: user-suggested
@@ -201,5 +201,18 @@
 선택 — B
 근거 — 사용자가 키보드만으로 돌아오는 길을 원했다. C는 한글 첫 자모가 빠지거나 조합이 깨질 수 있다. B는 Esc가 원래 하던 일을 빼앗지 않게 한다: 열린 창 안(창 닫기), 다른 입력칸, 한글 조합 중(조합 취소)의 Esc는 건드리지 않는다. 입력창 왼쪽 이동 안내(Dec-11)에 한 줄 더한다
 영향 — `GameForm`, `KeyboardTip`, Dec-8, Dec-14, Phase 3
+상태 — active
+
+### Dec-16. 버튼은 Tab, 기록 표는 Space
+영향도: significant · 출처: user-suggested
+
+문제 — 입력창에서 기록 표와 힌트·포기로 가는 키를 어떻게 나눌까?
+옵션
+  (A) 지금대로: Tab은 기록 표, Shift+Tab은 힌트 → 포기 (Dec-8, Dec-9, Dec-12)
+  (B) Tab은 힌트 → 포기 → 입력창, Shift+Tab은 그 반대(포기 → 힌트 → 입력창). 입력창이 비어 있을 때 Space는 기록 표로, 기록 표에서 Space·Tab·Shift+Tab은 입력창으로
+  (C) B에서 Space를 입력창에 글자가 있어도 기록 표로
+선택 — B
+근거 — 힌트·포기는 입력창 바로 오른쪽에 있어 Tab(앞으로)으로 가는 게 자연스럽다. Space는 엄지로 손을 옮기지 않고 누를 수 있고, 게임 단어에 띄어쓰기가 없어 입력창에서 쓸 일이 없다. C는 단어를 치다 Space를 누르면 한글 조합이 깨지거나, 잘못 눌러 커서가 표로 가 이어 치는 글자가 사라진다. 비어 있을 때만이면 제출 뒤 입력창이 비워지므로 "제출 → Space로 표 → Space로 돌아와 입력" 흐름과 맞는다. Shift+Tab을 Tab의 반대로 둔 것과, 켜진 버튼이 없을 때 Tab·Shift+Tab을 브라우저에 맡기는 것은 ai-selected다
+영향 — `gameFocus`, `GameForm`, `WordTable`, `KeyboardTip`, Dec-8, Dec-9, Dec-12, Phase 3
 상태 — active
 
