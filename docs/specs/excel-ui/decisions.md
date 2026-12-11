@@ -1133,3 +1133,15 @@
   - Tab이 포기 다음 Enter·시트 링크 등으로 계속 넘어가는 것은 막지 않는다. 키보드 사용자가 다른 곳(설정, 시트 탭)에 갈 길을 막으면 키보드 함정이 된다(ai-suggested)
 영향 — `src/components/excel/NewMantleForm/GameForm.tsx`, `index.tsx`, `HintButton.tsx`, `GiveUpButton.tsx`, `KeyboardTip.tsx`
 상태 — active
+
+### Dec-92. Esc로 어디서든 입력창에 돌아오기
+영향도: local · 출처: user-suggested
+
+문제 — 표 글자를 드래그하거나 빈 곳·상단 메뉴를 클릭하면 커서가 입력창 밖으로 나간다. classic은 게임 화면 어디서든 Esc로 입력창에 돌아온다(main-ui Dec-15). excel에도 둘까?
+옵션
+  (A) 두지 않는다: 입력줄이 늘 보여 클릭하면 된다(Dec-91)
+  (B) classic과 같이 게임 화면 어디서든 Esc → 입력창. 같은 규칙을 두 테마가 같은 코드로 쓴다
+선택 — B. 열린 창 안(창 닫기), 다른 입력칸(피드백 행 등), 한글 조합 중(조합 취소)의 Esc는 건드리지 않는다. fx 키보드 안내(Dec-91)에 Esc 줄을 더한다
+근거 — 사용자 결정. 키보드만으로 돌아오는 길은 테마와 상관없는 규칙이라 공용 훅 하나로 두고 classic도 그것을 쓴다(ai-selected)
+영향 — `src/utils/gameFocus.ts`, `src/components/excel/NewMantleForm/GameForm.tsx`, `src/components/excel/KeyboardTip.tsx`, classic `GameForm`, Dec-91
+상태 — active

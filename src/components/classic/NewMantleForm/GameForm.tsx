@@ -3,7 +3,7 @@ import { Input } from "@/components/ui/input";
 import { useGameForm } from "@/hooks/useGameForm";
 
 /** 게임 입력창. 첫 방문 모달이 닫힌 뒤 포커스를 옮길 때 쓴다 */
-import { GAME_INPUT_ID, focusHistoryTable, onGameButtonsTab, onGameInputKeyDown, takeTypedSpace } from "@/utils/gameFocus";
+import { GAME_INPUT_ID, focusHistoryTable, useEscapeToGameInput, onGameButtonsTab, onGameInputKeyDown, takeTypedSpace } from "@/utils/gameFocus";
 import { KeyboardTip } from "./KeyboardTip";
 
 export { GAME_INPUT_ID };
@@ -66,19 +66,7 @@ export const GameForm: React.FC<GameFormProps> = ({
 
   const buttonsRef = useRef<HTMLDivElement>(null);
 
-  // 게임 화면 어디서든 Esc → 입력창. 커서가 입력창·기록 표 밖으로 빠졌을 때 키보드로 돌아오는 길.
-  // 열린 창 안(창 닫기), 다른 입력칸, 한글 조합 중(조합 취소)의 Esc는 원래 동작에 맡긴다
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || e.isComposing || e.defaultPrevented) return;
-      const target = e.target instanceof HTMLElement ? e.target : null;
-      if (target?.closest('[role="dialog"], [role="alertdialog"]')) return;
-      if (target !== inputRef.current && target?.matches('input, textarea, select, [contenteditable="true"]')) return;
-      inputRef.current?.focus();
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [inputRef]);
+  useEscapeToGameInput();
 
   // 안내는 한 번에 하나. 힌트·포기 실패가 뜨면 없는 단어·제출 실패 표시는 푼다 (docs/archive/ui/input/plan.md 3)
   useEffect(() => {

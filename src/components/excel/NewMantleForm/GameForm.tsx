@@ -1,7 +1,7 @@
 import React from "react";
 import { Check, X } from "lucide-react";
 import { useGameForm } from "@/hooks/useGameForm";
-import { GAME_INPUT_ID } from "@/utils/gameFocus";
+import { GAME_INPUT_ID, useEscapeToGameInput } from "@/utils/gameFocus";
 import { KeyboardTip } from "../KeyboardTip";
 
 interface GameFormProps {
@@ -34,6 +34,7 @@ export const GameForm: React.FC<GameFormProps> = ({
     handleSubmit,
     clearInput,
   } = useGameForm(submitAction);
+  useEscapeToGameInput();
   // 엑셀에서 셀을 편집하는 동안처럼 ✕ ✓가 살아난다 (docs/specs/excel-ui Dec-70)
   const editing = inputWord.length > 0 && !isLoading;
 

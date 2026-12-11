@@ -1,9 +1,29 @@
+import { useEffect } from "react";
+
 // 입력창·기록 포커스. 서로 다른 컴포넌트가 상대 쪽으로 커서를 옮겨서 id로 찾는다. 두 테마가 같이 쓴다
 export const GAME_INPUT_ID = "game-input";
 export const HISTORY_TABLE_ID = "history-table";
 
 /** 입력창에 커서를 둔다. 모바일 키보드를 올리려면 누르는 동작 처리 안에서 불러야 한다 (iOS) */
 export const focusGameInput = () => document.getElementById(GAME_INPUT_ID)?.focus();
+
+/**
+ * 게임 화면 어디서든 Esc → 입력창. 커서가 입력창·기록 밖으로 빠졌을 때 키보드로 돌아오는 길.
+ * 열린 창 안(창 닫기), 다른 입력칸, 한글 조합 중(조합 취소)의 Esc는 원래 동작에 맡긴다
+ */
+export function useEscapeToGameInput() {
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.isComposing || e.defaultPrevented) return;
+      const target = e.target instanceof HTMLElement ? e.target : null;
+      if (target?.closest('[role="dialog"], [role="alertdialog"]')) return;
+      if (target?.id !== GAME_INPUT_ID && target?.matches('input, textarea, select, [contenteditable="true"]')) return;
+      focusGameInput();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, []);
+}
 
 /** 기록으로 커서를 옮긴다. 기록이 없어 대상이 아니면 false */
 export function focusHistoryTable(): boolean {
