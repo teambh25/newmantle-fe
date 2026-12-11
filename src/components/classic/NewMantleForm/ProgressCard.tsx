@@ -188,7 +188,7 @@ const ProgressCard: React.FC<ProgressCardProps> = ({ latest, best, end, error = 
           </div>
         ) : (
           // 처음: 폭죽 컨셉으로 첫 입력을 부른다 (문구는 여기서 고침)
-          <p className="text-xs text-gray-400 dark:text-zinc-400">정답을 찾아 폭죽을 터뜨려 보세요!</p>
+          <p className="text-xs text-gray-400 dark:text-zinc-400">단어를 입력하면 진행도가 올라가요!</p>
         )}
       </div>
 
