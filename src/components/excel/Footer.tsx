@@ -6,9 +6,9 @@ import { notifications } from "@/static/notifications";
 import { useLastSeenNotice } from "@/hooks/useLastSeenNotice";
 import { getBannerLabel, getLatestNotification } from "@/utils/notifications";
 
-// 맨 아래 녹색 상태 표시줄. 약관·문의 링크는 640px 이상, 모바일은 설정 메뉴 (docs/specs/excel-ui Dec-14, Dec-82)
+// 맨 아래 녹색 상태 표시줄. 약관·문의 링크는 640px 이상은 오른쪽, 모바일은 정보 칸 (docs/specs/excel-ui Dec-14, Dec-86)
 // 원작 출처는 엑셀의 파일 이름 자리에 (Dec-24). 링크 주소는 classic 푸터와 같게 둔다
-// 왼쪽 정보 칸(엑셀 READY 자리)은 우선순위대로 하나만: 새 공지 > 다음 퀴즈 안내 > 꼬맨틀 출처 (Dec-28, Dec-79). 공지 읽음 처리는 /notices 방문 때
+// 왼쪽 정보 칸(엑셀 READY 자리)은 우선순위대로 하나만: 새 공지 > 다음 퀴즈 안내 > 꼬맨틀 출처(모바일은 약관 링크) (Dec-28, Dec-79, Dec-86). 공지 읽음 처리는 /notices 방문 때
 const Footer: React.FC = () => {
   const { unread } = useLastSeenNotice();
   const latest = unread ? getLatestNotification(notifications) : null;
@@ -28,9 +28,14 @@ const Footer: React.FC = () => {
             </Link>
           ) : (
             <>
-              {/* 정보 칸(엑셀 READY 자리): 새 공지 > 게임이 끝나면 다음 퀴즈 안내(게임 화면이 채움) > 꼬맨틀 출처 (Dec-79) */}
+              {/* 정보 칸(엑셀 READY 자리): 새 공지 > 게임이 끝나면 다음 퀴즈 안내(게임 화면이 채움) > 꼬맨틀 출처, 모바일은 약관 링크 (Dec-79, Dec-86) */}
               <span id="excel-status-message" className="peer px-2 truncate empty:hidden" />
-              <p className="hidden peer-empty:block px-2 opacity-70 text-[10px] truncate">
+              <div className="hidden peer-empty:flex sm:peer-empty:hidden px-2 space-x-3 whitespace-nowrap">
+                <Link href="/terms" className="hover:underline opacity-80 hover:opacity-100">이용약관</Link>
+                <a href="#" className="hover:underline opacity-80 hover:opacity-100">개인정보처리방침</a>
+                <a href="mailto:teambh25@gmail.com" className="hover:underline opacity-80 hover:opacity-100">문의하기</a>
+              </div>
+              <p className="hidden sm:peer-empty:block px-2 opacity-70 text-[10px] truncate">
                 <a
                   href="https://github.com/teambh25/newmantle-fe"
                   target="_blank"
@@ -57,7 +62,7 @@ const Footer: React.FC = () => {
         </div>
 
         <div className="flex items-center h-full ml-auto">
-          {/* 모바일은 정보 칸에 자리를 주고 약관 링크는 설정 메뉴로 (Dec-82) */}
+          {/* 모바일의 약관 링크는 왼쪽 정보 칸에 (Dec-86) */}
           <div className="hidden sm:flex space-x-3 whitespace-nowrap">
             <Link href="/terms" className="hover:underline opacity-80 hover:opacity-100">이용약관</Link>
             <a href="#" className="hover:underline opacity-80 hover:opacity-100">개인정보처리방침</a>

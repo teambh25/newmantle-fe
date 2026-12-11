@@ -17,8 +17,8 @@ function Mark({ label, children }: { label: string; children: React.ReactNode })
 
 const icon = "h-4 w-4";
 const ANSWER_TEXT = "text-blue-600 dark:text-blue-400";
-/** 방금 줄 배경: 기록 판 카드 바탕과 구분되게 라이트는 흰색, 다크는 한 단계 밝게 (hover로 바뀌지 않게 고정) */
-const ROW = "bg-white hover:bg-white dark:bg-zinc-700/50 dark:hover:bg-zinc-700/50";
+/** 방금 줄 배경: 옅은 회색으로 기록 표 줄과 구분. 다크는 기록 판 카드 바탕과 겹치지 않게 한 단계 밝게 (hover로 바뀌지 않게 고정) */
+const ROW = "bg-muted hover:bg-muted dark:bg-zinc-700/50 dark:hover:bg-zinc-700/50";
 
 /** 방금 입력 줄. 기록 표와 같은 4칸, 숫자 대신 상태가 오면 순위·유사도 칸을 합친다 (Dec-1, Dec-8) */
 function LatestRowView({ row }: { row: LatestRow }) {
