@@ -149,11 +149,12 @@ export const GameForm: React.FC<GameFormProps> = ({
           autoCapitalize="none"
           autoCorrect="off"
         />
-        {/* 입력 글씨와 버튼 묶음 사이는 구분선, 힌트와 포기 사이는 조금 띄움 (잘못 누르지 않게) */}
+        {/* 입력 글씨와 버튼 묶음 사이는 구분선, 힌트와 포기 사이는 조금 띄움 (잘못 누르지 않게).
+            라이트는 입력칸만 회색이라 버튼 묶음 자리는 상자 안쪽 끝까지 흰색으로 덮는다 */}
         {/* 버튼에서 Shift+Tab은 힌트 → 포기 → 입력창 (자주 쓰는 힌트를 먼저, 포기는 한 번 더 눌러야) */}
         <div
           ref={buttonsRef}
-          className="absolute right-1 flex items-center gap-1.5"
+          className="absolute inset-y-px right-px pr-[3px] flex items-center gap-1.5 rounded-r-[5px] bg-white dark:bg-transparent"
           onKeyDown={(e) => {
             if (tabDirection(e) !== "prev") return;
             const buttons = enabledButtons();
