@@ -218,3 +218,22 @@ describe("실패 안내", () => {
     expect(await screen.findByRole("alert")).toBeInTheDocument();
   });
 });
+
+describe("힌트·포기 뒤 입력창 커서", () => {
+  it("입력창에 커서가 없는 상태 → 힌트 버튼 → 힌트를 받은 뒤 커서가 입력창에 있다", async () => {
+    const { user } = await renderExcelHome();
+    expect(gameInput()).not.toHaveFocus();
+    await user.click(screen.getByRole("button", { name: "힌트" }));
+    await waitFor(() => expect(gameServer.count("hint")).toBe(1));
+    await waitFor(() => expect(screen.getByRole("button", { name: "힌트" })).toBeEnabled());
+    expect(gameInput()).toHaveFocus();
+  });
+
+  it("포기 확인 창 → 취소 → 창이 닫히고 커서가 입력창에 있다", async () => {
+    const { user } = await renderExcelHome();
+    await user.click(screen.getByRole("button", { name: "포기" }));
+    await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "취소" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(gameInput()).toHaveFocus();
+  });
+});

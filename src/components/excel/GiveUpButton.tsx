@@ -1,4 +1,5 @@
 import React, { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Flag, TriangleAlert } from "lucide-react";
 import {
   Dialog,
@@ -20,6 +21,8 @@ interface GiveUpButtonProps {
   initialConsonantHintUsed: boolean;
   /** 확인 창 문구에 쓰는 엑셀 파일 이름 */
   fileName: string;
+  /** 게임을 계속하는 쪽으로 창을 닫은 뒤 (입력창에 커서) */
+  onReturnToGame?: () => void;
 }
 
 const GiveUpButton: React.FC<GiveUpButtonProps> = ({
@@ -28,18 +31,29 @@ const GiveUpButton: React.FC<GiveUpButtonProps> = ({
   onInitialConsonantHint,
   initialConsonantHintUsed,
   fileName,
+  onReturnToGame,
 }) => {
   const [dialogOpen, setDialogOpen] = useState(false);
   // 계속 플레이 쪽 버튼을 기본 선택으로 둔다 (C-2).
   const continueButtonRef = useRef<HTMLButtonElement>(null);
 
+  // 포기하면 게임이 끝나므로 창이 닫혀도 게임으로 돌려보내지 않는다
+  const givingUpRef = useRef(false);
+
   const handleGiveUp = () => {
+    givingUpRef.current = true;
     setDialogOpen(false);
     onGiveUp();
   };
 
+  // 게임을 계속하는 쪽 버튼: 누르는 동작 안에서 창을 바로 닫고 게임으로 돌려보낸다 (iOS는 이때만 키보드를 올린다)
+  const closeAndReturn = () => {
+    flushSync(() => setDialogOpen(false));
+    onReturnToGame?.();
+  };
+
   const handleInitialConsonantHint = () => {
-    setDialogOpen(false);
+    closeAndReturn();
     onInitialConsonantHint();
   };
 
@@ -72,12 +86,24 @@ const GiveUpButton: React.FC<GiveUpButtonProps> = ({
         </Tooltip>
       </TooltipProvider>
 
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+      <Dialog
+        open={dialogOpen}
+        onOpenChange={(open) => {
+          if (open) givingUpRef.current = false;
+          setDialogOpen(open);
+        }}
+      >
         <DialogContent
           className="excel-theme border border-gray-300 rounded-none shadow-xl p-0 overflow-hidden max-w-md"
           onOpenAutoFocus={(e) => {
             e.preventDefault();
             continueButtonRef.current?.focus();
+          }}
+          // ESC·X·바깥 누르기로 닫아도 포기 버튼이 아니라 게임으로 돌아간다
+          onCloseAutoFocus={(e) => {
+            if (givingUpRef.current || !onReturnToGame) return;
+            e.preventDefault();
+            onReturnToGame();
           }}
         >
           <div className="bg-white border-b border-gray-200 px-4 py-2 text-[13px] text-gray-800">NewMantle</div>
@@ -106,7 +132,7 @@ const GiveUpButton: React.FC<GiveUpButtonProps> = ({
               </button>
               <button
                 ref={initialConsonantHintUsed ? continueButtonRef : undefined}
-                onClick={() => setDialogOpen(false)}
+                onClick={closeAndReturn}
                 className={initialConsonantHintUsed ? defaultButton : otherButton}
               >
                 취소

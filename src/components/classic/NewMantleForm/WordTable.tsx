@@ -11,7 +11,7 @@ import { SubmittedWord } from "@/utils/api";
 import { Lightbulb } from "lucide-react";
 import { getRankTier } from "@/utils/rankTier";
 import { TIER_TEXT } from "./tierColors";
-import { HISTORY_TABLE_ID, focusGameInput, tabDirection } from "./focusTargets";
+import { HISTORY_TABLE_ID, onHistoryTab } from "@/utils/gameFocus";
 
 /** 기록 표에 기본으로 보이는 줄 수. 넘으면 "더보기" (docs/archive/ui/word-list/plan.md 5) */
 export const VISIBLE_HISTORY_COUNT = 7;
@@ -79,11 +79,7 @@ const WordTable: React.FC<WordTableProps> = ({ history, showAll, underTopBar = f
         {...(displayed.length > 0 && {
           id: HISTORY_TABLE_ID,
           tabIndex: 0,
-          onKeyDown: (e: React.KeyboardEvent<HTMLTableElement>) => {
-            if (!tabDirection(e)) return;
-            e.preventDefault();
-            focusGameInput();
-          },
+          onKeyDown: onHistoryTab,
         })}
       >
         {/* 상단바 모드는 상단바 머리줄을 같이 쓴다 */}

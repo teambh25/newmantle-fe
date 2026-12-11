@@ -20,6 +20,8 @@ const HintButton: React.FC<HintButtonProps> = ({ onHintRequest, disabled }) => {
           <span>
             <button
               type="button"
+              // 누를 때 버튼이 포커스를 가져가지 않게: 입력 중이면 커서·모바일 키보드가 그대로 남는다
+              onMouseDown={(e) => e.preventDefault()}
               onClick={onHintRequest}
               disabled={disabled}
               aria-label="힌트"

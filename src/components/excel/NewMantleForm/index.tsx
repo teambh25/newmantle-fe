@@ -15,6 +15,7 @@ import { useShareLink } from "@/hooks/useShareLink";
 import { useGameDate } from "@/hooks/useGameDate";
 import { excelFileName } from "@/utils/date";
 import HintButton from "../HintButton";
+import { focusGameInput } from "@/utils/gameFocus";
 import GiveUpButton from "../GiveUpButton";
 import SessionStallDialog from "@/components/SessionStallDialog";
 
@@ -163,7 +164,11 @@ export default function NewMantleForm({ progressView: { view: progressView, read
           cellAddress={cellAddress}
           hintButton={
             <HintButton
-              onHintRequest={startRequest(gameLogic.requestHint)}
+              onHintRequest={() => {
+                // 누르는 동작 안에서 입력창에 커서: 모바일 키보드가 올라와 바로 이어서 입력한다
+                focusGameInput();
+                startRequest(gameLogic.requestHint)();
+              }}
               disabled={
                 gameLogic.hintDisabled ||
                 gameLogic.gameCompleted ||
@@ -183,6 +188,7 @@ export default function NewMantleForm({ progressView: { view: progressView, read
               onInitialConsonantHint={startRequest(gameLogic.requestInitialConsonantHint)}
               initialConsonantHintUsed={gameLogic.initialConsonantHintUsed}
               fileName={excelFileName(gameDate)}
+              onReturnToGame={focusGameInput}
             />
           }
         />,

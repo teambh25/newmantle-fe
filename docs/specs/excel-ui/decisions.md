@@ -1118,3 +1118,18 @@
   - 색: 일반 공지(업데이트 포함)는 노랑, 장애는 빨강 (2026-12-11, 사용자). classic의 파란 띠에 맞추지 않는다: 엑셀 메시지 표시줄에는 파란 띠가 거의 없다. 엑셀의 정보 안내 색인 회색은 시트·리본 사이에서 묻혀 띠로 올린 이유와 어긋난다
 영향 — `src/components/excel/NoticeBar.tsx`, `ExcelHome.tsx`, `Footer.tsx`, Dec-28, Dec-79, Dec-86
 상태 — active
+
+### Dec-91. 힌트·포기 뒤 입력창 커서
+영향도: local · 출처: user-suggested
+
+문제 — classic은 힌트나 포기 창의 계속 플레이 쪽을 누르면 입력창에 커서가 돌아와 모바일 키보드가 올라온다(main-ui Dec-6, Dec-7). classic의 Tab·Shift+Tab 이동(main-ui Dec-8, Dec-9, Dec-12)도 excel에 옮길까?
+옵션
+  (A) 둘 다 옮긴다. Tab이 가는 곳은 시트의 기록 행
+  (B) 커서 복귀만 옮긴다
+  (C) B + 힌트 버튼 왼쪽에 키보드 안내 아이콘(classic main-ui Dec-11, Dec-13과 같은 정보 아이콘)
+  (D) B + 수식 입력줄 fx에 마우스를 올리면 키보드 안내
+선택 — D. 이동은 브라우저 기본 Tab 순서(입력창 → 힌트 → 포기) 그대로. 포기 창에서는 초성 힌트 받기와 취소(ESC·바깥 누르기 포함)가 계속 플레이 쪽이다. 커서 옮기기는 classic과 같은 코드를 쓴다
+근거 — excel은 입력줄이 시트 위에 고정이라 기록을 스크롤해도 입력창이 늘 보여, 입력창과 기록을 키보드로 오갈 필요가 없다(사용자). A는 구현했다가 이 이유로 뺐다. 기본 Tab 순서만으로 힌트·포기에 가서 Space로 누를 수 있어 안내만 단다(사용자). 엑셀에서도 fx는 마우스를 올리면 툴팁이 뜨는 버튼이라 새 아이콘 없이 엑셀 모양을 지킨다(사용자). C는 아이콘을 하나 더 늘린다. fx는 Tab 순서에서 뺀다
+  - Tab이 포기 다음 Enter·시트 링크 등으로 계속 넘어가는 것은 막지 않는다. 키보드 사용자가 다른 곳(설정, 시트 탭)에 갈 길을 막으면 키보드 함정이 된다(ai-suggested)
+영향 — `src/components/excel/NewMantleForm/GameForm.tsx`, `index.tsx`, `HintButton.tsx`, `GiveUpButton.tsx`, `KeyboardTip.tsx`
+상태 — active

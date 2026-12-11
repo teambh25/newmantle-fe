@@ -6,7 +6,7 @@ import ProgressCard from "./ProgressCard";
 import TopBar from "./TopBar";
 import type { useProgressView } from "@/hooks/useProgressView";
 import { GameForm } from "./GameForm";
-import { focusGameInput } from "./focusTargets";
+import { focusGameInput } from "@/utils/gameFocus";
 import { FeedbackDialog, ResultDialog, ResultStrip } from "./GameResult";
 import { REQUEST_ERROR_MESSAGES, useGameScreen } from "@/hooks/useGameScreen";
 import { useShareLink } from "@/hooks/useShareLink";
