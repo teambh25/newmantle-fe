@@ -97,8 +97,8 @@ function LatestRowView({ row }: { row: LatestRow }) {
  */
 export default function TopBar({ latest }: { latest: LatestRow | null }) {
   return (
-    // 위 선은 두지 않는다: 기록 판 카드 위 가장자리가 그 역할을 한다
-    <div className="border-b-2 border-b-gray-400 dark:border-b-zinc-600">
+    // 다크는 위 선을 두지 않는다: 기록 판 카드 위 가장자리가 그 역할을 한다
+    <div className="border-t border-t-gray-300 dark:border-t-0 border-b-2 border-b-gray-400 dark:border-b-zinc-600">
       <Table className="table-fixed" aria-label="방금 입력">
         <TableHeader>
           <TableRow>

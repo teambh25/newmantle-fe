@@ -76,7 +76,13 @@ export const GameForm: React.FC<GameFormProps> = ({
   // 안내(없는 단어·요청 실패)는 진행 상황 카드 배너가 맡는다 (docs/archive/ui/progress-card/plan.md 3). 입력창 쪽은:
   // 제출 실패: 단어를 남겨 엔터만 다시 누르면 되게 하고, 빨간 테두리 + 옅은 빨간 배경으로 막힌 느낌만
   const submitFailure = !requestError && isError && errorTone === "error";
-  const inputStyle = submitFailure ? "border-red-500 bg-red-50 dark:bg-red-950/40 placeholder:text-gray-400 dark:placeholder:text-zinc-400" : "placeholder:text-gray-400 dark:placeholder:text-zinc-400";
+  // 라이트: 테두리 없이 글자 칸만 회색 면(힌트·포기 자리는 비움). 다크: 지금처럼 버튼까지 감싼 테두리 상자
+  const fieldStyle =
+    "w-[calc(100%-128px)] sm:w-[calc(100%-152px)] border-0 pr-3 focus-visible:ring-2 focus-visible:ring-blue-500/50 " +
+    "dark:w-full dark:sm:w-full dark:border dark:pr-[128px] dark:sm:pr-[152px] dark:focus-visible:ring-0";
+  const inputStyle = submitFailure
+    ? "border border-red-500 bg-red-50 dark:bg-red-950/40 placeholder:text-gray-400 dark:placeholder:text-zinc-400"
+    : "bg-gray-100 dark:bg-background placeholder:text-gray-400 dark:placeholder:text-zinc-400";
 
   return (
     <form onSubmit={handleSubmit} className="w-full mb-6 relative" autoComplete="off">
@@ -127,7 +133,7 @@ export const GameForm: React.FC<GameFormProps> = ({
             onInputEdit?.();
           }}
           placeholder="단어 입력 후 엔터"
-          className={`w-full pr-[128px] sm:pr-[152px] ${inputStyle}`}
+          className={`${fieldStyle} ${inputStyle}`}
           disabled={isLoading || inputLocked}
           ref={inputRef}
           id={GAME_INPUT_ID}
@@ -164,7 +170,7 @@ export const GameForm: React.FC<GameFormProps> = ({
             (next ?? inputRef.current)?.focus();
           }}
         >
-          <div className="w-px h-5 bg-gray-200 dark:bg-zinc-700 -mr-0.5" aria-hidden="true" />
+          <div className="hidden dark:block w-px h-5 bg-gray-200 dark:bg-zinc-700 -mr-0.5" aria-hidden="true" />
           {hintButton}
           {giveUpButton}
         </div>
