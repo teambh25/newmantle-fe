@@ -51,31 +51,33 @@ function latestItems(): HTMLElement[] {
 function wordRows() {
   return [...latestItems(), ...rowsOf(historyTable())];
 }
-const moreButton = () => screen.queryByRole("button", { name: "더보기" });
+const button = (name: "접기" | "더보기") => screen.queryByRole("button", { name });
 
 /** 기록 표 줄 (방금 단어도 들어 있음, word-list/plan.md 1) */
 const tableRows = () => rowsOf(historyTable());
 
 describe("보이는 개수", () => {
-  it("8개면 표 7줄 + 더보기", async () => {
+  it("8개면 표 8줄 전부 + 접기", async () => {
     storeWords(nWords(8));
     await renderForm();
-    expect(tableRows()).toHaveLength(7);
-    expect(moreButton()).toBeInTheDocument();
+    expect(tableRows()).toHaveLength(8);
+    expect(button("접기")).toBeInTheDocument();
   });
 
-  it("7개면 표 7줄, 더보기 없음", async () => {
+  it("7개면 표 7줄, 접기·더보기 없음", async () => {
     storeWords(nWords(7));
     await renderForm();
     expect(tableRows()).toHaveLength(7);
-    expect(moreButton()).not.toBeInTheDocument();
+    expect(button("접기")).not.toBeInTheDocument();
+    expect(button("더보기")).not.toBeInTheDocument();
   });
 
-  it("더보기를 누르면 전부", async () => {
+  it("접기를 누르면 7줄 + 더보기", async () => {
     storeWords(nWords(8));
     await renderForm();
-    await userEvent.setup({ pointerEventsCheck: 0 }).click(moreButton()!);
-    expect(tableRows()).toHaveLength(8);
+    await userEvent.setup({ pointerEventsCheck: 0 }).click(screen.getByRole("button", { name: "접기" }));
+    expect(tableRows()).toHaveLength(7);
+    expect(button("더보기")).toBeInTheDocument();
   });
 });
 

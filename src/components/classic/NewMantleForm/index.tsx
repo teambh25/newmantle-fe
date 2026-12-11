@@ -37,7 +37,8 @@ export default function NewMantleForm({
 }: NewMantleFormProps) {
   const gameDate = useGameDate();
   const [displayDate, setDisplayDate] = useState("");
-  const [showAllWords, setShowAllWords] = useState(false);
+  // 기록 표는 처음부터 펼쳐 두고, 짧게 보고 싶으면 접는다
+  const [showAllWords, setShowAllWords] = useState(true);
   const [resultOpen, setResultOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   // 정답·포기 순간부터 결과창을 닫을 때까지 입력창 잠금 (요구사항 1)
