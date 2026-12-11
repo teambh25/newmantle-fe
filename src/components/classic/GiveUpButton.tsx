@@ -60,7 +60,7 @@ const GiveUpButton: React.FC<GiveUpButtonProps> = ({
         disabled={disabled}
         variant="ghost"
         size="sm"
-        className="h-8 px-1.5 sm:px-2 gap-0.5 sm:gap-1 text-xs sm:text-sm text-gray-900 dark:text-zinc-200"
+        className="h-8 px-1.5 sm:px-2 gap-0.5 sm:gap-1 text-xs sm:text-sm text-gray-900 dark:text-zinc-200 hover:bg-gray-200 dark:hover:bg-accent"
         aria-label="포기"
       >
         <Flag className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
