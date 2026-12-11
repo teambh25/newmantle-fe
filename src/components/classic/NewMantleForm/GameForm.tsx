@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { useGameForm } from "@/hooks/useGameForm";
 
@@ -66,6 +66,21 @@ export const GameForm: React.FC<GameFormProps> = ({
 
   const buttonsRef = useRef<HTMLDivElement>(null);
 
+  // PC는 표를 보려고 내려도 입력창이 화면 맨 위에 붙어 따라온다(sticky). 폼 전체를 붙이되 입력창 위(제목·결과 줄)만큼
+  // 위로 올려 붙여서 입력창 줄만 보이게 한다. 결과 줄이 생기고 사라지면 높이가 바뀌어 다시 잰다
+  const formRef = useRef<HTMLFormElement>(null);
+  const inputRowRef = useRef<HTMLDivElement>(null);
+  const [stickTop, setStickTop] = useState(0);
+  useLayoutEffect(() => {
+    const form = formRef.current;
+    if (!form) return;
+    const measure = () => setStickTop(inputRowRef.current?.offsetTop ?? 0);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(form);
+    return () => observer.disconnect();
+  }, []);
+
   // 안내는 한 번에 하나. 힌트·포기 실패가 뜨면 없는 단어·제출 실패 표시는 푼다 (docs/archive/ui/input/plan.md 3)
   useEffect(() => {
     if (requestError) clearError();
@@ -80,7 +95,13 @@ export const GameForm: React.FC<GameFormProps> = ({
     : "border-slate-300 shadow-[0_1px_3px_rgba(0,0,0,0.06)] dark:border-input dark:shadow-none focus-visible:outline focus-visible:outline-[1.5px] focus-visible:-outline-offset-1 focus-visible:outline-gray-900 dark:focus-visible:outline-zinc-100 placeholder:text-gray-400 dark:placeholder:text-zinc-400";
 
   return (
-    <form onSubmit={handleSubmit} className="w-full mb-6 relative" autoComplete="off">
+    <form
+      ref={formRef}
+      onSubmit={handleSubmit}
+      className="w-full mb-6 relative z-20 bg-background [@media(pointer:fine)]:sticky [@media(pointer:fine)]:mb-3 [@media(pointer:fine)]:pb-3"
+      style={{ top: -stickTop }}
+      autoComplete="off"
+    >
       {/* 날짜 제목. 타일이 생기거나 날짜를 불러오기 전에도 높이가 그대로이도록 줄마다 높이 고정 */}
       <h2 className="mt-4 sm:mt-6 mb-3 text-center">
         <span className="block h-5 sm:h-6 text-sm sm:text-base leading-5 sm:leading-6 font-medium text-gray-500 dark:text-zinc-300 tracking-wide">{displayDate}</span>
@@ -118,7 +139,7 @@ export const GameForm: React.FC<GameFormProps> = ({
       />
       {/* 제출은 엔터(모바일은 키보드 "보내기"). 입력창 안 오른쪽에 힌트·포기 버튼. 가운데 정렬.
           위 제목과 아래 진행 상황 카드 사이에서 폭이 차츰 넓어지게: 모바일 300px, PC 360px */}
-      <div className="relative mx-auto flex max-w-[300px] items-center sm:max-w-[360px]">
+      <div ref={inputRowRef} className="relative mx-auto flex max-w-[300px] items-center sm:max-w-[360px]">
         <KeyboardTip />
         <Input
           type="text"
