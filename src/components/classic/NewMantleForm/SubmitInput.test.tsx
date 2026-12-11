@@ -1,7 +1,7 @@
 // 화면 레벨: 단어 제출, 없는 단어 임시 줄, 이미 낸 단어, 요청 실패 알림
 // 게임 서버·Amplitude·축하 효과·Supabase만 mock하고 화면은 실제 컴포넌트를 렌더링한다. 도구는 src/test/formHarness.tsx
 import { describe, expect, it } from "vitest";
-import { act, fireEvent, render, renderHook, screen, waitFor, within } from "@testing-library/react";
+import { act, render, renderHook, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Toaster } from "@/components/ui/toaster";
 import { useToast } from "@/components/ui/use-toast";
@@ -279,36 +279,13 @@ describe("키보드로 입력창 ↔ 힌트·포기, 기록 표", () => {
     expect(input()).toHaveFocus();
   });
 
-  it("기록이 있는 상태, 빈 입력창에 커서 → Space → 기록 표로, 다시 Space → 입력창으로", async () => {
-    const { user } = await setup();
-    await submitWord(user, "나무", 300);
-    input().focus();
-    await user.keyboard(" ");
-    expect(table()).toHaveFocus();
-    await user.keyboard(" ");
-    expect(input()).toHaveFocus();
-    expect(input()).toHaveValue("");
-  });
-
-  it("기록이 있는 상태, 입력창에 글자가 있음 → Space → 기록 표로, 다시 Space → 입력창으로 친 글자가 공백 없이 그대로", async () => {
+  it("기록이 있는 상태, 입력창에 글자가 있음 → Space → 커서는 입력창에 그대로고 공백이 들어간다", async () => {
     const { user } = await setup();
     await submitWord(user, "나무", 300);
     await user.type(input(), "하늘");
     await user.keyboard(" ");
-    expect(table()).toHaveFocus();
-    await user.keyboard(" ");
     expect(input()).toHaveFocus();
-    expect(input()).toHaveValue("하늘");
-  });
-
-  it("기록이 있는 상태, 입력창에 공백이 들어옴(한글 조합 중 Space) → 공백은 지우고 기록 표로", async () => {
-    const { user } = await setup();
-    await submitWord(user, "나무", 300);
-    input().focus();
-    // 조합 중 Space는 키로 가로챌 수 없어, 입력기가 글자를 완성하며 공백을 넣은 입력으로 온다
-    fireEvent.change(input(), { target: { value: "하늘 " } });
-    expect(table()).toHaveFocus();
-    expect(input()).toHaveValue("하늘");
+    expect(input()).toHaveValue("하늘 ");
   });
 
   it("기록 표에 있는 상태 → Shift+Tab → 입력창으로", async () => {
