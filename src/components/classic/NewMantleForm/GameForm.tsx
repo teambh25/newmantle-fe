@@ -67,14 +67,14 @@ export const GameForm: React.FC<GameFormProps> = ({
   const buttonsRef = useRef<HTMLDivElement>(null);
 
   // PC는 표를 보려고 내려도 입력창이 화면 맨 위에 붙어 따라온다(sticky). 폼 전체를 붙이되 입력창 위(제목·결과 줄)만큼
-  // 위로 올려 붙여서 입력창 줄만 보이게 한다. 결과 줄이 생기고 사라지면 높이가 바뀌어 다시 잰다
+  // 위로 올려 붙여서 입력창 줄만 보이게 한다(위 12px는 여백으로 남긴다). 결과 줄이 생기고 사라지면 높이가 바뀌어 다시 잰다
   const formRef = useRef<HTMLFormElement>(null);
   const inputRowRef = useRef<HTMLDivElement>(null);
   const [stickTop, setStickTop] = useState(0);
   useLayoutEffect(() => {
     const form = formRef.current;
     if (!form) return;
-    const measure = () => setStickTop(inputRowRef.current?.offsetTop ?? 0);
+    const measure = () => setStickTop(Math.max(0, (inputRowRef.current?.offsetTop ?? 0) - 12));
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(form);
