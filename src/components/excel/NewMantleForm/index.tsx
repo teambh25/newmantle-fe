@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import WordTable, { SELECTED_HEADER } from "./WordTable";
-import { bestSimilarity, selectedCell } from "@/utils/excelSheet";
+import { selectedCell } from "@/utils/excelSheet";
 import { GameForm } from "./GameForm";
 import { GameResult, resultRowCount } from "./GameResult";
 import { FeedbackRow } from "./FeedbackRow";
@@ -89,7 +89,6 @@ export default function NewMantleForm({ progressView: { view: progressView, read
       : selected?.in === "history"
         ? `B${historyStart + selected.index}`
         : "A1";
-  const bestSim = bestSimilarity(gameLogic.submittedWords);
 
   return (
     <>
@@ -102,10 +101,6 @@ export default function NewMantleForm({ progressView: { view: progressView, read
         <div className="excel-col-header border-b border-[#d4d4d4]">C</div>
         <div className="excel-col-header border-b border-[#d4d4d4] border-r-0">D</div>
       </div>
-
-      {/* 상태 표시줄 최고 유사도 (Dec-80) */}
-      {mounted && bestSim !== null && document.getElementById("excel-best-similarity") &&
-        createPortal(`최고 유사도 ${bestSim.toFixed(2)}`, document.getElementById("excel-best-similarity")!)}
 
       {/* 상태 표시줄 정보 칸: 끝나면 다음 퀴즈 안내 (Dec-75, Dec-79) */}
       {mounted && result.over && document.getElementById("excel-status-message") &&

@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import type { SubmittedWord } from "@/utils/api";
 import type { LatestRow } from "@/utils/board";
-import { bestSimilarity, latestHistoryIndex, selectedCell } from "@/utils/excelSheet";
+import { latestHistoryIndex, selectedCell } from "@/utils/excelSheet";
 
 const w = (word: string, rank: number, attempt: number): SubmittedWord => ({
   word,
@@ -46,26 +46,5 @@ describe("선택된 셀: 모드별 (상단바 모드는 상단바 행, docs/spec
     const history = [w("가", 10, 2), w("나", 101, 1)];
     const latest: LatestRow = { kind: "notice", word: "뭐", tone: "unknown" };
     expect(selectedCell(history, latest, "bar")).toBeNull();
-  });
-});
-
-describe("상태 표시줄 최고 유사도", () => {
-  const sim = (word: string, similarity: number | null, extra: Partial<SubmittedWord> = {}): SubmittedWord => ({
-    word,
-    similarity,
-    rank: 100,
-    attempt: 1,
-    correct: false,
-    ...extra,
-  });
-
-  it("낸 단어(힌트·정답 포함) 중 가장 높은 유사도", () => {
-    expect(bestSimilarity([sim("가", 12.5), sim("나", 40.25, { attempt: -1 }), sim("다", -3)])).toBe(40.25);
-    expect(bestSimilarity([sim("가", 12.5), sim("정답", 100, { correct: true })])).toBe(100);
-  });
-
-  it("유사도가 있는 단어가 없으면 없음 (초성 힌트만 등)", () => {
-    expect(bestSimilarity([])).toBeNull();
-    expect(bestSimilarity([sim("ㅅㄹ", null, { rank: 0, attempt: -1 })])).toBeNull();
   });
 });

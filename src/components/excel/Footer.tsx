@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 import Link from "next/link";
-import { ChevronRight, Github } from "lucide-react";
+import { ChevronRight, Github, Minus, Plus } from "lucide-react";
 import { notifications } from "@/static/notifications";
 import { useLastSeenNotice } from "@/hooks/useLastSeenNotice";
 import { getBannerLabel, getLatestNotification } from "@/utils/notifications";
@@ -68,11 +68,15 @@ const Footer: React.FC = () => {
             <a href="#" className="hover:underline opacity-80 hover:opacity-100">개인정보처리방침</a>
             <a href="mailto:teambh25@gmail.com" className="hover:underline opacity-80 hover:opacity-100">문의하기</a>
           </div>
-          {/* 엑셀 확대(100%) 자리에 최고 유사도. 숫자는 게임 화면이 채우고, 없으면 칸을 숨긴다. 640px 이상 (Dec-80) */}
-          <span
-            id="excel-best-similarity"
-            className="hidden sm:inline ml-3 pl-3 border-l border-[#ffffff44] whitespace-nowrap tabular-nums empty:hidden"
-          />
+          {/* 엑셀 확대 슬라이더 모형. 누를 수 있어 보이지 않게 둔다. 640px 이상 (Dec-78, Dec-87) */}
+          <div aria-hidden="true" className="hidden sm:flex items-center gap-1.5 ml-3 pl-3 border-l border-[#ffffff44] opacity-80 select-none">
+            <Minus size={10} />
+            <div className="relative w-20 h-px bg-white/70">
+              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[3px] h-2.5 bg-white" />
+            </div>
+            <Plus size={10} />
+            <span className="ml-1 tabular-nums">100%</span>
+          </div>
         </div>
       </div>
     </footer>

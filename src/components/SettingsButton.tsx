@@ -234,14 +234,6 @@ export function SettingsButton({ theme, variant, onThemeChange, progressView, to
             <span className={rowLabelClass}>피드백 남기기</span>
           </button>
 
-          {/* excel 모바일: 상태 표시줄에서 뺀 약관·문의 링크. 메뉴 줄이 아닌 작은 링크라 선으로 나눈다. 주소는 푸터와 같게 */}
-          {isExcel && (
-            <div className="sm:hidden mt-2 pt-2 border-t border-gray-100 flex flex-wrap gap-x-3 gap-y-1 px-2 text-xs text-gray-500">
-              <a href="#" className="hover:underline">이용약관</a>
-              <a href="#" className="hover:underline">개인정보처리방침</a>
-              <a href="mailto:teambh25@gmail.com" className="hover:underline">문의하기</a>
-            </div>
-          )}
         </div>
       )}
 

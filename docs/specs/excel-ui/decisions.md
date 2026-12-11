@@ -992,7 +992,7 @@
 선택 — B, 모바일은 B'
 근거 — 그래프와 기록 표는 순위 중심이라 핵심 점수인 유사도 최고값이 보이는 곳이 없었다. 도달률은 만든 지표라 뜻이 바로 오지 않는다. 막대 없이 글자만 둬서 누를 수 있어 보이지 않게 한다(Dec-78). 유사도가 있는 단어가 없으면 칸을 숨긴다. 모바일은 정보 칸·최고 유사도 없이 약관 링크만
 영향 — `src/utils/excelSheet.ts`의 `bestSimilarity`, `Footer.tsx`, `index.tsx`, Dec-79
-상태 — superseded by Dec-82 (모바일 처리만. 최고 유사도는 유효)
+상태 — superseded by Dec-82 (모바일 처리), Dec-87 (최고 유사도)
 
 ### Dec-81. 피드백을 보낸 뒤 모양
 영향도: local · 출처: user-suggested
@@ -1062,6 +1062,20 @@
   (A) 꼬맨틀 출처 (Dec-82)
   (B) 이용약관·개인정보처리방침·문의하기 링크
 선택 — B. 새 공지 > 다음 퀴즈 안내가 먼저인 순서와 640px 이상은 그대로
-근거 — 사용자 결정. 설정 메뉴의 약관 링크는 남긴다: 새 공지나 다음 퀴즈 안내가 떠 있는 동안에는 상태 표시줄에 링크가 없다(ai-selected). 모바일에서 원작 출처는 보이지 않는다
-영향 — `src/components/excel/Footer.tsx`, Dec-82
+근거 — 사용자 결정. 설정 메뉴의 약관 링크는 뺀다(사용자): 새 공지나 다음 퀴즈 안내가 떠 있는 동안에는 모바일에서 약관 링크가 보이지 않는 것을 감수한다. 모바일에서 원작 출처는 보이지 않는다
+영향 — `src/components/excel/Footer.tsx`, `src/components/SettingsButton.tsx`, Dec-82
+상태 — active
+
+### Dec-87. 상태 표시줄 오른쪽: 확대 슬라이더 모형
+영향도: local · 출처: user-suggested
+
+문제 — 상태 표시줄 오른쪽 확대 자리의 최고 유사도(Dec-80)를 그대로 둘까?
+옵션
+  (A) 최고 유사도 (Dec-80)
+  (B) 원래 엑셀처럼 확대 슬라이더(− 막대 +)와 "100%"를 모형으로 둔다
+  (C) "뉴맨틀" 글자
+  (D) 칸을 비운다
+선택 — B
+근거 — 사용자 결정. 엑셀 상태 표시줄 모양을 그대로 따른다. 다른 장식처럼 누를 수 있어 보이지 않게 하고 화면 읽기 도구에서 숨긴다(Dec-78). C는 헤더 파일 이름과 겹친다. 640px 이상에서만 보이는 것은 그대로
+영향 — `src/components/excel/Footer.tsx`, `src/components/excel/NewMantleForm/index.tsx`, `src/utils/excelSheet.ts`(`bestSimilarity` 삭제), Dec-80
 상태 — active
