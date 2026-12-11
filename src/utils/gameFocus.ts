@@ -26,10 +26,7 @@ const enabledButtons = (group: HTMLElement | null) =>
 const isPlainSpace = (e: React.KeyboardEvent) =>
   e.key === " " && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.nativeEvent.isComposing;
 
-/**
- * 입력창 키: Tab은 켜진 버튼 첫째(힌트)로, Shift+Tab은 마지막(포기)으로. 켜진 버튼이 없으면 브라우저에 맡긴다.
- * Space는 기록으로. 친 글자는 입력창에 남는다
- */
+/** 입력창 키: Tab·Space는 기록으로(친 글자는 남는다, 기록이 없으면 Tab은 원래대로), Shift+Tab은 켜진 버튼 중 첫째(힌트)로 */
 export function onGameInputKeyDown(e: React.KeyboardEvent<HTMLInputElement>, buttons: HTMLElement | null) {
   if (isPlainSpace(e)) {
     // 게임 단어에 띄어쓰기가 없어 기록이 없을 때도 공백은 넣지 않는다
@@ -38,12 +35,13 @@ export function onGameInputKeyDown(e: React.KeyboardEvent<HTMLInputElement>, but
     return;
   }
   const dir = tabDirection(e);
-  if (!dir) return;
-  const list = enabledButtons(buttons);
-  const to = dir === "next" ? list[0] : list[list.length - 1];
-  if (to) {
-    e.preventDefault();
-    to.focus();
+  if (dir === "next" && focusHistoryTable()) e.preventDefault();
+  if (dir === "prev") {
+    const first = enabledButtons(buttons)[0];
+    if (first) {
+      e.preventDefault();
+      first.focus();
+    }
   }
 }
 
@@ -58,16 +56,15 @@ export function takeTypedSpace(e: React.ChangeEvent<HTMLInputElement>): boolean 
   return true;
 }
 
-/** 버튼 묶음 키: Tab은 힌트 → 포기 → 입력창, Shift+Tab은 그 반대 */
+/** 버튼 묶음 키: Shift+Tab은 힌트 → 포기 → 입력창 (자주 쓰는 힌트를 먼저, 포기는 한 번 더 눌러야) */
 export function onGameButtonsTab(e: React.KeyboardEvent<HTMLElement>) {
-  const dir = tabDirection(e);
-  if (!dir) return;
+  if (tabDirection(e) !== "prev") return;
   const buttons = enabledButtons(e.currentTarget);
   // 포기 확인 창(포털)의 키도 React에선 여기로 올라온다: 버튼 자신에서 누른 것만
   const at = buttons.indexOf(e.target as HTMLButtonElement);
   if (at === -1) return;
   e.preventDefault();
-  const next = buttons[dir === "next" ? at + 1 : at - 1];
+  const next = buttons[at + 1];
   if (next) next.focus();
   else focusGameInput();
 }

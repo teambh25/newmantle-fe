@@ -20,9 +20,9 @@ export const KeyboardTip: React.FC = () => (
           <Info className="h-4 w-4" aria-hidden="true" />
         </TooltipTrigger>
         <TooltipContent side="top" align="start" className="text-xs font-normal leading-relaxed whitespace-nowrap">
-          <p>Tab: 입력창 → 힌트 → 포기</p>
-          <p>Enter: 힌트·포기 누르기</p>
-          <p>Space: 입력창 ↔ 기록 표</p>
+          <p>Tab·Space: 입력창 ↔ 기록 표</p>
+          <p>Shift+Tab: 입력창 → 힌트 → 포기</p>
+          <p>Enter·Space: 힌트·포기 누르기</p>
           <p>Esc: 어디서든 입력창으로</p>
         </TooltipContent>
       </Tooltip>

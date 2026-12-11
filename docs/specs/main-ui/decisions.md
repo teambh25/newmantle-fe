@@ -214,7 +214,7 @@
 선택 — B
 근거 — 힌트·포기는 입력창 바로 오른쪽에 있어 Tab(앞으로)으로 가는 게 자연스럽다. Space는 엄지로 손을 옮기지 않고 누를 수 있고, 게임 단어에 띄어쓰기가 없어 입력창에서 쓸 일이 없다. C는 단어를 치다 Space를 누르면 한글 조합이 깨지거나, 잘못 눌러 커서가 표로 가 이어 치는 글자가 사라진다. 비어 있을 때만이면 제출 뒤 입력창이 비워지므로 "제출 → Space로 표 → Space로 돌아와 입력" 흐름과 맞는다. Shift+Tab을 Tab의 반대로 둔 것과, 켜진 버튼이 없을 때 Tab·Shift+Tab을 브라우저에 맡기는 것은 ai-selected다
 영향 — `gameFocus`, `GameForm`, `WordTable`, `KeyboardTip`, Dec-8, Dec-9, Dec-12, Phase 3
-상태 — active (Space를 빈 입력창에서만 쓰는 부분은 superseded by Dec-17)
+상태 — superseded by Dec-19 (Space로 기록 표에 가는 부분은 유지, Dec-17)
 
 ### Dec-17. 단어를 치는 중에도 Space로 기록 표에
 영향도: local · 출처: user-suggested
@@ -238,5 +238,18 @@
 선택 — B
 근거 — Space가 기록 표로 가는 키가 되어, 버튼 누르기까지 Space로 알리면 어색하다. 버튼은 브라우저 기본으로 Enter·Space 둘 다 눌리므로 안내만 Enter로 바꾸고 동작은 그대로 둔다(Space를 막으면 키보드 사용자의 표준 동작이 깨진다)
 영향 — `KeyboardTip`, Dec-11
+상태 — superseded by Dec-19
+
+### Dec-19. 기록 표는 Tab·Space, 힌트·포기는 Shift+Tab, 버튼 누르기는 Enter·Space
+영향도: significant · 출처: ai-suggested
+
+문제 — Tab을 힌트·포기에 주고 기록 표를 Space로만 오가게 했더니(Dec-16) 기록 표로 갈 때 Tab이 더 손에 익다. 키를 어떻게 다시 나눌까?
+옵션
+  (A) 지금대로: Tab은 힌트 → 포기, Space는 기록 표 (Dec-16)
+  (B) Tab·Space 둘 다 기록 표, Shift+Tab은 힌트 → 포기 → 입력창
+  (C) 게임 점수판처럼 Tab을 누르고 있는 동안만 기록 표
+선택 — B
+근거 — 많은 PC 게임에서 Tab은 지금 화면을 두고 점수판·지도 같은 정보를 보는 키라, 기록 표를 보러 가는 데 Tab이 익숙하다. 기록 표는 자주 보고 힌트·포기는 드물게 쓴다(힌트 사용률이 낮다): 자주 하는 일에 쉬운 키를 준다. Shift+Tab은 어색하지만 드물게 쓰고 키보드만 쓰는 사람에게는 표준 반대 방향이다. 힌트를 먼저 두어 포기는 한 번 더 눌러야 간다(Dec-12와 같은 이유). Space는 엄지로 누르는 보조 키로 남는다(Dec-17). C는 표가 7줄이라 체감이 적고 키보드 표준 동작과 많이 달라 처음 온 사람이 헷갈린다. 버튼은 브라우저 기본으로 Enter·Space 둘 다 눌리므로 안내도 둘 다 적는다(사용자가 Space로 쓰기로 했다)
+영향 — `gameFocus`, `KeyboardTip`, Dec-16, Dec-17, Dec-18, Phase 3
 상태 — active
 
