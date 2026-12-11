@@ -17,8 +17,8 @@ function Mark({ label, children }: { label: string; children: React.ReactNode })
 
 const icon = "h-4 w-4";
 const ANSWER_TEXT = "text-blue-600 dark:text-blue-400";
-/** 방금 줄 배경: v1 방금 줄처럼 옅은 회색. 기록 표 줄과 구분한다 (hover로 바뀌지 않게 고정) */
-const ROW = "bg-muted hover:bg-muted";
+/** 방금 줄 배경: 기록 판 카드 바탕과 구분되게 라이트는 흰색, 다크는 한 단계 밝게 (hover로 바뀌지 않게 고정) */
+const ROW = "bg-white hover:bg-white dark:bg-zinc-700/50 dark:hover:bg-zinc-700/50";
 
 /** 방금 입력 줄. 기록 표와 같은 4칸, 숫자 대신 상태가 오면 순위·유사도 칸을 합친다 (Dec-1, Dec-8) */
 function LatestRowView({ row }: { row: LatestRow }) {
@@ -97,7 +97,8 @@ function LatestRowView({ row }: { row: LatestRow }) {
  */
 export default function TopBar({ latest }: { latest: LatestRow | null }) {
   return (
-    <div className="border-t border-t-gray-300 dark:border-t-zinc-700 border-b-2 border-b-gray-400 dark:border-b-zinc-600">
+    // 위 선은 두지 않는다: 기록 판 카드 위 가장자리가 그 역할을 한다
+    <div className="border-b-2 border-b-gray-400 dark:border-b-zinc-600">
       <Table className="table-fixed" aria-label="방금 입력">
         <TableHeader>
           <TableRow>
