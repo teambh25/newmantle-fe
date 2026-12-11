@@ -96,7 +96,7 @@ export default function Ribbon() {
               <span
                 id="excel-attempts-count"
                 aria-label="제출 횟수"
-                className="flex-1 text-center font-bold text-black tabular-nums empty:before:content-['0']"
+                className="flex-1 text-center text-black tabular-nums empty:before:content-['0']"
               />
               <ChevronDown size={12} className="shrink-0 text-gray-500" aria-hidden="true" />
             </div>

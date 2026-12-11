@@ -69,14 +69,14 @@ const Footer: React.FC = () => {
             <a href="mailto:teambh25@gmail.com" className="hover:underline opacity-80 hover:opacity-100">문의하기</a>
           </div>
           {/* 엑셀 확대 슬라이더 모양. 비율과 손잡이 위치는 게임 화면이 최고 유사도로 채우고, 채우기 전에는 0%.
-              누를 수 있어 보이지 않게 둔다. 640px 이상 (Dec-78, Dec-87, Dec-88) */}
-          <div aria-hidden="true" className="hidden sm:flex items-center gap-1.5 ml-3 pl-3 border-l border-[#ffffff44] opacity-80 select-none">
-            <Minus size={10} />
+              누를 수 있어 보이지 않게 둔다. 모바일은 폭이 모자라 비율 글자만 (Dec-78, Dec-87, Dec-88, Dec-89) */}
+          <div aria-hidden="true" className="flex items-center gap-1.5 ml-3 pl-3 border-l border-[#ffffff44] opacity-80 select-none">
+            <Minus size={10} className="hidden sm:block" />
             <div
               id="excel-zoom-track"
-              className="relative w-20 h-px bg-white/70 empty:before:content-[''] empty:before:absolute empty:before:left-0 empty:before:top-1/2 empty:before:-translate-y-1/2 empty:before:w-[3px] empty:before:h-2.5 empty:before:bg-white"
+              className="hidden sm:block relative w-20 h-px bg-white/70 empty:before:content-[''] empty:before:absolute empty:before:left-0 empty:before:top-1/2 empty:before:-translate-y-1/2 empty:before:w-[3px] empty:before:h-2.5 empty:before:bg-white"
             />
-            <Plus size={10} />
+            <Plus size={10} className="hidden sm:block" />
             <span id="excel-zoom-value" className="ml-1 w-9 text-right tabular-nums empty:before:content-['0%']" />
           </div>
         </div>
