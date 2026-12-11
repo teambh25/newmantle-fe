@@ -75,9 +75,8 @@ export const GameForm: React.FC<GameFormProps> = ({
 
   // 안내(없는 단어·요청 실패)는 진행 상황 카드 배너가 맡는다 (docs/archive/ui/progress-card/plan.md 3). 입력창 쪽은:
   // 제출 실패: 단어를 남겨 엔터만 다시 누르면 되게 하고, 빨간 테두리 + 옅은 빨간 배경으로 막힌 느낌만
-  // 평소 라이트는 회색 면을 채워, 테두리 없이 흰 바탕에 놓인 게이지·표와 이어지게
   const submitFailure = !requestError && isError && errorTone === "error";
-  const inputStyle = submitFailure ? "border-red-500 bg-red-50 dark:bg-red-950/40 placeholder:text-gray-400 dark:placeholder:text-zinc-400" : "bg-gray-100 dark:bg-background placeholder:text-gray-400 dark:placeholder:text-zinc-400";
+  const inputStyle = submitFailure ? "border-red-500 bg-red-50 dark:bg-red-950/40 placeholder:text-gray-400 dark:placeholder:text-zinc-400" : "placeholder:text-gray-400 dark:placeholder:text-zinc-400";
 
   return (
     <form onSubmit={handleSubmit} className="w-full mb-6 relative" autoComplete="off">
@@ -149,12 +148,11 @@ export const GameForm: React.FC<GameFormProps> = ({
           autoCapitalize="none"
           autoCorrect="off"
         />
-        {/* 입력 글씨와 버튼 묶음 사이는 구분선, 힌트와 포기 사이는 조금 띄움 (잘못 누르지 않게).
-            라이트는 입력칸만 회색이라 버튼 묶음 자리는 상자 안쪽 끝까지 흰색으로 덮는다 */}
+        {/* 입력 글씨와 버튼 묶음 사이는 구분선, 힌트와 포기 사이는 조금 띄움 (잘못 누르지 않게) */}
         {/* 버튼에서 Shift+Tab은 힌트 → 포기 → 입력창 (자주 쓰는 힌트를 먼저, 포기는 한 번 더 눌러야) */}
         <div
           ref={buttonsRef}
-          className="absolute inset-y-px right-px pr-[3px] flex items-center gap-1.5 rounded-r-[5px] bg-white dark:bg-transparent"
+          className="absolute right-1 flex items-center gap-1.5"
           onKeyDown={(e) => {
             if (tabDirection(e) !== "prev") return;
             const buttons = enabledButtons();
@@ -166,7 +164,7 @@ export const GameForm: React.FC<GameFormProps> = ({
             (next ?? inputRef.current)?.focus();
           }}
         >
-          <div className="w-px h-5 bg-gray-300 dark:bg-zinc-700 -mr-0.5" aria-hidden="true" />
+          <div className="w-px h-5 bg-gray-200 dark:bg-zinc-700 -mr-0.5" aria-hidden="true" />
           {hintButton}
           {giveUpButton}
         </div>
