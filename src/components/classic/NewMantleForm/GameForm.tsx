@@ -3,7 +3,7 @@ import { Input } from "@/components/ui/input";
 import { useGameForm } from "@/hooks/useGameForm";
 
 /** 게임 입력창. 첫 방문 모달이 닫힌 뒤 포커스를 옮길 때 쓴다 */
-import { GAME_INPUT_ID, onGameButtonsTab, onGameInputKeyDown } from "@/utils/gameFocus";
+import { GAME_INPUT_ID, focusHistoryTable, onGameButtonsTab, onGameInputKeyDown, takeTypedSpace } from "@/utils/gameFocus";
 import { KeyboardTip } from "./KeyboardTip";
 
 export { GAME_INPUT_ID };
@@ -138,15 +138,16 @@ export const GameForm: React.FC<GameFormProps> = ({
           type="text"
           value={inputWord}
           onChange={(e) => {
+            const toHistory = takeTypedSpace(e);
             handleInputChange(e);
             onInputEdit?.();
+            if (toHistory) focusHistoryTable();
           }}
           placeholder="단어 입력 후 엔터"
           className={`w-full pr-[128px] sm:pr-[152px] ${inputStyle}`}
           disabled={isLoading || inputLocked}
           ref={inputRef}
           id={GAME_INPUT_ID}
-          // Tab은 기록 표로(기록이 없으면 원래대로 다음 버튼), Shift+Tab은 켜진 버튼 중 첫째(힌트)로
           onKeyDown={(e) => onGameInputKeyDown(e, buttonsRef.current)}
           enterKeyHint="send"
           autoComplete="off"
@@ -154,7 +155,6 @@ export const GameForm: React.FC<GameFormProps> = ({
           autoCorrect="off"
         />
         {/* 입력 글씨와 버튼 묶음 사이는 구분선, 힌트와 포기 사이는 조금 띄움 (잘못 누르지 않게) */}
-        {/* 버튼에서 Shift+Tab은 힌트 → 포기 → 입력창 (자주 쓰는 힌트를 먼저, 포기는 한 번 더 눌러야) */}
         <div
           ref={buttonsRef}
           className="absolute right-1 flex items-center gap-1.5"
