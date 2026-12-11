@@ -349,7 +349,7 @@
 선택 — C
 근거 — 엑셀 상태 표시줄에 메시지가 뜨는 방식이라 가장 자연스럽고, 점보다 제목까지 보여 준다. 모바일은 상태 표시줄 왼쪽이 숨겨져 알림이 없다(Backlog). A는 모바일에서도 보이지만 엑셀다움이 덜하다. 안 읽음 판단과 읽음 처리는 기존 `useLastSeenNotice`, `MarkNoticesSeen`을 그대로 쓴다
 영향 — Phase 1 (`src/components/excel/Footer.tsx`)
-상태 — active
+상태 — superseded by Dec-90
 
 ### Dec-29. 힌트·포기 버튼 설명 글씨와 검정 아이콘
 영향도: local · 출처: user-suggested
@@ -1103,4 +1103,17 @@
 선택 — B. 모바일은 비율 글자만 두고 슬라이더(− 막대 +)는 뺀다
 근거 — 둘 다 사용자 결정. 크기 칸이 글자 크기처럼 보이려면 엑셀처럼 보통 굵기가 맞다. 360px에서 왼쪽 약관 링크 세 개와 슬라이더까지 한 줄에 들어가지 않아 슬라이더는 뺐다(ai-selected)
 영향 — `src/components/excel/Footer.tsx`, `Ribbon.tsx`, Dec-79, Dec-88
+상태 — active
+
+### Dec-90. 새 공지를 리본 아래 띠로
+영향도: local · 출처: user-suggested
+
+문제 — 상태 표시줄 정보 칸의 새 공지(Dec-28, Dec-79)는 작은 글자라 잘 안 보인다. 공지는 중요한데 어디에 띄울까?
+옵션
+  (A) 상태 표시줄 그대로
+  (B) classic 메인 띠(파란 띠)를 그대로 가져온다
+  (C) 엑셀 메시지 표시줄(보안 경고 띠) 모양으로 리본과 수식 입력줄 사이 전체 폭에 띄운다. 정보 아이콘·굵은 라벨·제목·엑셀 버튼 모양의 "자세히 보기", 오른쪽 끝 ✕. 장애 공지는 빨간 띠
+선택 — C. 띠 전체가 `/notices` 링크이고 버튼은 그 안의 모양만. ✕는 classic처럼 최신 공지를 읽음으로 저장한다. 상태 표시줄 정보 칸에서는 공지를 뺀다
+근거 — 띠로 올리는 것은 사용자 제안이다. 엑셀에서 가장 눈에 띄는 알림 자리라 엑셀 모양을 지키며 잘 보인다. 버튼까지 따로 링크로 두면 링크가 둘이 되고 링크 안에 버튼을 넣을 수 없어 모양만 둔다(ai-suggested). 띠가 떠 있는 동안 시트 보이는 높이가 약 32px 줄어드는 것은 감수한다(사용자). 안 읽음 판단과 읽음 처리는 classic 띠와 같은 `useLastSeenNotice`
+영향 — `src/components/excel/NoticeBar.tsx`, `ExcelHome.tsx`, `Footer.tsx`, Dec-28, Dec-79, Dec-86
 상태 — active

@@ -5,6 +5,7 @@ import { SettingsButton } from "@/components/SettingsButton";
 import ExcelSheetTabs from "@/components/excel/SheetTabs";
 import ExcelFooter from "@/components/excel/Footer";
 import Ribbon from "@/components/excel/Ribbon";
+import NoticeBar from "@/components/excel/NoticeBar";
 import TempGuestNotice from "@/components/TempGuestNotice";
 import type { UITheme } from "@/hooks/useUITheme";
 import { useGameDate } from "@/hooks/useGameDate";
@@ -68,6 +69,9 @@ export default function ExcelHome({ theme, setTheme }: ExcelHomeProps) {
       </header>
 
       <Ribbon />
+
+      {/* 안 읽은 최신 공지: 엑셀 메시지 표시줄 (Dec-90) */}
+      <NoticeBar />
 
       <div id="excel-formula-bar" className="w-full shrink-0 bg-white z-20"></div>
 

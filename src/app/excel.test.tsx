@@ -82,20 +82,23 @@ describe("로그아웃 위치", () => {
 describe("새 공지 알림 / 공지 읽음", () => {
   const latestId = getLatestNotification(notifications)!.id;
   const olderId = String(Number(latestId) - 1);
-  // 설정 메뉴의 공지사항 링크는 메뉴를 열어야 보이므로, 닫힌 화면의 /notices 링크는 상태 표시줄 알림뿐이다
+  // 설정 메뉴의 공지사항 링크는 메뉴를 열어야 보이므로, 닫힌 화면의 /notices 링크는 공지 띠뿐이다 (상태 표시줄에 겹쳐 나오면 2개)
   const noticeLinks = () =>
     screen.queryAllByRole("link").filter((a) => a.getAttribute("href") === "/notices");
+  const closeNotice = () => screen.queryByRole("button", { name: "공지 닫기" });
 
-  it("안 읽은 최신 공지가 있으면 /notices로 가는 알림이 보임", async () => {
+  it("안 읽은 최신 공지가 있으면 /notices로 가는 공지 띠가 한 곳에만 보이고 닫을 수 있음", async () => {
     localStorage.setItem(LAST_SEEN_KEY, olderId);
     await renderExcelHome();
     expect(noticeLinks()).toHaveLength(1);
+    expect(closeNotice()).toBeInTheDocument();
   });
 
   it("최신 공지를 읽었으면 알림이 없음", async () => {
     localStorage.setItem(LAST_SEEN_KEY, latestId);
     await renderExcelHome();
     expect(noticeLinks()).toHaveLength(0);
+    expect(closeNotice()).not.toBeInTheDocument();
   });
 
   it("메인에 들어오기만 해서는 읽음 저장값(새 키·기존 키)이 바뀌지 않음", async () => {
