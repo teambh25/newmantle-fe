@@ -27,7 +27,7 @@ import {
   WrapText,
 } from "lucide-react";
 
-// 엑셀 홈 탭 리본. 장식이고, 글꼴·크기 칸 자리에만 시도 횟수를 보여 준다 (docs/specs/excel-ui Dec-59, Dec-67)
+// 엑셀 홈 탭 리본. 장식이고, 글꼴 크기 칸 자리에만 시도 횟수를 보여 준다 (docs/specs/excel-ui Dec-59, Dec-67, Dec-88)
 // 장식은 누를 수 있어 보이지 않게 hover 음영·포인터를 두지 않는다 (Dec-78)
 // 좁은 화면에서는 오른쪽 그룹부터 숨긴다
 
@@ -87,9 +87,9 @@ export default function Ribbon() {
       <Group label="Font">
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-1">
-            {/* 글꼴·크기 칸 자리에 시도 횟수. 숫자는 게임 화면이 채우고, 채우기 전(로딩 중)에는 0 */}
+            {/* 글꼴 칸은 장식, 크기 칸 자리에 시도 횟수(낼 때마다 글자 크기가 커지는 것처럼). 숫자는 게임 화면이 채우고, 채우기 전(로딩 중)에는 0 */}
             <div className="w-[5.5rem] h-6 bg-white border border-gray-300 pl-2 pr-1 text-[13px] flex items-center justify-between gap-1 shadow-sm whitespace-nowrap">
-              <span>시도 횟수</span>
+              <span>맑은 고딕</span>
               <ChevronDown size={12} className="shrink-0 text-gray-500" aria-hidden="true" />
             </div>
             <div className="w-12 h-6 bg-white border border-gray-300 pl-1 pr-1 text-[13px] flex items-center justify-between shadow-sm">

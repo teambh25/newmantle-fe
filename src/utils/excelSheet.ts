@@ -20,3 +20,10 @@ export function selectedCell(history: SubmittedWord[], latest: LatestRow | null,
   const index = latestHistoryIndex(history, latest);
   return index >= 0 ? { in: "history", index } : null;
 }
+
+/** 상태 표시줄 확대 비율 자리에 보일 값: 낸 단어(힌트·정답 포함) 중 최고 유사도 (Dec-88).
+ *  정답만 100%가 되도록 반올림이 아닌 내림. 유사도는 0~100이지만 음수가 오면 0 */
+export function zoomPercent(words: SubmittedWord[]): number {
+  const values = words.map((w) => w.similarity).filter((v): v is number => typeof v === "number");
+  return values.length > 0 ? Math.max(0, Math.floor(Math.max(...values))) : 0;
+}

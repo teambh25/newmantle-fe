@@ -729,7 +729,7 @@
 선택 — B
 근거 — 장식이던 글꼴·크기 칸을 엑셀 모양 그대로 정보 칸으로 쓴다. 숫자는 게임 화면이 리본 칸에 채운다(수식 입력줄과 같은 방식)
 영향 — Phase 3 (`ExcelHome.tsx`, `index.tsx`, `RankChart.tsx`), Dec-46
-상태 — active
+상태 — active (글꼴 칸 "시도 횟수" 글자는 Dec-88)
 
 ### Dec-60. 초성·정답 표시 자리 (변경)
 영향도: local · 출처: user-suggested
@@ -1078,4 +1078,17 @@
 선택 — B
 근거 — 사용자 결정. 엑셀 상태 표시줄 모양을 그대로 따른다. 다른 장식처럼 누를 수 있어 보이지 않게 하고 화면 읽기 도구에서 숨긴다(Dec-78). C는 헤더 파일 이름과 겹친다. 640px 이상에서만 보이는 것은 그대로
 영향 — `src/components/excel/Footer.tsx`, `src/components/excel/NewMantleForm/index.tsx`, `src/utils/excelSheet.ts`(`bestSimilarity` 삭제), Dec-80
+상태 — active (비율·손잡이 위치는 Dec-88)
+
+### Dec-88. 리본 시도 횟수 칸과 확대 비율
+영향도: local · 출처: user-suggested
+
+문제 — 리본 글꼴·크기 칸의 "시도 횟수"(Dec-59)와 장식뿐인 확대 비율(Dec-87)을 어떻게 할까?
+옵션
+  (A) 그대로 둔다
+  (B) 시도 횟수를 없애고 글꼴·크기 칸을 장식으로
+  (C) 글꼴 칸은 장식 글꼴 이름, 크기 칸에 시도 횟수 숫자만(0부터). 확대 비율은 최고 유사도를 설명 없이 정수 %로, 슬라이더 손잡이도 그 위치
+선택 — C
+근거 — 낼 때마다 글자 크기가 커지는 것처럼 보이는 재미와, 정답을 맞히면 100%가 되는 재미는 사용자 제안이다. 기록 표가 순위순이라 지금 몇 번째인지는 시도 횟수 칸에서 바로 보인다. 크기 칸은 엑셀 기본 크기(11)가 아닌 0부터 시작해 실제 횟수를 읽을 수 있게 한다. 확대 비율은 소수를 내림한 정수(정답만 100%), 단어를 내기 전과 유사도가 음수일 때는 0%(ai-suggested). 640px 이상에서만 보이는 것은 그대로
+영향 — `src/components/excel/Ribbon.tsx`, `Footer.tsx`, `index.tsx`, `src/utils/excelSheet.ts`의 `zoomPercent`, Dec-59, Dec-87
 상태 — active

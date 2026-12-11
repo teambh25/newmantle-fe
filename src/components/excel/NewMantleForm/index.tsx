@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import WordTable, { SELECTED_HEADER } from "./WordTable";
-import { selectedCell } from "@/utils/excelSheet";
+import { selectedCell, zoomPercent } from "@/utils/excelSheet";
 import { GameForm } from "./GameForm";
 import { GameResult, resultRowCount } from "./GameResult";
 import { FeedbackRow } from "./FeedbackRow";
@@ -89,6 +89,7 @@ export default function NewMantleForm({ progressView: { view: progressView, read
       : selected?.in === "history"
         ? `B${historyStart + selected.index}`
         : "A1";
+  const zoom = zoomPercent(gameLogic.submittedWords);
 
   return (
     <>
@@ -101,6 +102,18 @@ export default function NewMantleForm({ progressView: { view: progressView, read
         <div className="excel-col-header border-b border-[#d4d4d4]">C</div>
         <div className="excel-col-header border-b border-[#d4d4d4] border-r-0">D</div>
       </div>
+
+      {/* 상태 표시줄 확대 비율: 최고 유사도 (Dec-88) */}
+      {mounted && document.getElementById("excel-zoom-value") &&
+        createPortal(`${zoom}%`, document.getElementById("excel-zoom-value")!)}
+      {mounted && document.getElementById("excel-zoom-track") &&
+        createPortal(
+          <div
+            className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-[3px] h-2.5 bg-white"
+            style={{ left: `${zoom}%` }}
+          />,
+          document.getElementById("excel-zoom-track")!,
+        )}
 
       {/* 상태 표시줄 정보 칸: 끝나면 다음 퀴즈 안내 (Dec-75, Dec-79) */}
       {mounted && result.over && document.getElementById("excel-status-message") &&

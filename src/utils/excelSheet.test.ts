@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import type { SubmittedWord } from "@/utils/api";
 import type { LatestRow } from "@/utils/board";
-import { latestHistoryIndex, selectedCell } from "@/utils/excelSheet";
+import { latestHistoryIndex, selectedCell, zoomPercent } from "@/utils/excelSheet";
 
 const w = (word: string, rank: number, attempt: number): SubmittedWord => ({
   word,
@@ -46,5 +46,31 @@ describe("선택된 셀: 모드별 (상단바 모드는 상단바 행, docs/spec
     const history = [w("가", 10, 2), w("나", 101, 1)];
     const latest: LatestRow = { kind: "notice", word: "뭐", tone: "unknown" };
     expect(selectedCell(history, latest, "bar")).toBeNull();
+  });
+});
+
+describe("상태 표시줄 확대 비율: 최고 유사도", () => {
+  const sim = (word: string, similarity: number | null, extra: Partial<SubmittedWord> = {}): SubmittedWord => ({
+    word,
+    similarity,
+    rank: 100,
+    attempt: 1,
+    correct: false,
+    ...extra,
+  });
+
+  it("낸 단어(힌트·정답 포함) 중 가장 높은 유사도를 내림한 정수", () => {
+    expect(zoomPercent([sim("가", 12.5), sim("나", 40.75, { attempt: -1 }), sim("다", 3)])).toBe(40);
+    expect(zoomPercent([sim("가", 99.99)])).toBe(99);
+    expect(zoomPercent([sim("가", 12.5), sim("정답", 100, { correct: true })])).toBe(100);
+  });
+
+  it("유사도가 있는 단어가 없으면 0 (시작 전, 초성 힌트만)", () => {
+    expect(zoomPercent([])).toBe(0);
+    expect(zoomPercent([sim("ㅅㄹ", null, { rank: 0, attempt: -1 })])).toBe(0);
+  });
+
+  it("음수 유사도는 0", () => {
+    expect(zoomPercent([sim("가", -3.2)])).toBe(0);
   });
 });
