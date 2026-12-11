@@ -33,9 +33,12 @@ export function focusHistoryTable(): boolean {
   return true;
 }
 
-/** Tab(next)·Shift+Tab(prev). Alt·Ctrl·Cmd와 같이 누른 Tab은 브라우저에 맡긴다(null) */
+/**
+ * Tab(next)·Shift+Tab(prev). Alt·Ctrl·Cmd와 같이 누른 Tab은 브라우저에 맡긴다(null).
+ * 윈도우·맥 입력기는 한글 조합 중 키 이름을 Process로 넘겨서 눌린 키 자리(code)도 본다
+ */
 export function tabDirection(e: React.KeyboardEvent): "next" | "prev" | null {
-  if (e.key !== "Tab" || e.altKey || e.ctrlKey || e.metaKey) return null;
+  if ((e.key !== "Tab" && e.code !== "Tab") || e.altKey || e.ctrlKey || e.metaKey) return null;
   return e.shiftKey ? "prev" : "next";
 }
 

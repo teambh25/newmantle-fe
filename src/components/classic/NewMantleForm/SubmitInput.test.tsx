@@ -1,7 +1,7 @@
 // 화면 레벨: 단어 제출, 없는 단어 임시 줄, 이미 낸 단어, 요청 실패 알림
 // 게임 서버·Amplitude·축하 효과·Supabase만 mock하고 화면은 실제 컴포넌트를 렌더링한다. 도구는 src/test/formHarness.tsx
 import { describe, expect, it } from "vitest";
-import { act, render, renderHook, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, renderHook, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Toaster } from "@/components/ui/toaster";
 import { useToast } from "@/components/ui/use-toast";
@@ -266,6 +266,15 @@ describe("키보드로 입력창 ↔ 힌트·포기, 기록 표", () => {
     input().focus();
     await user.tab();
     expect(hintButton()).toHaveFocus();
+  });
+
+  it("기록이 있는 상태, 한글을 조합하는 중이라 Tab이 다른 이름으로 옴 → 기록 표로", async () => {
+    const { user } = await setup();
+    await submitWord(user, "나무", 300);
+    input().focus();
+    // 윈도우·맥 입력기는 조합 중 키를 Process로 넘긴다. 눌린 키 자리(code)는 Tab 그대로다
+    fireEvent.keyDown(input(), { key: "Process", code: "Tab", isComposing: true });
+    expect(table()).toHaveFocus();
   });
 
   it("입력창에 커서 → Shift+Tab → 힌트, 포기, 다시 입력창으로", async () => {
