@@ -76,15 +76,10 @@ export const GameForm: React.FC<GameFormProps> = ({
   // 안내(없는 단어·요청 실패)는 진행 상황 카드 배너가 맡는다 (docs/archive/ui/progress-card/plan.md 3). 입력창 쪽은:
   // 제출 실패: 단어를 남겨 엔터만 다시 누르면 되게 하고, 빨간 테두리 + 옅은 빨간 배경으로 막힌 느낌만
   const submitFailure = !requestError && isError && errorTone === "error";
-  // 테두리는 입력칸과 버튼을 함께 감싼 상자에 그린다. 라이트는 누를 곳이 보이게 한 단계 진하게 + 옅은 그림자
-  const boxStyle = submitFailure
-    ? "border-red-500 bg-red-50 dark:bg-red-950/40"
-    : "border-slate-300 bg-background shadow-[0_1px_3px_rgba(0,0,0,0.06)] dark:border-input dark:shadow-none";
-  // 포커스 테두리는 글자 칸에만 (버튼까지 감싸면 버튼에 포커스가 간 것처럼 헷갈린다). 기록 표·버튼 Tab 포커스와 같은 1px 검정(다크는 밝은 회색).
-  // 바깥쪽(offset 0)에 그려 상자 테두리 위에 겹친다. 제출 실패 때는 빨간 테두리를 가리지 않게 끈다
-  const inputFocus = submitFailure
-    ? "focus-visible:outline-none"
-    : "focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-0 focus-visible:outline-gray-900 dark:focus-visible:outline-zinc-100";
+  // 라이트 테두리는 누를 곳이 보이게 한 단계 진하게 + 옅은 그림자. 포커스는 기록 표·버튼의 Tab 포커스와 같은 검정(다크는 밝은 회색)
+  const inputStyle = submitFailure
+    ? "border-red-500 bg-red-50 dark:bg-red-950/40 placeholder:text-gray-400 dark:placeholder:text-zinc-400"
+    : "border-slate-300 shadow-[0_1px_3px_rgba(0,0,0,0.06)] dark:border-input dark:shadow-none focus-visible:outline focus-visible:outline-[1.5px] focus-visible:-outline-offset-1 focus-visible:outline-gray-900 dark:focus-visible:outline-zinc-100 placeholder:text-gray-400 dark:placeholder:text-zinc-400";
 
   return (
     <form onSubmit={handleSubmit} className="w-full mb-6 relative" autoComplete="off">
@@ -123,9 +118,9 @@ export const GameForm: React.FC<GameFormProps> = ({
         // 코드로만 커서를 옮긴다. Tab으로 오면 커서가 사라진 것처럼 보인다
         tabIndex={-1}
       />
-      {/* 제출은 엔터(모바일은 키보드 "보내기"). 입력칸 오른쪽에 힌트·포기 버튼, 둘을 한 상자로 감싼다. 가운데 정렬.
+      {/* 제출은 엔터(모바일은 키보드 "보내기"). 입력창 안 오른쪽에 힌트·포기 버튼. 가운데 정렬.
           위 제목과 아래 진행 상황 카드 사이에서 폭이 차츰 넓어지게: 모바일 300px, PC 360px */}
-      <div className={`relative mx-auto flex max-w-[300px] items-center rounded-md border sm:max-w-[360px] ${boxStyle}`}>
+      <div className="relative mx-auto flex max-w-[300px] items-center sm:max-w-[360px]">
         <KeyboardTip />
         <Input
           type="text"
@@ -135,7 +130,7 @@ export const GameForm: React.FC<GameFormProps> = ({
             onInputEdit?.();
           }}
           placeholder="단어 입력 후 엔터"
-          className={`peer h-[38px] min-w-0 flex-1 rounded-r-none border-0 bg-transparent placeholder:text-gray-400 dark:placeholder:text-zinc-400 ${inputFocus}`}
+          className={`w-full pr-[128px] sm:pr-[152px] ${inputStyle}`}
           disabled={isLoading || inputLocked}
           ref={inputRef}
           id={GAME_INPUT_ID}
@@ -160,8 +155,7 @@ export const GameForm: React.FC<GameFormProps> = ({
         {/* 버튼에서 Shift+Tab은 힌트 → 포기 → 입력창 (자주 쓰는 힌트를 먼저, 포기는 한 번 더 눌러야) */}
         <div
           ref={buttonsRef}
-          // 글자 칸 포커스 테두리가 구분선 자리를 지나가므로, 그동안 구분선은 숨긴다 (구분선이 테두리를 가린다)
-          className="flex shrink-0 items-center gap-1.5 pr-[3px] peer-focus-visible:[&>[data-divider]]:invisible"
+          className="absolute right-1 flex items-center gap-1.5"
           onKeyDown={(e) => {
             if (tabDirection(e) !== "prev") return;
             const buttons = enabledButtons();
@@ -173,7 +167,7 @@ export const GameForm: React.FC<GameFormProps> = ({
             (next ?? inputRef.current)?.focus();
           }}
         >
-          <div data-divider className="w-px h-5 bg-gray-200 dark:bg-zinc-700 -mr-0.5" aria-hidden="true" />
+          <div className="w-px h-5 bg-gray-200 dark:bg-zinc-700 -mr-0.5" aria-hidden="true" />
           {hintButton}
           {giveUpButton}
         </div>
