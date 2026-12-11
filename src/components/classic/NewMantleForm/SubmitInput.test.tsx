@@ -286,4 +286,13 @@ describe("Tab으로 입력창 ↔ 기록 표", () => {
     await user.tab();
     expect(hintButton()).toHaveFocus();
   });
+
+  it("입력창·기록 표 밖(페이지)에 커서 → Esc → 커서가 입력창에 있다", async () => {
+    const { user } = await setup();
+    await submitWord(user, "나무", 300);
+    (document.activeElement as HTMLElement | null)?.blur();
+    expect(input()).not.toHaveFocus();
+    await user.keyboard("{Escape}");
+    expect(input()).toHaveFocus();
+  });
 });
