@@ -237,3 +237,13 @@ describe("힌트·포기 뒤 입력창 커서", () => {
     expect(gameInput()).toHaveFocus();
   });
 });
+
+describe("Esc로 입력창에", () => {
+  it("입력창 밖(페이지)에 커서 → Esc → 커서가 입력창에 있다", async () => {
+    const { user } = await renderExcelHome();
+    (document.activeElement as HTMLElement | null)?.blur();
+    expect(gameInput()).not.toHaveFocus();
+    await user.keyboard("{Escape}");
+    expect(gameInput()).toHaveFocus();
+  });
+});
