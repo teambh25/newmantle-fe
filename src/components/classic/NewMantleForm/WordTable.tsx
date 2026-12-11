@@ -13,7 +13,7 @@ import { getRankTier } from "@/utils/rankTier";
 import { TIER_TEXT } from "./tierColors";
 import { HISTORY_TABLE_ID, onHistoryKeyDown } from "@/utils/gameFocus";
 
-/** 기록 표에 기본으로 보이는 줄 수. 넘으면 "더보기" (docs/archive/ui/word-list/plan.md 5) */
+/** 기록 표를 접었을 때 보이는 줄 수. 넘으면 "접기"·"더보기" 버튼이 생긴다 */
 export const VISIBLE_HISTORY_COUNT = 7;
 
 // 두 표의 칸 폭을 맞춘다 (table-fixed는 첫 줄 폭을 따름)
