@@ -42,18 +42,8 @@ export function tabDirection(e: React.KeyboardEvent): "next" | "prev" | null {
 const enabledButtons = (group: HTMLElement | null) =>
   Array.from(group?.querySelectorAll<HTMLButtonElement>("button:not(:disabled)") ?? []);
 
-/** 기록 표·입력창을 오가는 Space. Alt·Ctrl·Cmd·Shift와 같이 누른 것과 한글 조합 중인 것(입력으로 온다, takeTypedSpace)은 제외 */
-const isPlainSpace = (e: React.KeyboardEvent) =>
-  e.key === " " && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.nativeEvent.isComposing;
-
-/** 입력창 키: Tab·Space는 기록으로(친 글자는 남는다, 기록이 없으면 Tab은 원래대로), Shift+Tab은 켜진 버튼 중 첫째(힌트)로 */
-export function onGameInputKeyDown(e: React.KeyboardEvent<HTMLInputElement>, buttons: HTMLElement | null) {
-  if (isPlainSpace(e)) {
-    // 게임 단어에 띄어쓰기가 없어 기록이 없을 때도 공백은 넣지 않는다
-    e.preventDefault();
-    focusHistoryTable();
-    return;
-  }
+/** 입력창 키: Tab은 기록으로(친 글자는 남는다, 기록이 없으면 원래대로), Shift+Tab은 켜진 버튼 중 첫째(힌트)로 */
+export function onGameInputKeyDown(e: React.KeyboardEvent, buttons: HTMLElement | null) {
   const dir = tabDirection(e);
   if (dir === "next" && focusHistoryTable()) e.preventDefault();
   if (dir === "prev") {
@@ -63,17 +53,6 @@ export function onGameInputKeyDown(e: React.KeyboardEvent<HTMLInputElement>, but
       first.focus();
     }
   }
-}
-
-/**
- * 한글 조합 중 Space는 키로 가로챌 수 없어 입력기가 글자를 완성하며 공백을 넣는다. 그 공백을 지우고 true(기록으로 옮길 신호).
- * 붙여넣은 글의 공백은 이동 신호가 아니라 그대로 둔다
- */
-export function takeTypedSpace(e: React.ChangeEvent<HTMLInputElement>): boolean {
-  const inputType = (e.nativeEvent as InputEvent).inputType;
-  if (inputType === "insertFromPaste" || !e.target.value.includes(" ")) return false;
-  e.target.value = e.target.value.replace(/ /g, "");
-  return true;
 }
 
 /** 버튼 묶음 키: Shift+Tab은 힌트 → 포기 → 입력창 (자주 쓰는 힌트를 먼저, 포기는 한 번 더 눌러야) */
@@ -89,9 +68,9 @@ export function onGameButtonsTab(e: React.KeyboardEvent<HTMLElement>) {
   else focusGameInput();
 }
 
-/** 기록 키: Tab·Shift+Tab·Space 모두 입력창으로 */
+/** 기록 키: Tab·Shift+Tab 모두 입력창으로 */
 export function onHistoryKeyDown(e: React.KeyboardEvent) {
-  if (!tabDirection(e) && !isPlainSpace(e)) return;
+  if (!tabDirection(e)) return;
   e.preventDefault();
   focusGameInput();
 }

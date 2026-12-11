@@ -3,7 +3,7 @@ import { Input } from "@/components/ui/input";
 import { useGameForm } from "@/hooks/useGameForm";
 
 /** 게임 입력창. 첫 방문 모달이 닫힌 뒤 포커스를 옮길 때 쓴다 */
-import { GAME_INPUT_ID, focusHistoryTable, useEscapeToGameInput, onGameButtonsTab, onGameInputKeyDown, takeTypedSpace } from "@/utils/gameFocus";
+import { GAME_INPUT_ID, useEscapeToGameInput, onGameButtonsTab, onGameInputKeyDown } from "@/utils/gameFocus";
 import { KeyboardTip } from "./KeyboardTip";
 
 export { GAME_INPUT_ID };
@@ -126,10 +126,8 @@ export const GameForm: React.FC<GameFormProps> = ({
           type="text"
           value={inputWord}
           onChange={(e) => {
-            const toHistory = takeTypedSpace(e);
             handleInputChange(e);
             onInputEdit?.();
-            if (toHistory) focusHistoryTable();
           }}
           placeholder="단어 입력 후 엔터"
           className={`w-full pr-[128px] sm:pr-[152px] ${inputStyle}`}
