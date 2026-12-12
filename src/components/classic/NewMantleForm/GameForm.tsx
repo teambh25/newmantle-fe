@@ -53,6 +53,7 @@ export const GameForm: React.FC<GameFormProps> = ({
     inputRef,
     dummyInputRef,
     handleInputChange,
+    handleInputKeyDown,
     handleSubmit,
     clearError,
   } = useGameForm(
@@ -135,7 +136,10 @@ export const GameForm: React.FC<GameFormProps> = ({
           disabled={isLoading || inputLocked}
           ref={inputRef}
           id={GAME_INPUT_ID}
-          onKeyDown={(e) => onGameInputKeyDown(e, buttonsRef.current)}
+          onKeyDown={(e) => {
+            handleInputKeyDown(e);
+            onGameInputKeyDown(e, buttonsRef.current);
+          }}
           enterKeyHint="send"
           autoComplete="off"
           autoCapitalize="none"

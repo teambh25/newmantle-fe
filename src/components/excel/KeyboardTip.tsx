@@ -21,6 +21,7 @@ export const KeyboardTip: React.FC = () => (
         <p>Shift+Tab: 거꾸로</p>
         <p>Space: 힌트·포기 누르기</p>
         <p>Esc: 어디서든 입력창으로</p>
+        <p>Esc(입력창에서): 지우기</p>
       </TooltipContent>
     </Tooltip>
   </TooltipProvider>
