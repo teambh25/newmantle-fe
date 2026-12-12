@@ -83,7 +83,7 @@ export const StatsSummaryCards: React.FC<StatsSummaryCardsProps> = ({ summary })
         <motion.div key={idx} variants={itemVariants} className={`h-full ${card.pcOrder}`}>
           <Card className="h-full hover:shadow-lg transition-shadow bg-card shadow-sm border-gray-200 dark:border-zinc-800">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 p-3 sm:p-4 pb-0 sm:pb-2">
-              <CardTitle className="text-xs sm:text-sm font-medium text-gray-600 dark:text-zinc-300 whitespace-nowrap">
+              <CardTitle className="text-xs sm:text-sm font-medium text-gray-600 dark:text-zinc-400 whitespace-nowrap">
                 {card.title}
               </CardTitle>
               {card.icon}

@@ -254,7 +254,7 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range, a
             aria-label="이전 기간"
             disabled={page >= lastPage}
             onClick={() => setPage(page + 1)}
-            className="flex h-6 w-6 items-center justify-center rounded border text-gray-600 hover:bg-gray-100 dark:text-zinc-300 dark:hover:bg-zinc-800 disabled:opacity-30 disabled:hover:bg-transparent"
+            className="flex h-6 w-6 items-center justify-center rounded border text-gray-600 hover:bg-gray-100 dark:text-zinc-400 dark:hover:bg-zinc-800 disabled:opacity-30 disabled:hover:bg-transparent"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -263,12 +263,12 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range, a
             aria-label="다음 기간"
             disabled={page === 0}
             onClick={() => setPage(page - 1)}
-            className="flex h-6 w-6 items-center justify-center rounded border text-gray-600 hover:bg-gray-100 dark:text-zinc-300 dark:hover:bg-zinc-800 disabled:opacity-30 disabled:hover:bg-transparent"
+            className="flex h-6 w-6 items-center justify-center rounded border text-gray-600 hover:bg-gray-100 dark:text-zinc-400 dark:hover:bg-zinc-800 disabled:opacity-30 disabled:hover:bg-transparent"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
         </div>
-        <ul className="hidden flex-wrap justify-center gap-x-3 gap-y-1 text-[13px] text-gray-600 dark:text-zinc-300 sm:flex">
+        <ul className="hidden flex-wrap justify-center gap-x-3 gap-y-1 text-[13px] text-gray-600 dark:text-zinc-400 sm:flex">
           {LEVELS.map(({ level, label }) => (
             <li key={level} className={cn("flex items-center gap-1", answersOnly && level === "FAIL" && "opacity-40")}>
               <span className="w-3">

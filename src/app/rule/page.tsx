@@ -72,18 +72,18 @@ export default function RulePage() {
           <div className="w-full max-w-2xl divide-y divide-gray-200 dark:divide-zinc-800 border-y border-gray-200 dark:border-zinc-800 mb-10">
             {sections.map((section, index) => (
               <details key={section.question} open={index === 0} className="group py-3">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-2 text-lg font-semibold text-gray-800 dark:text-zinc-100 hover:text-blue-600 dark:hover:text-blue-400">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-2 text-lg font-semibold text-gray-800 dark:text-zinc-200 hover:text-blue-600 dark:hover:text-blue-400">
                   {section.question}
                   <span
                     aria-hidden
-                    className="text-gray-400 dark:text-zinc-400 transition-transform group-open:rotate-45 text-2xl leading-none"
+                    className="text-gray-400 dark:text-zinc-450 transition-transform group-open:rotate-45 text-2xl leading-none"
                   >
                     +
                   </span>
                 </summary>
                 <div className="space-y-2 pt-2 pr-6">
                   {section.paragraphs.map((paragraph, i) => (
-                    <p key={i} className="text-gray-600 dark:text-zinc-300 leading-relaxed">
+                    <p key={i} className="text-gray-600 dark:text-zinc-400 leading-relaxed">
                       {paragraph}
                     </p>
                   ))}

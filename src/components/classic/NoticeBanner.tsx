@@ -20,7 +20,7 @@ const STYLES = {
   },
   incident: {
     bar: "bg-red-50 dark:bg-red-500/10 border-red-100 dark:border-red-500/25",
-    link: "text-red-900 dark:text-zinc-100 hover:text-red-700 dark:hover:text-red-300",
+    link: "text-red-900 dark:text-zinc-200 hover:text-red-700 dark:hover:text-red-300",
     label: "text-red-700 dark:text-red-300",
     divider: "bg-red-200 dark:bg-red-500/35",
     icon: "text-red-400",

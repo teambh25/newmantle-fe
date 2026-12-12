@@ -21,7 +21,7 @@ interface ResultDialogProps {
 // 정답은 흰 배경 + 메인 색(파랑) 포인트, 포기는 축하 색 없이 회색 (요구사항 7)
 const TONE = {
   solved: { title: "text-blue-700 dark:text-blue-300", badge: "bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300" },
-  givenUp: { title: "text-gray-700 dark:text-zinc-200", badge: "bg-gray-200 dark:bg-zinc-700 text-gray-600 dark:text-zinc-300" },
+  givenUp: { title: "text-gray-700 dark:text-zinc-200", badge: "bg-gray-200 dark:bg-zinc-700 text-gray-600 dark:text-zinc-400" },
 };
 
 // PC는 가운데 모달, 모바일은 아래에 붙는 바텀시트. 넘치면 안에서 스크롤 (요구사항 5)
@@ -66,7 +66,7 @@ export function ResultDialog({ open, onOpenChange, givenUp, attempts, answer, on
               )}
               <span className="font-semibold text-gray-900 dark:text-zinc-200">{answer.word}</span>
             </p>
-            {answer.description && <p className="mt-1.5 text-gray-600 dark:text-zinc-300">{answer.description}</p>}
+            {answer.description && <p className="mt-1.5 text-gray-600 dark:text-zinc-400">{answer.description}</p>}
           </div>
         )}
 
@@ -86,11 +86,11 @@ export function ResultDialog({ open, onOpenChange, givenUp, attempts, answer, on
             계속 플레이는 밑줄 친 작은 글자 버튼이고 누르면 닫힘. 하루 한 번 게임이라 "다시 플레이"로 읽히지 않는 문구 (요구사항 2-4).
             로그인 안내는 결과창 안이 아니라 헤더 로그인 강조로 (요구사항 2-5, 8) */}
         <div className="-mb-1 flex flex-col items-center gap-1">
-          <p className="text-xs text-gray-400 dark:text-zinc-400">새로운 퀴즈는 매일 밤 12시에 열려요</p>
+          <p className="text-xs text-gray-400 dark:text-zinc-450">새로운 퀴즈는 매일 밤 12시에 열려요</p>
           <button
             type="button"
             onClick={() => onOpenChange(false)}
-            className="text-xs sm:text-sm text-gray-500 dark:text-zinc-300 underline underline-offset-4 decoration-gray-300 dark:decoration-zinc-600 hover:text-gray-700 dark:hover:text-zinc-200"
+            className="text-xs sm:text-sm text-gray-500 dark:text-zinc-400 underline underline-offset-4 decoration-gray-300 dark:decoration-zinc-600 hover:text-gray-700 dark:hover:text-zinc-200"
           >
             그때까지 순위권 단어 찾아보기
           </button>
@@ -117,8 +117,8 @@ export function ResultStrip({ givenUp, attempts, onReopen }: ResultStripProps) {
       <span className="text-gray-700 dark:text-zinc-200">
         {givenUp ? `${attempts}번 시도 후 포기했어요` : `${attempts}번째 시도에 정답을 맞혔어요`}
       </span>
-      <span aria-hidden="true" className="text-gray-300 dark:text-zinc-500">·</span>
-      <span className="flex items-center text-gray-500 dark:text-zinc-300 group-hover:text-gray-700 dark:group-hover:text-zinc-200">
+      <span aria-hidden="true" className="text-gray-300 dark:text-zinc-450">·</span>
+      <span className="flex items-center text-gray-500 dark:text-zinc-400 group-hover:text-gray-700 dark:group-hover:text-zinc-200">
         결과창 보기
         <ChevronRight className="h-4 w-4" aria-hidden="true" />
       </span>

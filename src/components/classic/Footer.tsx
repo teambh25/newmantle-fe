@@ -20,14 +20,14 @@ const Footer: React.FC = () => {
           </a>
         </div>
         {/* 원작 출처 표기 */}
-        <p className="text-center text-xs text-gray-400 dark:text-zinc-400">
+        <p className="text-center text-xs text-gray-400 dark:text-zinc-450">
           <a
             href="https://github.com/teambh25/newmantle-fe"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="소스코드 (GitHub)"
             title="소스코드 (GitHub)"
-            className="inline-flex align-middle hover:text-gray-600 dark:hover:text-zinc-300"
+            className="inline-flex align-middle hover:text-gray-600 dark:hover:text-zinc-400"
           >
             <Github size={14} aria-hidden="true" />
           </a>{" "}
@@ -36,7 +36,7 @@ const Footer: React.FC = () => {
             href="https://semantle-ko.newsjel.ly/"
             target="_blank"
             rel="noopener noreferrer"
-            className="underline underline-offset-2 hover:text-gray-600 dark:hover:text-zinc-300"
+            className="underline underline-offset-2 hover:text-gray-600 dark:hover:text-zinc-400"
           >
             꼬맨틀
           </a>

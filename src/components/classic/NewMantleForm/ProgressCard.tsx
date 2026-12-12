@@ -77,7 +77,7 @@ function BannerRow({ mark, word, stat, sub }: { mark?: React.ReactNode; word: st
       {(stat || sub) && (
         <span className="inline-flex shrink-0 items-baseline gap-1.5 tabular-nums">
           {stat && <span className="font-semibold">{stat}</span>}
-          {sub && <span className="text-sm text-gray-500 dark:text-zinc-300">{sub}</span>}
+          {sub && <span className="text-sm text-gray-500 dark:text-zinc-400">{sub}</span>}
         </span>
       )}
     </>
@@ -100,13 +100,13 @@ const ANSWER_TEXT = "text-blue-600 dark:text-blue-400";
 /** 배너 내용 (plan.md 3 표). 아이콘 단어 순위 (유사도), 순위권 밖은 순위 자리에 "순위 밖". 제출 횟수는 카드 왼쪽 위가 맡는다 */
 function BannerContent({ latest }: { latest: LatestRow }) {
   if (latest.kind === "pending") {
-    return <BannerRow mark={<Loader2 className={`${icon} animate-spin text-gray-400 dark:text-zinc-400`} aria-hidden="true" />} word={latest.word} />;
+    return <BannerRow mark={<Loader2 className={`${icon} animate-spin text-gray-400 dark:text-zinc-450`} aria-hidden="true" />} word={latest.word} />;
   }
   if (latest.kind === "notice") {
     switch (latest.tone) {
       case "unknown":
         // 단어 목록에 없는 단어: 정상 제출처럼 "단어 + 결과", 아이콘 없이 순위 자리에 회색 글자 (문구는 여기서 고침)
-        return <BannerRow word={latest.word} stat={<span className="text-gray-500 dark:text-zinc-300">미등록 단어</span>} />;
+        return <BannerRow word={latest.word} stat={<span className="text-gray-500 dark:text-zinc-400">미등록 단어</span>} />;
       case "failed":
         // 어떤 단어인지는 입력창에 남아 있어서 문구만
         return <BannerFailure text={latest.message ?? ""} />;
@@ -124,7 +124,7 @@ function BannerContent({ latest }: { latest: LatestRow }) {
         // "소리 정답"
         return <BannerRow word={latest.word} stat={<span className={ANSWER_TEXT}>정답</span>} />;
       case "givenUp":
-        return <BannerRow word={latest.word} stat={<span className="text-gray-500 dark:text-zinc-300">정답</span>} />;
+        return <BannerRow word={latest.word} stat={<span className="text-gray-500 dark:text-zinc-400">정답</span>} />;
     }
   }
   const w = latest.word;
@@ -171,7 +171,7 @@ const ProgressCard: React.FC<ProgressCardProps> = ({ latest, best, end, error = 
     <section aria-label="방금 입력" className="relative w-full px-4 pt-2 pb-3">
       {/* 제출 횟수: 왼쪽 위 작은 회색 글씨. 배경·굵은 글씨 배지는 시선이 먼저 걸려 뺌, 대비는 지킴(gray-500). 파랑은 "가깝다" 뜻이라 안 씀. 힌트·다시 내기에도 그대로 (plan.md 1). 아직 안 냈으면 없음 */}
       {attempts > 0 && (
-        <span aria-label="제출 횟수" className="absolute left-3 top-2 text-xs font-medium leading-5 tabular-nums text-gray-500 dark:text-zinc-300">
+        <span aria-label="제출 횟수" className="absolute left-3 top-2 text-xs font-medium leading-5 tabular-nums text-gray-500 dark:text-zinc-400">
           {attempts}트
         </span>
       )}
@@ -188,7 +188,7 @@ const ProgressCard: React.FC<ProgressCardProps> = ({ latest, best, end, error = 
           </div>
         ) : (
           // 처음: 첫 입력을 부른다 (문구는 여기서 고침)
-          <p className="text-xs text-gray-400 dark:text-zinc-400">단어를 입력하면 진행도가 올라가요!</p>
+          <p className="text-xs text-gray-400 dark:text-zinc-450">단어를 입력하면 진행도가 올라가요!</p>
         )}
       </div>
 
@@ -232,7 +232,7 @@ const ProgressCard: React.FC<ProgressCardProps> = ({ latest, best, end, error = 
         <span
           role="img"
           aria-label={end === "solved" ? "정답" : end === "givenUp" ? "포기" : "정답 자리"}
-          className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 ${end === "solved" ? "text-blue-600 dark:text-blue-400" : "text-gray-400 dark:text-zinc-400"}`}
+          className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 ${end === "solved" ? "text-blue-600 dark:text-blue-400" : "text-gray-400 dark:text-zinc-450"}`}
           style={{ left: pct(TRACK_END_POSITION) }}
         >
           {end === "givenUp" ? <X className="h-5 w-5" aria-hidden="true" /> : <PartyPopper className="h-5 w-5" aria-hidden="true" />}
@@ -240,7 +240,7 @@ const ProgressCard: React.FC<ProgressCardProps> = ({ latest, best, end, error = 
       </div>
 
       {/* 숫자 눈금: 경계 금 아래 */}
-      <div aria-hidden="true" className="relative h-4 text-[10px] leading-4 text-gray-500 dark:text-zinc-300 tabular-nums">
+      <div aria-hidden="true" className="relative h-4 text-[10px] leading-4 text-gray-500 dark:text-zinc-400 tabular-nums">
         {TICKS.map(({ tier, rank }) => (
           <span key={rank} className="absolute -translate-x-1/2" style={{ left: pct(trackCellBottom(tier)) }}>
             {rank}위

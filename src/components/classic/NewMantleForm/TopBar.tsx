@@ -24,7 +24,7 @@ const ROW = "bg-muted hover:bg-muted dark:bg-zinc-700/50 dark:hover:bg-zinc-700/
 function LatestRowView({ row }: { row: LatestRow }) {
   if (row.kind === "pending") {
     return (
-      <TableRow className={`${ROW} text-gray-400 dark:text-zinc-400`}>
+      <TableRow className={`${ROW} text-gray-400 dark:text-zinc-450`}>
         <TableCell className={COL.num}>{row.attempt}</TableCell>
         <TableCell className={COL.word}>{row.word}</TableCell>
         <TableCell className={COL.stat}>
@@ -57,10 +57,10 @@ function LatestRowView({ row }: { row: LatestRow }) {
       : row.tone === "givenUp" ? <Mark label="포기"><Flag className={icon} aria-hidden="true" /></Mark>
       : null;
     const result =
-      row.tone === "unknown" ? <span className="text-gray-500 dark:text-zinc-300">미등록 단어</span>
-      : row.tone === "consonant" ? <><span className={ANSWER_TEXT}>정답</span> <span className="text-xs text-gray-500 dark:text-zinc-300">(초성)</span></>
+      row.tone === "unknown" ? <span className="text-gray-500 dark:text-zinc-400">미등록 단어</span>
+      : row.tone === "consonant" ? <><span className={ANSWER_TEXT}>정답</span> <span className="text-xs text-gray-500 dark:text-zinc-400">(초성)</span></>
       : row.tone === "answer" ? <span className={ANSWER_TEXT}>정답</span>
-      : <span className="text-gray-500 dark:text-zinc-300">정답</span>;
+      : <span className="text-gray-500 dark:text-zinc-400">정답</span>;
     return (
       <TableRow className={ROW}>
         <TableCell className={COL.num}>{marker}</TableCell>
@@ -115,7 +115,7 @@ export default function TopBar({ latest }: { latest: LatestRow | null }) {
         <TableBody>{latest && <LatestRowView row={latest} />}</TableBody>
       </Table>
       {empty && (
-        <p className="py-6 text-center text-sm text-gray-400 dark:text-zinc-500">
+        <p className="py-6 text-center text-sm text-gray-400 dark:text-zinc-450">
           단어를 입력하면 가까운 순으로 여기에 기록됩니다
         </p>
       )}
