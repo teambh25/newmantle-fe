@@ -28,6 +28,8 @@ interface GameFormProps {
   statusBar?: React.ReactNode;
   /** 입력 잠금: 정답·포기 뒤 결과창을 닫을 때까지 (docs/archive/ui/result-box/plan.md 요구사항 1) */
   inputLocked?: boolean;
+  /** 지금까지 제출 횟수 (힌트·다시 내기는 안 셈). 안내 문구에 다음 번호로 */
+  attempts?: number;
 }
 
 export const GameForm: React.FC<GameFormProps> = ({
@@ -43,6 +45,7 @@ export const GameForm: React.FC<GameFormProps> = ({
   onInputEdit,
   statusBar,
   inputLocked = false,
+  attempts = 0,
 }) => {
   const {
     inputWord,
@@ -131,7 +134,8 @@ export const GameForm: React.FC<GameFormProps> = ({
             handleInputChange(e);
             onInputEdit?.();
           }}
-          placeholder="단어 입력 후 엔터"
+          // 처음엔 제출 방법, 한 번 낸 뒤엔 다음이 몇 번째인지. 힌트·다시 내기에도 늘 보이고 연한 회색이라 덜 띈다
+          placeholder={attempts > 0 ? `${attempts + 1}번째 단어` : "단어 입력 후 엔터"}
           className={`w-full pr-[128px] sm:pr-[152px] ${inputStyle}`}
           disabled={isLoading || inputLocked}
           ref={inputRef}
