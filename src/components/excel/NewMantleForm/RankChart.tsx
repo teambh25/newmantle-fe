@@ -145,6 +145,8 @@ export function RankChart({ rowNumber, latest, error, words, end }: RankChartPro
   // 점이 없으면 999위 선 하나만 세로 가운데에 (Dec-64)
   const yAt = (level: number) =>
     points.length === 0 ? PAD.top + plotH / 2 : PAD.top + (1 - level / top) * plotH;
+  // 아무 단어도 내기 전에는 눈금 없이 안내만 가운데에. 내고 나서 순위권 점이 없으면 999위 선 (Dec-64)
+  const noWords = words.length === 0;
   const placed = points.map((p, i) => ({ ...p, x: xAt(i), y: yAt(p.level), r: p.kind === "record" ? POINT_R : ANSWER_R }));
 
   // 단어는 점 위 가운데, 그래프 밖으로 나가지 않게 양 끝을 붙인다
@@ -196,8 +198,8 @@ export function RankChart({ rowNumber, latest, error, words, end }: RankChartPro
                   <TitleContent latest={latest} />
                 </div>
               ) : (
-                // 안내는 999위 선 바로 위에 보인다(아래 svg). 제목 자리에는 읽어 주는 글자만
-                <p className="sr-only">{EMPTY_HINT}</p>
+                // 안내는 그래프 가운데에 보인다(아래 svg). 제목 자리에는 읽어 주는 글자만
+                noWords && <p className="sr-only">{EMPTY_HINT}</p>
               )}
             </div>
           </figcaption>
@@ -205,7 +207,7 @@ export function RankChart({ rowNumber, latest, error, words, end }: RankChartPro
           <div ref={boxRef} className="w-full">
             <svg role="img" aria-label="순위 그래프" width={w} height={HEIGHT} className="block">
               {/* 주 눈금선: 흰 배경에 옅은 회색 가로 실선, 왼쪽에 작은 회색 숫자 (Dec-49) */}
-              {chartTicks(points).map((t) => {
+              {(noWords ? [] : chartTicks(points)).map((t) => {
                 const y = yAt(t.level);
                 return (
                   <g key={t.rank}>
@@ -226,9 +228,8 @@ export function RankChart({ rowNumber, latest, error, words, end }: RankChartPro
                 );
               })}
 
-              {/* 아무 단어도 내기 전: 안내를 999위 선에 붙여 빈 그래프로 읽히게 (Dec-64) */}
-              {points.length === 0 && !latest && !error && (
-                <text x={w / 2} y={yAt(0) - 12} textAnchor="middle" fontSize={13} fill="#9ca3af" aria-hidden="true">
+              {noWords && (
+                <text x={w / 2} y={HEIGHT / 2} textAnchor="middle" dominantBaseline="middle" fontSize={13} fill="#9ca3af" aria-hidden="true">
                   {EMPTY_HINT}
                 </text>
               )}
