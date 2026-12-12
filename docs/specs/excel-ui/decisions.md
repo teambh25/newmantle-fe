@@ -1155,7 +1155,7 @@
 문제 — 리본이 엑셀처럼 보이지만 Number·Alignment가 실제 배치와 다르고, Clipboard 그룹 이름이 잘려 보이지 않는다. 그룹 이름 높이도 그룹마다 조금씩 다르다
 옵션
   (A) 그대로 둔다
-  (B) 실제 엑셀 홈 탭 배치에 맞춘다. Clipboard: Paste 아래 ▾, 작은 아이콘 세 줄이 높이에 들어가게, 넓은 화면(1280px 이상)에서 옆에 Cut·Copy·Format Painter. Font: 크기 칸 옆에 글꼴 크게·작게. Alignment: 윗줄 세로 맞춤 셋·텍스트 방향·줄 바꿈, 아랫줄 가로 맞춤 셋·들여쓰기 둘·병합. Number: 윗줄 표시 형식(General ▾), 아랫줄 ₩▾ % , .0→.00 .00→.0. 엑셀에 없는 `#`은 뺀다. 리본 높이를 76px에서 80px로
+  (B) 실제 엑셀 홈 탭 배치에 맞춘다. Clipboard: Paste 아래 ▾, 작은 아이콘 세 줄이 높이에 들어가게, 넓은 화면(1280px 이상)에서 옆에 Cut·Copy·Format Painter. Font: 크기 칸 옆에 글꼴 크게·작게. Alignment: 윗줄 세로 맞춤 셋·텍스트 방향·줄 바꿈, 아랫줄 가로 맞춤 셋·들여쓰기 둘·병합. Number: 윗줄 표시 형식(General ▾, ▾는 그룹 오른쪽 끝), 아랫줄 ₩▾ % , 자릿수 늘림·줄임(엑셀처럼 .0/.00 두 줄 아이콘). 엑셀에 없는 `#`은 뺀다. 리본 높이를 76px에서 80px로
 선택 — B
 근거 — Number·Alignment가 아쉽다는 것은 사용자 의견이다. excel은 엑셀처럼 보이는 것이 목적이라(docs/rules/design.md) 엑셀에 없는 아이콘이나 다른 배치는 티가 난다(ai-suggested). 표시 형식은 Dec-79대로 상자 없이 글자만 둬서 입력칸처럼 생긴 상자는 시도 횟수 칸 하나만 남긴다. 높이는 그룹 두 줄과 이름이 한 줄에 맞는 만큼만 늘렸다(ai-selected)
 영향 — `src/components/excel/Ribbon.tsx`, Dec-67, Dec-79
