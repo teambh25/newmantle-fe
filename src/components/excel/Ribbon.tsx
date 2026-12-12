@@ -91,20 +91,6 @@ function VAlign({ at }: { at: "top" | "middle" | "bottom" }) {
   );
 }
 
-/** 엑셀 자릿수 늘림·줄임 아이콘: 두 줄로 쌓인 .0 / .00, 한 줄 앞에 화살표 */
-function DecimalIcon({ increase = false }: { increase?: boolean }) {
-  const [top, bottom] = increase ? ["←.0", ".00"] : [".00", "→.0"];
-  return (
-    <span
-      className="w-6 h-6 flex flex-col items-end justify-center text-[9px] leading-[10px] font-semibold text-gray-700 tracking-tighter"
-      aria-hidden="true"
-    >
-      <span>{top}</span>
-      <span>{bottom}</span>
-    </span>
-  );
-}
-
 /** 작은 ▾ (드롭다운이 달린 장식) */
 const Caret = () => <ChevronDown size={9} className="text-gray-500" aria-hidden="true" />;
 
@@ -218,9 +204,7 @@ export default function Ribbon() {
             </Glyph>
             <Icon icon={Percent} />
             <Glyph className="font-bold">,</Glyph>
-            <Separator />
-            <DecimalIcon increase />
-            <DecimalIcon />
+            {/* 엑셀의 자릿수 늘림·줄임 아이콘은 이 크기에서 글자가 뭉개져 어색해서 뺀다 */}
           </div>
         </div>
       </Group>
