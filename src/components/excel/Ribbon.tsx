@@ -5,7 +5,6 @@ import {
   AlignCenter,
   AlignLeft,
   AlignRight,
-  ArrowRight,
   ArrowDownUp,
   ArrowUpRight,
   Baseline,
@@ -56,7 +55,7 @@ function Icon({ icon: I, className = "" }: { icon: React.ElementType; className?
   );
 }
 
-/** 글자로 그린 작은 아이콘 (₩ , .0→.00 등) */
+/** 글자로 그린 작은 아이콘 (₩ , 등) */
 function Glyph({ wide = false, className = "", children }: { wide?: boolean; className?: string; children: React.ReactNode }) {
   return (
     <span
@@ -88,6 +87,20 @@ function VAlign({ at }: { at: "top" | "middle" | "bottom" }) {
         <line x1={7} x2={17} y1={y0 + 4} y2={y0 + 4} />
         <line x1={4} x2={20} y1={y0 + 8} y2={y0 + 8} />
       </svg>
+    </span>
+  );
+}
+
+/** 엑셀 자릿수 늘림·줄임 아이콘: 두 줄로 쌓인 .0 / .00, 한 줄 앞에 화살표 */
+function DecimalIcon({ increase = false }: { increase?: boolean }) {
+  const [top, bottom] = increase ? ["←.0", ".00"] : [".00", "→.0"];
+  return (
+    <span
+      className="w-6 h-6 flex flex-col items-end justify-center text-[9px] leading-[10px] font-semibold text-gray-700 tracking-tighter"
+      aria-hidden="true"
+    >
+      <span>{top}</span>
+      <span>{bottom}</span>
     </span>
   );
 }
@@ -193,7 +206,8 @@ export default function Ribbon() {
         {/* 엑셀 배치: 윗줄 표시 형식, 아랫줄 서식 아이콘. 표시 형식은 상자 없이 글자만 둬서
             입력칸처럼 생긴 상자는 시도 횟수 칸 하나만 남긴다 (Dec-79) */}
         <div className="flex flex-col gap-1">
-          <span className="h-6 flex items-center gap-1 px-1 text-[12px] text-gray-700" aria-hidden="true">
+          {/* 엑셀의 표시 형식 칸은 그룹 너비만큼 넓다. 상자가 없어도 ▾를 오른쪽 끝에 둬서 윗줄이 비어 보이지 않게 */}
+          <span className="h-6 flex items-center justify-between gap-1 px-1 text-[12px] text-gray-700" aria-hidden="true">
             General
             <Caret />
           </span>
@@ -205,16 +219,8 @@ export default function Ribbon() {
             <Icon icon={Percent} />
             <Glyph className="font-bold">,</Glyph>
             <Separator />
-            <Glyph wide>
-              <span className="leading-none">.0</span>
-              <ArrowRight size={9} className="mx-px" />
-              <span className="leading-none">.00</span>
-            </Glyph>
-            <Glyph wide>
-              <span className="leading-none">.00</span>
-              <ArrowRight size={9} className="mx-px" />
-              <span className="leading-none">.0</span>
-            </Glyph>
+            <DecimalIcon increase />
+            <DecimalIcon />
           </div>
         </div>
       </Group>
