@@ -33,7 +33,7 @@ Amplitude에 무엇을, 언제, 어떤 이름으로 보내는지 정한다. 이�
 | `Result Shared` | 공유에 성공할 때마다 | `quiz_date`, `method`, `link_included` |
 | `Feedback Submitted` | 피드백 제출 | `quiz_date`, `entry` |
 | `Stats Page Visited` | 통계 페이지에 들어올 때, 하루(KST 날짜) 1회 | 없음 |
-| `History Table Toggled` | classic 기록 표의 접기·더보기를 누를 때마다. 배포 후 일주일만 보내고 지운다 (docs/specs/main-ui Dec-26) | `quiz_date`, `state`, `attempts` |
+| `History Table Toggled` | classic 기록 표의 접기·더보기를 누를 때마다. 배포 후 일주일만 보내고 지운다 (docs/specs/history-table-state Dec-4) | `quiz_date`, `state`, `attempts` |
 | `Temp Guest Started` | 로그인 확인이 멈춰 묻는 창에서 "게스트로 계속"을 고를 때, 페이지(새로고침 전)당 1회. 장애 영향 회원 수를 세는 데 쓴다 (`docs/rules/auth-outage.md`) | `state` | 누른 뒤 기록 표 상태 | `collapsed`(접힘), `expanded`(펼침) |
 | `temp_guest_id` |
 
@@ -78,7 +78,7 @@ identify로 보낸다. 월 이벤트 한도에 들어가지 않는다. Amplitude
 | `classic_progress_view_chosen` | true / false | 같음 |
 | `excel_progress_view` | `chart` / `bar` | 페이지를 열 때, excel 진행 상황 보기를 바꿀 때 |
 | `excel_progress_view_chosen` | true / false | 같음 |
-| `classic_history_table` | `expanded` / `collapsed` | 페이지를 열 때, classic 기록 표를 접거나 펼칠 때 (docs/specs/main-ui Dec-25) |
+| `classic_history_table` | `expanded` / `collapsed` | 페이지를 열 때, classic 기록 표를 접거나 펼칠 때 (docs/specs/history-table-state Dec-3) |
 | `classic_history_table_chosen` | true / false | 같음 |
 | `logged_in` | true / false | 페이지를 열 때, 로그인·로그아웃할 때 |
 | `guest_id` | 서버가 게스트를 식별하는 UUID (`newmantle_guest_id`) | 페이지를 열 때 있으면, 처음 만들어질 때(첫 게임 요청 또는 피드백 전송). 만드는 곳(`ensureGuestId`)에서 보낸다 |
