@@ -54,11 +54,6 @@ const pct = (pos: number) => `${pos * 100}%`;
 
 const icon = "h-4 w-4 shrink-0";
 
-/** 단어 앞 번호: 상단바 방금 입력 줄의 # 칸과 같은 정보. 단어보다 눈에 덜 띄게 작은 회색 */
-function AttemptNo({ n }: { n: number }) {
-  return <span className="shrink-0 text-sm font-medium tabular-nums text-gray-500 dark:text-zinc-300">#{n}</span>;
-}
-
 /** 단어 앞 아이콘 (힌트·다시 내기·초성·없는 단어·실패) */
 function Mark({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -100,7 +95,7 @@ function BannerFailure({ text }: { text: string }) {
 /** 정답 글자 색: 맞힘·초성(사실상 정답)은 맞힘 폭죽·채움과 같은 파랑, 포기는 회색 */
 const ANSWER_TEXT = "text-blue-600 dark:text-blue-400";
 
-/** 배너 내용 (plan.md 3 표). 번호 또는 아이콘, 단어, 순위 (유사도), 순위권 밖은 순위 자리에 "순위 밖" */
+/** 배너 내용 (plan.md 3 표). 아이콘 단어 순위 (유사도), 순위권 밖은 순위 자리에 "순위 밖". 제출 횟수는 입력창 안내 문구가 맡는다 */
 function BannerContent({ latest }: { latest: LatestRow }) {
   if (latest.kind === "pending") {
     return <BannerRow mark={<Loader2 className={`${icon} animate-spin text-gray-400 dark:text-zinc-400`} aria-hidden="true" />} word={latest.word} />;
@@ -124,14 +119,8 @@ function BannerContent({ latest }: { latest: LatestRow }) {
           />
         );
       case "answer":
-        // "#18 소리 정답"
-        return (
-          <BannerRow
-            mark={latest.attempt !== undefined ? <AttemptNo n={latest.attempt} /> : undefined}
-            word={latest.word}
-            stat={<span className={ANSWER_TEXT}>정답</span>}
-          />
-        );
+        // "소리 정답"
+        return <BannerRow word={latest.word} stat={<span className={ANSWER_TEXT}>정답</span>} />;
       case "givenUp":
         return <BannerRow word={latest.word} stat={<span className="text-gray-500 dark:text-zinc-300">정답</span>} />;
     }
@@ -139,14 +128,12 @@ function BannerContent({ latest }: { latest: LatestRow }) {
   const w = latest.word;
   const tone = TIER_TEXT[getRankTier(w.rank)];
   const similarity = w.similarity !== null && w.similarity !== undefined ? w.similarity.toFixed(2) : "N/A";
-  // 새로 낸 단어는 번호, 평소와 다를 때만 아이콘: 힌트 전구, 다시 낸 단어 반복 (힌트 단어여도, 방금 한 행동이 다시 내기라서)
+  // 아이콘은 평소와 다를 때만: 힌트 전구, 다시 낸 단어 반복 (힌트 단어여도, 방금 한 행동이 다시 내기라서). 새로 낸 단어는 없음
   const mark = latest.isRepeat ? (
     <Mark label="이미 입력한 단어"><Repeat className={icon} aria-hidden="true" /></Mark>
   ) : w.attempt === -1 ? (
     <Mark label="힌트로 받은 단어"><Lightbulb className={icon} aria-hidden="true" /></Mark>
-  ) : (
-    <AttemptNo n={w.attempt} />
-  );
+  ) : null;
   // 순위권 안팎 모두 순위 자리 + 끝에 작은 유사도. 순위권 밖만 점수로 보이면 순위 단어와 모양이 너무 달라서.
   // "순위 밖"은 굵지 않게: 굵으면 순위 단어보다 더 눈에 띈다
   const stat = w.rank === -1 ? <span className={`${tone} font-normal`}>순위 밖</span> : <span className={tone}>{w.rank}위</span>;

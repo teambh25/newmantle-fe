@@ -132,6 +132,7 @@ export default function NewMantleForm({
           showInputTooltip={showInputTooltip}
           onInputTooltipDone={onInputTooltipDone}
           requestError={requestError}
+          attempts={gameLogic.attempts}
           onInputEdit={clearRequestError}
           inputLocked={inputLocked}
           statusBar={
