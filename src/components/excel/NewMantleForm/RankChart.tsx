@@ -187,7 +187,13 @@ export function RankChart({ rowNumber, latest, error, words, end }: RankChartPro
       <div className="sheet-cell-header">{rowNumber}</div>
       <div className="col-span-4 p-2 sm:p-3 bg-white border-r-0">
         {/* 시트 위에 놓인 엑셀 차트 개체처럼: 옅은 테두리 상자 */}
-        <figure className="border border-[#d4d4d4] bg-white px-2 pt-2 pb-1 shadow-sm">
+        <figure className="relative border border-[#d4d4d4] bg-white px-2 pt-2 pb-1 shadow-sm">
+          {/* 아무 단어도 내기 전: 비어 있는 제목 자리까지 친 상자 한가운데에 안내 (Dec-64) */}
+          {noWords && (
+            <p aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-gray-400">
+              {EMPTY_HINT}
+            </p>
+          )}
           {/* 제목 높이를 고정해 첫 단어를 내도 그래프가 밀리지 않게 */}
           <figcaption className="flex min-h-9 items-center gap-2 px-1 py-1 text-base sm:text-lg font-semibold">
             <div className="flex min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap">
@@ -227,12 +233,6 @@ export function RankChart({ rowNumber, latest, error, words, end }: RankChartPro
                   </g>
                 );
               })}
-
-              {noWords && (
-                <text x={w / 2} y={HEIGHT / 2} textAnchor="middle" dominantBaseline="middle" fontSize={13} fill="#9ca3af" aria-hidden="true">
-                  {EMPTY_HINT}
-                </text>
-              )}
 
               {/* 선: 녹색. 목표 점·포기한 정답 점으로 가는 마지막 선은 회색 점선 (Dec-58) */}
               {placed.slice(1).map((p, i) => {
