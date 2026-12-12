@@ -96,10 +96,10 @@ export function parseProgressViewSetting<T extends ProgressViewTheme>(
 
 export type HistoryTableState = "expanded" | "collapsed";
 
-/** 저장된 기록 표 접힘. 없거나 모르는 값이면 펼침이고 직접 바꾸지 않은 것(chosen false) */
+/** 저장된 기록 표 접힘. 없거나 모르는 값이면 접힘이고 직접 바꾸지 않은 것(chosen false) */
 export function parseHistoryTableSetting(raw: string | null): { value: HistoryTableState; chosen: boolean } {
   if (raw === "expanded" || raw === "collapsed") return { value: raw, chosen: true };
-  return { value: "expanded", chosen: false };
+  return { value: "collapsed", chosen: false };
 }
 
 /** Amplitude 사용자 식별. 로그인 세션이 있으면 그 사용자 id, 없으면 undefined (docs/rules/amplitude.md 3장) */
