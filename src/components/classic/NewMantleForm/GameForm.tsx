@@ -76,10 +76,11 @@ export const GameForm: React.FC<GameFormProps> = ({
   // 안내(없는 단어·요청 실패)는 진행 상황 카드 배너가 맡는다 (docs/archive/ui/progress-card/plan.md 3). 입력창 쪽은:
   // 제출 실패: 단어를 남겨 엔터만 다시 누르면 되게 하고, 빨간 테두리 + 옅은 빨간 배경으로 막힌 느낌만
   const submitFailure = !requestError && isError && errorTone === "error";
-  // 라이트 테두리는 누를 곳이 보이게 한 단계 진하게 + 옅은 그림자. 포커스는 기록 표·버튼의 Tab 포커스와 같은 검정(다크는 밝은 회색)
+  // 라이트 테두리는 누를 곳이 보이게 한 단계 진하게 + 옅은 그림자.
+  // 포커스 테두리는 커서가 있고 비어 있을 때만: "지금 입력할 차례"를 얇은 커서 대신 알린다. 글자가 들어가면 글자가 그 역할을 한다
   const inputStyle = submitFailure
     ? "border-red-500 bg-red-50 dark:bg-red-950/40 placeholder:text-gray-400 dark:placeholder:text-zinc-400"
-    : "border-slate-300 shadow-[0_1px_3px_rgba(0,0,0,0.06)] dark:border-input dark:shadow-none focus-visible:outline focus-visible:outline-[1.5px] focus-visible:-outline-offset-1 focus-visible:outline-gray-900 dark:focus-visible:outline-zinc-100 placeholder:text-gray-400 dark:placeholder:text-zinc-400";
+    : "border-slate-300 shadow-[0_1px_3px_rgba(0,0,0,0.06)] dark:border-input dark:shadow-none [&:focus-visible:placeholder-shown]:outline [&:focus-visible:placeholder-shown]:outline-[1.5px] [&:focus-visible:placeholder-shown]:-outline-offset-1 [&:focus-visible:placeholder-shown]:outline-gray-900 dark:[&:focus-visible:placeholder-shown]:outline-zinc-100 placeholder:text-gray-400 dark:placeholder:text-zinc-400";
 
   return (
     <form onSubmit={handleSubmit} className="w-full mb-6 relative" autoComplete="off">
