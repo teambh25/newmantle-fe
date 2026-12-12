@@ -321,4 +321,22 @@ describe("키보드로 입력창 ↔ 힌트·포기, 기록 표", () => {
     expect(input()).toHaveValue("");
     expect(input()).toHaveFocus();
   });
+
+  it("입력창·기록 표 밖(페이지)에 커서 → 글자를 침 → 커서가 입력창에 있고 친 글자가 모두 들어가 있다", async () => {
+    const { user } = await setup();
+    (document.activeElement as HTMLElement | null)?.blur();
+    await user.keyboard("하늘");
+    expect(input()).toHaveFocus();
+    expect(input()).toHaveValue("하늘");
+  });
+
+  it("기록 표에 커서 → Ctrl과 함께 글자 키, 또는 Space → 커서는 기록 표에 그대로다", async () => {
+    const { user } = await setup();
+    await submitWord(user, "나무", 300);
+    table().focus();
+    await user.keyboard("{Control>}c{/Control}");
+    await user.keyboard(" ");
+    expect(table()).toHaveFocus();
+    expect(input()).toHaveValue("");
+  });
 });
