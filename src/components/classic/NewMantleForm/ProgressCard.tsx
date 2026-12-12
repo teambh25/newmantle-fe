@@ -50,10 +50,6 @@ function latestPosition(latest: LatestRow | null): number | null {
   return null;
 }
 
-/** 게이지에 자리가 없는 제출(제출 중·미등록 단어). 핀이 사라지면 이전 단어 자리의 말풍선이 잔상처럼 남아서 왼쪽 끝에 연한 핀을 둔다 */
-const isUnplacedSubmit = (latest: LatestRow | null) =>
-  latest?.kind === "pending" || (latest?.kind === "notice" && latest.tone === "unknown");
-
 const pct = (pos: number) => `${pos * 100}%`;
 
 const icon = "h-4 w-4 shrink-0";
@@ -154,9 +150,7 @@ function BannerContent({ latest }: { latest: LatestRow }) {
  * 위 줄은 배너(이번 항목, 가운데 고정), 아래 줄은 게이지(왼쪽 순위 밖 → 오른쪽 정답 자리). 1단계: 연출 없음
  */
 const ProgressCard: React.FC<ProgressCardProps> = ({ latest, best, end, error = null, words }) => {
-  const placed = latestPosition(latest);
-  const faint = placed === null && isUnplacedSubmit(latest);
-  const pos = faint ? 0 : placed;
+  const pos = latestPosition(latest);
   const solved = end === "solved";
   const fill = gaugeFill(best, end);
   const atEnd = pos === TRACK_END_POSITION;
@@ -218,16 +212,16 @@ const ProgressCard: React.FC<ProgressCardProps> = ({ latest, best, end, error = 
             />
           ))}
         </div>
-        {/* 방금 단어 자리 핀: ▼ + 바를 관통하는 바늘 (바탕색 테두리로 파란 채움 위에서도 또렷, 다크는 밝은 핀). 정답·포기는 폭죽(✕) 위 ▼만. 자리 없는 제출은 왼쪽 끝에 연한 회색 */}
+        {/* 방금 단어 자리 핀: ▼ + 바를 관통하는 바늘 (바탕색 테두리로 파란 채움 위에서도 또렷, 다크는 밝은 핀). 정답·포기는 폭죽(✕) 위 ▼만 */}
         {pos !== null && (
           <span aria-hidden="true" className="absolute inset-y-0 -translate-x-1/2" style={{ left: pct(pos) }}>
             <span
-              className={`absolute left-1/2 h-0 w-0 -translate-x-1/2 border-x-[6px] border-t-[8px] border-x-transparent ${faint ? "border-t-gray-300 dark:border-t-zinc-600" : "border-t-gray-900 dark:border-t-zinc-100"} ${
+              className={`absolute left-1/2 h-0 w-0 -translate-x-1/2 border-x-[6px] border-t-[8px] border-x-transparent border-t-gray-900 dark:border-t-zinc-100 ${
                 atEnd ? "-top-3.5" : "-top-1.5"
               }`}
             />
             {!atEnd && (
-              <span className={`absolute left-1/2 top-1 h-4 w-0.5 -translate-x-1/2 rounded-full ${faint ? "bg-gray-300 dark:bg-zinc-600" : "bg-gray-900 dark:bg-zinc-100"} shadow-[0_0_0_1px_white] dark:shadow-[0_0_0_1px_hsl(var(--background))]`} />
+              <span className="absolute left-1/2 top-1 h-4 w-0.5 -translate-x-1/2 rounded-full bg-gray-900 dark:bg-zinc-100 shadow-[0_0_0_1px_white] dark:shadow-[0_0_0_1px_hsl(var(--background))]" />
             )}
           </span>
         )}
