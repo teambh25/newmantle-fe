@@ -75,6 +75,8 @@ identify로 보낸다. 월 이벤트 한도에 들어가지 않는다. Amplitude
 | `classic_progress_view_chosen` | true / false | 같음 |
 | `excel_progress_view` | `chart` / `bar` | 페이지를 열 때, excel 진행 상황 보기를 바꿀 때 |
 | `excel_progress_view_chosen` | true / false | 같음 |
+| `classic_history_table` | `expanded` / `collapsed` | 페이지를 열 때, classic 기록 표를 접거나 펼칠 때 (docs/specs/main-ui Dec-25) |
+| `classic_history_table_chosen` | true / false | 같음 |
 | `logged_in` | true / false | 페이지를 열 때, 로그인·로그아웃할 때 |
 | `guest_id` | 서버가 게스트를 식별하는 UUID (`newmantle_guest_id`) | 페이지를 열 때 있으면, 처음 만들어질 때(첫 게임 요청 또는 피드백 전송). 만드는 곳(`ensureGuestId`)에서 보낸다 |
 
@@ -91,7 +93,7 @@ identify로 보낸다. 월 이벤트 한도에 들어가지 않는다. Amplitude
 - SDK 자동 수집: 요소 클릭·입력(autocapture), 폼, 페이지뷰, 파일 다운로드, 세션(`session_start` / `session_end`). 유입 경로만 켠다
 - 횟수·분포 정보(모든 제출, 모든 힌트, 단어, 유사도): 서버에서 본다
 - 오류: Sentry로 보낸다 (예: 공유 실패)
-- 피드백 창 열기, 테마·진행 상황 보기 전환 행동: 사용자 속성으로 충분하다
+- 피드백 창 열기, 테마·진행 상황 보기·기록 표 접기 전환 행동: 사용자 속성으로 충분하다
 
 ## 5. 이름 규칙
 
