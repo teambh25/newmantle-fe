@@ -77,9 +77,10 @@ export const GameForm: React.FC<GameFormProps> = ({
   // 제출 실패: 단어를 남겨 엔터만 다시 누르면 되게 하고, 빨간 테두리 + 옅은 빨간 배경으로 막힌 느낌만
   const submitFailure = !requestError && isError && errorTone === "error";
   // 라이트 테두리는 누를 곳이 보이게 한 단계 진하게 + 옅은 그림자. 포커스는 기록 표·버튼의 Tab 포커스와 같은 검정(다크는 밝은 회색)
+  // 포커스 굵기 1.5px = 1px 테두리 + 바깥 0.5px 링. 크롬은 소수 px 테두리·outline을 1px로 내려 그려서 링(그림자)으로 보탠다
   const inputStyle = submitFailure
     ? "border-red-500 bg-red-50 dark:bg-red-950/40 placeholder:text-gray-400 dark:placeholder:text-zinc-400"
-    : "border-slate-300 shadow-[0_1px_3px_rgba(0,0,0,0.06)] dark:border-input dark:shadow-none focus-visible:outline focus-visible:outline-[1.5px] focus-visible:-outline-offset-1 focus-visible:outline-gray-900 dark:focus-visible:outline-zinc-100 placeholder:text-gray-400 dark:placeholder:text-zinc-400";
+    : "border-slate-300 shadow-[0_1px_3px_rgba(0,0,0,0.06)] dark:border-input dark:shadow-none focus-visible:border-gray-900 dark:focus-visible:border-zinc-100 focus-visible:ring-[0.5px] focus-visible:ring-gray-900 dark:focus-visible:ring-zinc-100 placeholder:text-gray-400 dark:placeholder:text-zinc-400";
 
   return (
     <form onSubmit={handleSubmit} className="w-full mb-6 relative" autoComplete="off">
@@ -132,7 +133,7 @@ export const GameForm: React.FC<GameFormProps> = ({
           placeholder="단어 입력 후 엔터"
           // 제출 중에는 입력칸이 잠기고 커서가 숨은 입력칸으로 잠깐 옮겨 가지만, 겉모습은 그대로 둔다
           // (포커스 테두리·진하기가 응답 속도만큼 꺼졌다 켜지면 깜빡임처럼 보인다). 게임이 끝나 잠긴 때만 흐리게
-          className={`w-full pr-[128px] sm:pr-[152px] ${inputStyle} ${isLoading && !inputLocked ? "disabled:opacity-100 disabled:cursor-text" : ""} ${isLoading && !submitFailure ? "outline outline-[1.5px] -outline-offset-1 outline-gray-900 dark:outline-zinc-100" : ""}`}
+          className={`w-full pr-[128px] sm:pr-[152px] ${inputStyle} ${isLoading && !inputLocked ? "disabled:opacity-100 disabled:cursor-text" : ""} ${isLoading && !submitFailure ? "border-gray-900 dark:border-zinc-100 ring-[0.5px] ring-gray-900 dark:ring-zinc-100" : ""}`}
           disabled={isLoading || inputLocked}
           ref={inputRef}
           id={GAME_INPUT_ID}
