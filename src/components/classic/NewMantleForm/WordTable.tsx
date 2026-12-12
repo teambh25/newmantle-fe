@@ -14,7 +14,7 @@ import { TIER_TEXT } from "./tierColors";
 import { HISTORY_TABLE_ID, onHistoryKeyDown } from "@/utils/gameFocus";
 
 /** 기록 표를 접었을 때 보이는 줄 수. 넘으면 "접기"·"더보기" 버튼이 생긴다 */
-export const VISIBLE_HISTORY_COUNT = 7;
+export const VISIBLE_HISTORY_COUNT = 5;
 
 // 두 표의 칸 폭을 맞춘다 (table-fixed는 첫 줄 폭을 따름)
 export const NUM_W = "w-12 sm:w-16";
