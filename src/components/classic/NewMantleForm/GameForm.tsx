@@ -130,7 +130,8 @@ export const GameForm: React.FC<GameFormProps> = ({
             onInputEdit?.();
           }}
           placeholder="단어 입력 후 엔터"
-          className={`w-full pr-[128px] sm:pr-[152px] ${inputStyle}`}
+          // 제출 중에는 커서가 숨은 입력칸으로 잠깐 옮겨 가도 포커스 테두리를 그대로 둔다 (응답 속도에 따라 깜빡이지 않게)
+          className={`w-full pr-[128px] sm:pr-[152px] ${inputStyle} ${isLoading && !submitFailure ? "outline outline-[1.5px] -outline-offset-1 outline-gray-900 dark:outline-zinc-100" : ""}`}
           disabled={isLoading || inputLocked}
           ref={inputRef}
           id={GAME_INPUT_ID}
