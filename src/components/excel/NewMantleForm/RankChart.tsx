@@ -9,6 +9,7 @@ import { rankStyle } from "./WordTable";
 // classic 진행 상황 카드의 excel 버전: 엑셀 꺾은선 차트 (docs/specs/excel-ui Dec-46~Dec-52)
 // 제목 = 방금 입력(classic 배너와 같은 규칙), 점 = 최고 기록을 깬 단어, 가로 간격은 고르게, 세로는 classic 게이지 눈금
 
+const EMPTY_HINT = "단어를 입력하면 순위 그래프가 그려져요";
 const GREEN = "#217346";
 const GRAY = "#9ca3af";
 const GRID = "#d9d9d9";
@@ -185,7 +186,8 @@ export function RankChart({ rowNumber, latest, error, words, end }: RankChartPro
       <div className="col-span-4 p-2 sm:p-3 bg-white border-r-0">
         {/* 시트 위에 놓인 엑셀 차트 개체처럼: 옅은 테두리 상자 */}
         <figure className="border border-[#d4d4d4] bg-white px-2 pt-2 pb-1 shadow-sm">
-          <figcaption className="flex items-center gap-2 px-1 py-1 text-base sm:text-lg font-semibold">
+          {/* 제목 높이를 고정해 첫 단어를 내도 그래프가 밀리지 않게 */}
+          <figcaption className="flex min-h-9 items-center gap-2 px-1 py-1 text-base sm:text-lg font-semibold">
             <div className="flex min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap">
               {error ? (
                 <Failure text={error} />
@@ -194,7 +196,8 @@ export function RankChart({ rowNumber, latest, error, words, end }: RankChartPro
                   <TitleContent latest={latest} />
                 </div>
               ) : (
-                <p className="text-sm font-normal text-gray-400">단어를 입력하면 순위 그래프가 그려져요</p>
+                // 안내는 999위 선 바로 위에 보인다(아래 svg). 제목 자리에는 읽어 주는 글자만
+                <p className="sr-only">{EMPTY_HINT}</p>
               )}
             </div>
           </figcaption>
@@ -222,6 +225,13 @@ export function RankChart({ rowNumber, latest, error, words, end }: RankChartPro
                   </g>
                 );
               })}
+
+              {/* 아무 단어도 내기 전: 안내를 999위 선에 붙여 빈 그래프로 읽히게 (Dec-64) */}
+              {points.length === 0 && !latest && !error && (
+                <text x={w / 2} y={yAt(0) - 12} textAnchor="middle" fontSize={13} fill="#9ca3af" aria-hidden="true">
+                  {EMPTY_HINT}
+                </text>
+              )}
 
               {/* 선: 녹색. 목표 점·포기한 정답 점으로 가는 마지막 선은 회색 점선 (Dec-58) */}
               {placed.slice(1).map((p, i) => {

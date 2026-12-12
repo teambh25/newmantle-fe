@@ -2,6 +2,7 @@
 import React from "react";
 import Link from "next/link";
 import { Github, Minus, Plus } from "lucide-react";
+import { HoverTip } from "./HoverTip";
 
 // 맨 아래 녹색 상태 표시줄. 약관·문의 링크는 640px 이상은 오른쪽, 모바일은 정보 칸 (docs/specs/excel-ui Dec-14, Dec-86)
 // 원작 출처는 엑셀의 파일 이름 자리에 (Dec-24). 링크 주소는 classic 푸터와 같게 둔다
@@ -50,8 +51,14 @@ const Footer: React.FC = () => {
             <a href="mailto:teambh25@gmail.com" className="hover:underline opacity-80 hover:opacity-100">문의하기</a>
           </div>
           {/* 엑셀 확대 슬라이더 모양. 비율과 손잡이 위치는 게임 화면이 최고 유사도로 채우고, 채우기 전에는 0%.
-              누를 수 있어 보이지 않게 둔다. 모바일은 폭이 모자라 비율 글자만 (Dec-78, Dec-87, Dec-88, Dec-89) */}
-          <div aria-hidden="true" className="flex items-center gap-1.5 ml-3 pl-3 border-l border-[#ffffff44] opacity-80 select-none">
+              누를 수 있어 보이지 않게 둔다. 모바일은 폭이 모자라 비율 글자만. 마우스를 올리면 뜻을 알려 준다 (Dec-78, Dec-87, Dec-88, Dec-89) */}
+          <HoverTip
+            content="최고 유사도"
+            side="top"
+            delayDuration={300}
+            aria-hidden="true"
+            className="flex items-center gap-1.5 ml-3 pl-3 border-l border-[#ffffff44] opacity-80 select-none"
+          >
             <Minus size={10} className="hidden sm:block" />
             <div
               id="excel-zoom-track"
@@ -59,7 +66,7 @@ const Footer: React.FC = () => {
             />
             <Plus size={10} className="hidden sm:block" />
             <span id="excel-zoom-value" className="ml-1 w-9 text-right tabular-nums empty:before:content-['0%']" />
-          </div>
+          </HoverTip>
         </div>
       </div>
     </footer>
