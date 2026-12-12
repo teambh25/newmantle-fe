@@ -57,26 +57,26 @@ const button = (name: "접기" | "더보기") => screen.queryByRole("button", { 
 const tableRows = () => rowsOf(historyTable());
 
 describe("보이는 개수", () => {
-  it("8개면 표 8줄 전부 + 접기", async () => {
-    storeWords(nWords(8));
+  it("6개면 표 6줄 전부 + 접기", async () => {
+    storeWords(nWords(6));
     await renderForm();
-    expect(tableRows()).toHaveLength(8);
+    expect(tableRows()).toHaveLength(6);
     expect(button("접기")).toBeInTheDocument();
   });
 
-  it("7개면 표 7줄, 접기·더보기 없음", async () => {
-    storeWords(nWords(7));
+  it("5개면 표 5줄, 접기·더보기 없음", async () => {
+    storeWords(nWords(5));
     await renderForm();
-    expect(tableRows()).toHaveLength(7);
+    expect(tableRows()).toHaveLength(5);
     expect(button("접기")).not.toBeInTheDocument();
     expect(button("더보기")).not.toBeInTheDocument();
   });
 
-  it("접기를 누르면 7줄 + 더보기", async () => {
-    storeWords(nWords(8));
+  it("접기를 누르면 5줄 + 더보기", async () => {
+    storeWords(nWords(6));
     await renderForm();
     await userEvent.setup({ pointerEventsCheck: 0 }).click(screen.getByRole("button", { name: "접기" }));
-    expect(tableRows()).toHaveLength(7);
+    expect(tableRows()).toHaveLength(5);
     expect(button("더보기")).toBeInTheDocument();
   });
 });
