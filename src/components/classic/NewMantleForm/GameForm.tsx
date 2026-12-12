@@ -77,8 +77,8 @@ export const GameForm: React.FC<GameFormProps> = ({
     if (requestError) clearError();
   }, [requestError, clearError]);
 
+  // 안내(없는 단어·요청 실패)는 진행 상황 카드 배너가 맡는다. 입력창 쪽은:
   // 제출 실패: 단어를 남겨 엔터만 다시 누르면 되게 하고, 빨간 테두리만(포커스 테두리와 같은 1.5px). 바탕까지 빨가면 배너 안내와 겹쳐 경고가 두 겹이다
-  // 제출 실패: 단어를 남겨 엔터만 다시 누르면 되게 하고, 빨간 테두리 + 옅은 빨간 배경으로 막힌 느낌만
   const submitFailure = !requestError && isError && errorTone === "error";
   // 라이트 테두리는 누를 곳이 보이게 한 단계 진하게 + 옅은 그림자. 포커스는 기록 표·버튼의 Tab 포커스와 같은 검정(다크는 밝은 회색)
   // 포커스 굵기 1.5px = 1px 테두리 + 바깥 0.5px 링. 크롬은 소수 px 테두리·outline을 1px로 내려 그려서 링(그림자)으로 보탠다
