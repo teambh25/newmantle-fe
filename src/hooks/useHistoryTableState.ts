@@ -8,7 +8,7 @@ export const HISTORY_TABLE_STORAGE_KEY = "newmantle-history-table";
 const USER_PROPERTY = "classic_history_table";
 
 export function useHistoryTableState() {
-  const [state, setStateValue] = useState<HistoryTableState>("expanded");
+  const [state, setStateValue] = useState<HistoryTableState>("collapsed");
 
   useEffect(() => {
     let saved: string | null = null;

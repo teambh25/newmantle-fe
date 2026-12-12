@@ -58,71 +58,71 @@ const button = (name: "접기" | "더보기") => screen.queryByRole("button", { 
 const tableRows = () => rowsOf(historyTable());
 
 describe("보이는 개수", () => {
-  it("6개면 표 6줄 전부 + 접기", async () => {
-    storeWords(nWords(6));
+  it("8개면 표 7줄 + 더보기", async () => {
+    storeWords(nWords(8));
     await renderForm();
-    expect(tableRows()).toHaveLength(6);
-    expect(button("접기")).toBeInTheDocument();
+    expect(tableRows()).toHaveLength(7);
+    expect(button("더보기")).toBeInTheDocument();
   });
 
-  it("5개면 표 5줄, 접기·더보기 없음", async () => {
-    storeWords(nWords(5));
+  it("7개면 표 7줄, 접기·더보기 없음", async () => {
+    storeWords(nWords(7));
     await renderForm();
-    expect(tableRows()).toHaveLength(5);
+    expect(tableRows()).toHaveLength(7);
     expect(button("접기")).not.toBeInTheDocument();
     expect(button("더보기")).not.toBeInTheDocument();
   });
 
-  it("접기를 누르면 5줄 + 더보기", async () => {
-    storeWords(nWords(6));
+  it("더보기를 누르면 8줄 전부 + 접기", async () => {
+    storeWords(nWords(8));
     await renderForm();
-    await userEvent.setup({ pointerEventsCheck: 0 }).click(screen.getByRole("button", { name: "접기" }));
-    expect(tableRows()).toHaveLength(5);
-    expect(button("더보기")).toBeInTheDocument();
+    await userEvent.setup({ pointerEventsCheck: 0 }).click(screen.getByRole("button", { name: "더보기" }));
+    expect(tableRows()).toHaveLength(8);
+    expect(button("접기")).toBeInTheDocument();
   });
 
-  it("접기를 누르고 새로고침 → 5줄 + 더보기", async () => {
-    storeWords(nWords(6));
+  it("더보기를 누르고 새로고침 → 8줄 전부 + 접기", async () => {
+    storeWords(nWords(8));
     const { unmount } = render(<ClassicGameScreen />);
     await waitFor(() => expect(screen.getByRole("textbox")).toBeEnabled());
-    await userEvent.setup({ pointerEventsCheck: 0 }).click(screen.getByRole("button", { name: "접기" }));
+    await userEvent.setup({ pointerEventsCheck: 0 }).click(screen.getByRole("button", { name: "더보기" }));
     unmount();
 
     await renderForm();
-    expect(tableRows()).toHaveLength(5);
-    expect(button("더보기")).toBeInTheDocument();
+    expect(tableRows()).toHaveLength(8);
+    expect(button("접기")).toBeInTheDocument();
   });
 });
 
 describe("기록 표 접힘 사용자 속성", () => {
-  it("화면을 열면 펼침, 직접 바꾼 적 없음을 보낸다", async () => {
-    storeWords(nWords(6));
+  it("화면을 열면 접힘, 직접 바꾼 적 없음을 보낸다", async () => {
+    storeWords(nWords(8));
     await renderForm();
-    expect(userProperties()).toContainEqual({ classic_history_table: "expanded", classic_history_table_chosen: false });
+    expect(userProperties()).toContainEqual({ classic_history_table: "collapsed", classic_history_table_chosen: false });
   });
 
-  it("접기를 누르면 접힘, 직접 바꾼 적 있음을 보낸다", async () => {
-    storeWords(nWords(6));
+  it("더보기를 누르면 펼침, 직접 바꾼 적 있음을 보낸다", async () => {
+    storeWords(nWords(8));
     await renderForm();
-    await userEvent.setup({ pointerEventsCheck: 0 }).click(screen.getByRole("button", { name: "접기" }));
-    expect(userProperties().at(-1)).toEqual({ classic_history_table: "collapsed", classic_history_table_chosen: true });
+    await userEvent.setup({ pointerEventsCheck: 0 }).click(screen.getByRole("button", { name: "더보기" }));
+    expect(userProperties().at(-1)).toEqual({ classic_history_table: "expanded", classic_history_table_chosen: true });
   });
 });
 
 // 배포 후 일주일만 보내는 이벤트. 이벤트 코드를 지울 때 이 describe도 지운다
 describe("기록 표 토글 이벤트", () => {
-  it("접기 → 접힘·입력 수가 담긴 이벤트, 다시 더보기 → 펼침 이벤트 하나 더", async () => {
-    storeWords(nWords(6));
+  it("더보기 → 펼침·입력 수가 담긴 이벤트, 다시 접기 → 접힘 이벤트 하나 더", async () => {
+    storeWords(nWords(8));
     await renderForm();
     const user = userEvent.setup({ pointerEventsCheck: 0 });
 
-    await user.click(screen.getByRole("button", { name: "접기" }));
+    await user.click(screen.getByRole("button", { name: "더보기" }));
     expect(amplitudeEvents("History Table Toggled")).toEqual([
-      { quiz_date: getKSTDateString(), state: "collapsed", attempts: 6 },
+      { quiz_date: getKSTDateString(), state: "expanded", attempts: 8 },
     ]);
 
-    await user.click(screen.getByRole("button", { name: "더보기" }));
-    expect(amplitudeEvents("History Table Toggled").map((e) => e.state)).toEqual(["collapsed", "expanded"]);
+    await user.click(screen.getByRole("button", { name: "접기" }));
+    expect(amplitudeEvents("History Table Toggled").map((e) => e.state)).toEqual(["expanded", "collapsed"]);
   });
 });
 

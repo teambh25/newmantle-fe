@@ -39,7 +39,7 @@ export default function NewMantleForm({
 }: NewMantleFormProps) {
   const gameDate = useGameDate();
   const [displayDate, setDisplayDate] = useState("");
-  // 기록 표는 처음부터 펼쳐 두고, 짧게 보고 싶으면 접는다. 접은 상태는 다음에 열 때도 이어진다
+  // 기록 표는 처음에 접어 두고, 펼치거나 접은 상태는 다음에 열 때도 이어진다
   const { collapsed: historyCollapsed, setCollapsed: setHistoryCollapsed } = useHistoryTableState();
   const [resultOpen, setResultOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);

@@ -198,8 +198,8 @@ describe("기록 표 접힘 _chosen", () => {
   it.each([
     ["없으면", null],
     ["올바르지 않으면", "true"],
-  ])("저장값이 %s → expanded, chosen false", (_label, raw) => {
-    expect(parseHistoryTableSetting(raw)).toEqual({ value: "expanded", chosen: false });
+  ])("저장값이 %s → collapsed, chosen false", (_label, raw) => {
+    expect(parseHistoryTableSetting(raw)).toEqual({ value: "collapsed", chosen: false });
   });
 
   it.each(["expanded", "collapsed"] as const)("저장값이 %s → 그 값, chosen true", (raw) => {
