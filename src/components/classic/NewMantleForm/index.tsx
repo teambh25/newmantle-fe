@@ -10,6 +10,7 @@ import { focusGameInput } from "@/utils/gameFocus";
 import { FeedbackDialog, ResultDialog, ResultStrip } from "./GameResult";
 import { REQUEST_ERROR_MESSAGES, useGameScreen } from "@/hooks/useGameScreen";
 import { useShareLink } from "@/hooks/useShareLink";
+import { useHistoryTableState } from "@/hooks/useHistoryTableState";
 import { useGameDate } from "@/hooks/useGameDate";
 import { formatGameDate } from "@/utils/date";
 import HintButton from "../HintButton";
@@ -37,8 +38,8 @@ export default function NewMantleForm({
 }: NewMantleFormProps) {
   const gameDate = useGameDate();
   const [displayDate, setDisplayDate] = useState("");
-  // 기록 표는 처음부터 펼쳐 두고, 짧게 보고 싶으면 접는다
-  const [showAllWords, setShowAllWords] = useState(true);
+  // 기록 표는 처음부터 펼쳐 두고, 짧게 보고 싶으면 접는다. 접은 상태는 다음에 열 때도 이어진다
+  const { collapsed: historyCollapsed, setCollapsed: setHistoryCollapsed } = useHistoryTableState();
   const [resultOpen, setResultOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   // 정답·포기 순간부터 결과창을 닫을 때까지 입력창 잠금 (요구사항 1)
@@ -190,17 +191,17 @@ export default function NewMantleForm({
           {viewReady && (
             <WordTable
               history={board.history}
-              showAll={showAllWords}
+              showAll={!historyCollapsed}
               underTopBar={view === "bar"}
             />
           )}
           {board.history.length > VISIBLE_HISTORY_COUNT && (
             <div className="text-center mt-4">
               <Button
-                onClick={() => setShowAllWords(!showAllWords)}
+                onClick={() => setHistoryCollapsed(!historyCollapsed)}
                 variant="outline"
               >
-                {showAllWords ? "접기" : "더보기"}
+                {historyCollapsed ? "더보기" : "접기"}
               </Button>
             </div>
           )}

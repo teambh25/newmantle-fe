@@ -1,9 +1,11 @@
 // 화면 레벨: 입력 단어 목록. 무엇을 어디에 둘지는 로직(src/utils/board.test.ts)
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import * as amplitude from "@amplitude/analytics-browser";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { formatGameDate, getKSTDateString } from "@/utils/date";
 import { ClassicGameScreen } from "@/test/formHarness";
+import { userProperties } from "@/test/gameHarness";
 import type { SubmittedWord } from "@/utils/api";
 
 function word(i: number, extra: Partial<SubmittedWord> = {}): SubmittedWord {
@@ -78,6 +80,36 @@ describe("보이는 개수", () => {
     await userEvent.setup({ pointerEventsCheck: 0 }).click(screen.getByRole("button", { name: "접기" }));
     expect(tableRows()).toHaveLength(5);
     expect(button("더보기")).toBeInTheDocument();
+  });
+
+  it("접기를 누르고 새로고침 → 5줄 + 더보기", async () => {
+    storeWords(nWords(6));
+    const { unmount } = render(<ClassicGameScreen />);
+    await waitFor(() => expect(screen.getByRole("textbox")).toBeEnabled());
+    await userEvent.setup({ pointerEventsCheck: 0 }).click(screen.getByRole("button", { name: "접기" }));
+    unmount();
+
+    await renderForm();
+    expect(tableRows()).toHaveLength(5);
+    expect(button("더보기")).toBeInTheDocument();
+  });
+});
+
+describe("기록 표 접힘 사용자 속성", () => {
+  it("화면을 열면 펼침, 직접 바꾼 적 없음을 보낸다", async () => {
+    storeWords(nWords(6));
+    await renderForm();
+    expect(userProperties()).toContainEqual({ classic_history_table: "expanded", classic_history_table_chosen: false });
+  });
+
+  it("접기를 누르면 접힘, 직접 바꾼 적 있음을 보내고 이벤트는 보내지 않는다", async () => {
+    storeWords(nWords(6));
+    await renderForm();
+    const tracked = vi.mocked(amplitude.track).mock.calls.length;
+
+    await userEvent.setup({ pointerEventsCheck: 0 }).click(screen.getByRole("button", { name: "접기" }));
+    expect(userProperties().at(-1)).toEqual({ classic_history_table: "collapsed", classic_history_table_chosen: true });
+    expect(vi.mocked(amplitude.track).mock.calls.length).toBe(tracked);
   });
 });
 
