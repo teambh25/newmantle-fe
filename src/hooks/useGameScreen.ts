@@ -16,8 +16,8 @@ export const REQUEST_ERROR_MESSAGES: Record<GameRequestKind | "submit", string> 
 };
 /** 어떤 요청이든 연속으로 이만큼 실패하면 서버 문제로 보고 토스트 (progress-card/plan.md 3) */
 const SERVER_TROUBLE_FAILURES = 2;
-/** 응답이 이보다 늦으면 제출 중 줄을 보여 준다 (ms) */
-const PENDING_DELAY_MS = 300;
+/** 응답이 이보다 늦으면 제출 중 표시를 보여 준다 (ms). 0.3초는 미등록 단어처럼 경계에 걸린 응답에서 아이콘이 깜빡였다 */
+const PENDING_DELAY_MS = 600;
 
 /** view: classic 방금 입력 자리 모양 (docs/specs/progress-view-toggle Dec-7). excel은 카드 계산 그대로 */
 export function useGameScreen(gameDate: string, theme: "classic" | "excel", view: "card" | "bar" = "card") {
