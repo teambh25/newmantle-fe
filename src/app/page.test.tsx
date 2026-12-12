@@ -1,4 +1,4 @@
-// 화면 레벨: 메인 화면의 첫 방문 모달과 규칙 진입점 (docs/tasks/rule/plan.md)
+// 화면 레벨: 메인 화면의 첫 방문 모달과 규칙 진입점 (docs/archive/rule/plan.md)
 // 문구는 검증하지 않는다. 요소는 역할과 접근 가능한 이름으로 찾는다.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeTimeouts } from "@/test/clock";
@@ -62,17 +62,19 @@ async function renderHome({ strict = false } = {}) {
     const textboxes = screen.getAllByRole("textbox", { hidden: true });
     textboxes.forEach((t) => expect(t).toBeEnabled());
   });
-  // 헤더 계정 영역: 비로그인은 로그인 링크, 로그인은 닉네임
+  // 헤더 계정 영역: 비로그인은 로그인 링크, 로그인은 닉네임 버튼
+  // 로그인 확인 전에도 로그인 링크가 보이므로, 로그인한 상태면 닉네임 버튼이 나올 때까지 기다린다
   await waitFor(() =>
     expect(
-      screen.queryAllByRole("link", { name: "로그인", hidden: true }).length +
-        screen.queryAllByText(new RegExp(NICKNAME)).length
-    ).toBeGreaterThan(0)
+      auth.user
+        ? screen.getByRole("button", { name: new RegExp(NICKNAME), hidden: true })
+        : screen.getByRole("link", { name: "로그인", hidden: true })
+    ).toBeInTheDocument()
   );
   return { user, ...view };
 }
 
-/** 이전에 단어를 입력해 본 기존 유저 (입력창 말풍선 대상 아님, docs/tasks/ui/input/plan.md 2) */
+/** 이전에 단어를 입력해 본 기존 유저 (입력창 말풍선 대상 아님, docs/archive/ui/input/plan.md 2) */
 function setPlayed() {
   localStorage.setItem(
     "newmantle_game_data",
@@ -138,8 +140,8 @@ describe("첫 방문 안내 모달", () => {
   });
 
   it("비로그인 첫 방문 시 모달이 열려 있는 동안 로그인 말풍선이 없고, 닫은 뒤 보임", async () => {
-    // 입력해 본 적 없으면 입력창 말풍선이 먼저라 로그인 말풍선이 뒤로 밀린다 (docs/tasks/ui/input/plan.md 2).
-    // 모달 → 로그인 말풍선 순서(docs/tasks/rule/plan.md M-6)는 입력해 본 기존 유저 기준으로 확인한다
+    // 입력해 본 적 없으면 입력창 말풍선이 먼저라 로그인 말풍선이 뒤로 밀린다 (docs/archive/ui/input/plan.md 2).
+    // 모달 → 로그인 말풍선 순서(docs/archive/rule/plan.md M-6)는 입력해 본 기존 유저 기준으로 확인한다
     setPlayed();
     const { user } = await renderHome();
     await screen.findByRole("dialog");
@@ -177,18 +179,21 @@ describe("로그아웃 위치", () => {
   const openSettings = (user: User) => user.click(screen.getByRole("button", { name: "설정" }));
   const logoutButton = () => screen.queryByRole("button", { name: "로그아웃" });
 
-  it("로그인하면 헤더에 로그아웃 버튼이 없고 닉네임이 보임", async () => {
+  it("로그인하면 헤더에 로그아웃 버튼이 없고 닉네임 버튼이 있음", async () => {
     logIn();
     await renderHome();
-    expect(screen.getAllByText(new RegExp(NICKNAME)).length).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: new RegExp(NICKNAME) })).toBeInTheDocument();
     expect(logoutButton()).not.toBeInTheDocument();
   });
 
-  it("로그인하면 설정 메뉴에 로그아웃이 있고, 누르면 signOut 호출", async () => {
+  // 로그인하면 닉네임 버튼이 설정 메뉴를 겸한다
+  it("로그인한 상태 → 닉네임 버튼을 누르면 UI 테마와 로그아웃이 있는 메뉴가 열리고 설정 버튼은 따로 없다. 로그아웃을 누르면 signOut 호출", async () => {
     logIn();
     const { user } = await renderHome();
-    expect(logoutButton()).not.toBeInTheDocument(); // 설정을 열기 전에는 없음 (헤더에 없음)
-    await openSettings(user);
+    expect(logoutButton()).not.toBeInTheDocument(); // 메뉴를 열기 전에는 없음 (헤더에 없음)
+    expect(screen.queryByRole("button", { name: "설정" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: new RegExp(NICKNAME) }));
+    expect(screen.getByRole("radiogroup", { name: "테마" })).toBeInTheDocument();
     await user.click(await screen.findByRole("button", { name: "로그아웃" }));
     await waitFor(() => expect(signOut).toHaveBeenCalledTimes(1));
   });
@@ -197,7 +202,7 @@ describe("로그아웃 위치", () => {
     const { user } = await renderHome();
     expect(screen.getByRole("link", { name: "로그인" })).toBeInTheDocument();
     await openSettings(user);
-    expect(screen.getByRole("radiogroup")).toBeInTheDocument(); // 설정 메뉴가 열렸는지
+    expect(screen.getByRole("radiogroup", { name: "테마" })).toBeInTheDocument(); // 설정 메뉴가 열렸는지
     expect(logoutButton()).not.toBeInTheDocument();
   });
 });
@@ -505,7 +510,7 @@ describe("결과창 모달", () => {
       const dialogs = await screen.findAllByRole("dialog");
       expect(dialogs).toHaveLength(1);
 
-      // 피드백 창을 닫으면 결과창이 다시 열림 (docs/tasks/ui/feedback/decision.md Dec-18)
+      // 피드백 창을 닫으면 결과창이 다시 열림 (docs/archive/ui/feedback/decision.md Dec-18)
       await user.click(within(dialogs[0]).getByRole("button", { name: /close/i }));
       expect(await findResultDialog()).toBeInTheDocument();
       expect(screen.getAllByRole("dialog")).toHaveLength(1);

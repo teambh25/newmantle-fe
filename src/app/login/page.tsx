@@ -21,16 +21,18 @@ export default function LoginPage() {
     }
 
     return (
-        <div className="flex flex-col min-h-screen bg-gray-50 items-center justify-center p-4">
-            <div className="w-full max-w-sm bg-white p-8 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center">
-                <h1 className="text-3xl font-bold mb-2 text-blue-600">뉴맨틀</h1>
-                <p className="text-gray-500 mb-8 text-center text-sm">
+        // 상단바 없이 로그인 카드만. 메인으로는 카드 아래 링크로 돌아간다
+        <div className="flex flex-col min-h-screen bg-gray-50 dark:bg-background items-center p-4 sm:p-6 md:p-8">
+            <div className="flex-grow flex items-center justify-center w-full">
+            <div className="w-full max-w-sm bg-white dark:bg-card p-8 rounded-2xl shadow-sm border border-gray-100 dark:border-zinc-700/50 flex flex-col items-center">
+                <h1 className="text-3xl font-bold mb-2 text-blue-600 dark:text-blue-400">뉴맨틀</h1>
+                <p className="text-gray-500 dark:text-zinc-300 mb-8 text-center text-sm">
                     소셜 계정으로 로그인하고<br />더 다양한 기능을 즐겨보세요!
                 </p>
 
                 <button
                     onClick={handleGoogleLogin}
-                    className="w-full flex items-center justify-center gap-3 bg-white border border-gray-300 rounded-lg px-4 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors shadow-sm"
+                    className="w-full flex items-center justify-center gap-3 bg-white dark:bg-card border border-gray-300 dark:border-zinc-700 rounded-lg px-4 py-3 text-sm font-semibold text-gray-700 dark:text-zinc-200 hover:bg-gray-50 dark:hover:bg-zinc-800 transition-colors shadow-sm"
                 >
                     <svg width="18" height="18" viewBox="0 0 24 24">
                         <path
@@ -53,9 +55,10 @@ export default function LoginPage() {
                     Google로 계속하기
                 </button>
 
-                <a href="/" className="mt-6 text-sm text-gray-500 hover:text-gray-700 underline underline-offset-4">
+                <a href="/" className="mt-6 text-sm text-gray-500 dark:text-zinc-300 hover:text-gray-700 dark:hover:text-zinc-200 underline underline-offset-4">
                     홈으로 돌아가기
                 </a>
+            </div>
             </div>
         </div>
     )

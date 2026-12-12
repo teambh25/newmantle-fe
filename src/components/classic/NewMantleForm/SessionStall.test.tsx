@@ -3,7 +3,7 @@
 import { expect, it, vi } from "vitest";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import NewMantleForm from "@/components/classic/NewMantleForm";
+import { ClassicGameScreen } from "@/test/formHarness";
 import { gameServer } from "@/test/fakeGameServer";
 import { fakeTimeouts } from "@/test/clock";
 
@@ -24,7 +24,7 @@ async function submitWhileStalled() {
   document.cookie = "sb-test-auth-token=base64-session; path=/";
   auth.getSession.mockImplementation(() => new Promise(() => {}));
   const user = userEvent.setup({ pointerEventsCheck: 0, advanceTimers: vi.advanceTimersByTime });
-  render(<NewMantleForm />);
+  render(<ClassicGameScreen />);
   await waitFor(() => expect(screen.getByRole("textbox")).toBeEnabled());
 
   await user.type(screen.getByRole("textbox"), "사과");

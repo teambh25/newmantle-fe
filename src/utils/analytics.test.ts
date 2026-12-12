@@ -7,6 +7,8 @@ import {
   isFirstNormalHint,
   parseProgressViewSetting,
   parseThemeSetting,
+  parseDarkModeSetting,
+  parseHistoryTableSetting,
   shouldLogPageVisit,
   shouldLogPostGameSubmission,
   shouldLogWordSubmitted,
@@ -176,5 +178,31 @@ describe("사용자 식별", () => {
 
   it("세션은 있지만 사용자가 없으면 → id 없음, logged_in false", () => {
     expect(getAmplitudeIdentity({ user: null })).toEqual({ userId: undefined, loggedIn: false });
+  });
+});
+
+describe("다크 모드 _chosen", () => {
+  it.each([
+    ["없으면", null],
+    ["올바르지 않으면", "true"],
+  ])("저장값이 %s → light, chosen false", (_label, raw) => {
+    expect(parseDarkModeSetting(raw)).toEqual({ value: "light", chosen: false });
+  });
+
+  it.each(["light", "dark"] as const)("저장값이 %s → 그 값, chosen true", (raw) => {
+    expect(parseDarkModeSetting(raw)).toEqual({ value: raw, chosen: true });
+  });
+});
+
+describe("기록 표 접힘 _chosen", () => {
+  it.each([
+    ["없으면", null],
+    ["올바르지 않으면", "true"],
+  ])("저장값이 %s → collapsed, chosen false", (_label, raw) => {
+    expect(parseHistoryTableSetting(raw)).toEqual({ value: "collapsed", chosen: false });
+  });
+
+  it.each(["expanded", "collapsed"] as const)("저장값이 %s → 그 값, chosen true", (raw) => {
+    expect(parseHistoryTableSetting(raw)).toEqual({ value: raw, chosen: true });
   });
 });

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronLeft } from "lucide-react";
+import SubpageHeader from "@/components/SubpageHeader";
+import SubpageContent from "@/components/SubpageContent";
 
 // 이용약관 초안. 무료 웹게임이라 짧게 쓴다. [확인 필요] 항목은 운영자가 확정해야 한다.
 
@@ -43,7 +44,7 @@ const articles: Article[] = [
           href={OPENDICT_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-blue-600 hover:underline"
+          className="text-blue-600 dark:text-blue-400 hover:underline"
         >
           우리말샘
         </a>
@@ -55,7 +56,7 @@ const articles: Article[] = [
           href={CC_LICENSE_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-blue-600 hover:underline"
+          className="text-blue-600 dark:text-blue-400 hover:underline"
         >
           크리에이티브 커먼즈 저작자표시-동일조건변경허락 2.0 대한민국 라이선스
         </a>
@@ -73,37 +74,28 @@ export default function TermsPage() {
   return (
     <div className="flex flex-col min-h-screen font-sans bg-background text-foreground">
       <main className="flex-grow flex flex-col items-center justify-start p-4 sm:p-6 md:p-8">
-        <div className="w-full max-w-2xl flex flex-row items-center mb-8 mt-2 sm:mt-0 gap-2">
-          <Link
-            href="/"
-            aria-label="메인으로"
-            className="-ml-2 w-10 h-10 flex items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 hover:text-blue-600 transition-colors"
-          >
-            <ChevronLeft className="w-6 h-6" />
+        <SubpageHeader title="이용약관" />
+
+        <SubpageContent className="w-full max-w-2xl flex flex-col items-center">
+          <div className="w-full max-w-2xl space-y-8">
+            {articles.map((article) => (
+              <section key={article.title}>
+                <h2 className="text-lg font-semibold text-gray-800 dark:text-zinc-100 mb-2">{article.title}</h2>
+                <div className="space-y-2">
+                  {article.paragraphs.map((paragraph, i) => (
+                    <p key={i} className="text-gray-600 dark:text-zinc-300 leading-relaxed">
+                      {paragraph}
+                    </p>
+                  ))}
+                </div>
+              </section>
+            ))}
+          </div>
+
+          <Link href="/" className="mt-10 mb-16 text-base font-semibold text-blue-600 dark:text-blue-400 hover:underline">
+            게임하러 가기
           </Link>
-          <h1 className="text-xl sm:text-2xl font-bold text-blue-600 leading-none">
-            이용약관
-          </h1>
-        </div>
-
-        <div className="w-full max-w-2xl space-y-8">
-          {articles.map((article) => (
-            <section key={article.title}>
-              <h2 className="text-lg font-semibold text-gray-800 mb-2">{article.title}</h2>
-              <div className="space-y-2">
-                {article.paragraphs.map((paragraph, i) => (
-                  <p key={i} className="text-gray-600 leading-relaxed">
-                    {paragraph}
-                  </p>
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
-
-        <Link href="/" className="mt-10 mb-16 text-base font-semibold text-blue-600 hover:underline">
-          게임하러 가기
-        </Link>
+        </SubpageContent>
       </main>
     </div>
   );

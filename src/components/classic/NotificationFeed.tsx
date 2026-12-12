@@ -1,14 +1,14 @@
 import { notifications } from "@/static/notifications";
 import { getTypeColor, getTypeLabel, sortNotifications } from "@/utils/notifications";
 
-// /notices: 전체 공지 목록, 최신순 (docs/tasks/ui/notices/plan.md 1)
+// /notices: 전체 공지 목록, 최신순 (docs/archive/ui/notices/plan.md 1)
 export default function NotificationFeed() {
   return (
     <div className="space-y-4">
       {sortNotifications(notifications).map((notification) => (
         <article
           key={notification.id}
-          className="border border-gray-200 rounded-lg p-4 bg-white"
+          className="border border-gray-200 dark:border-zinc-700/50 rounded-lg p-4 bg-white dark:bg-card"
         >
           <div className="flex items-center gap-2 mb-2">
             <span
@@ -16,10 +16,10 @@ export default function NotificationFeed() {
             >
               {getTypeLabel(notification.type)}
             </span>
-            <span className="text-sm text-gray-500">{notification.date}</span>
+            <span className="text-sm text-gray-500 dark:text-zinc-300">{notification.date}</span>
           </div>
-          <h2 className="text-base font-semibold text-gray-900 mb-2">{notification.title}</h2>
-          <p className="text-sm text-gray-700 whitespace-pre-line leading-relaxed">
+          <h2 className="text-base font-semibold text-gray-900 dark:text-zinc-200 mb-2">{notification.title}</h2>
+          <p className="text-sm text-gray-700 dark:text-zinc-200 whitespace-pre-line leading-relaxed">
             {notification.content}
           </p>
         </article>

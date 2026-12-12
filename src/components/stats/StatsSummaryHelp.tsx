@@ -17,7 +17,7 @@ export const StatsSummaryHelp: React.FC = () => {
       <Tooltip open={open} onOpenChange={setOpen}>
         <TooltipTrigger
           aria-label="요약 계산 기준"
-          className="text-gray-400 hover:text-gray-600"
+          className="text-gray-400 hover:text-gray-600 dark:text-zinc-400 dark:hover:text-zinc-300"
           onPointerDown={(e) => {
             // Radix가 누르는 순간 닫지 않게 막는다
             e.preventDefault();
@@ -37,7 +37,7 @@ export const StatsSummaryHelp: React.FC = () => {
         <TooltipContent className="max-w-[calc(100vw-2rem)] text-xs font-normal leading-relaxed sm:max-w-none sm:whitespace-nowrap">
           <div>
             <p>평균 추측 횟수와 힌트 사용은 정답을 맞힌 날만 집계해요.</p>
-            <p>성공률은 오늘 진행 중인 게임을 제외해요.</p>
+            <p>정답률은 오늘 진행 중인 게임을 제외해요.</p>
             <p>휴식일은 모든 통계에서 제외해요.</p>
           </div>
         </TooltipContent>

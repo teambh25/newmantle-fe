@@ -73,11 +73,11 @@ function BannerRow({ mark, word, stat, sub }: { mark?: React.ReactNode; word: st
   return (
     <>
       {mark && <span className="inline-flex shrink-0">{mark}</span>}
-      <span className="shrink-0 font-medium text-gray-900">{word}</span>
+      <span className="shrink-0 font-medium text-gray-900 dark:text-zinc-200">{word}</span>
       {(stat || sub) && (
         <span className="inline-flex shrink-0 items-baseline gap-1.5 tabular-nums">
           {stat && <span className="font-semibold">{stat}</span>}
-          {sub && <span className="text-sm text-gray-500">{sub}</span>}
+          {sub && <span className="text-sm text-gray-500 dark:text-zinc-300">{sub}</span>}
         </span>
       )}
     </>
@@ -88,25 +88,25 @@ function BannerRow({ mark, word, stat, sub }: { mark?: React.ReactNode; word: st
 function BannerFailure({ text }: { text: string }) {
   return (
     <span role="alert" className="flex items-center gap-1.5 whitespace-nowrap text-base leading-6">
-      <CircleAlert className={`${icon} text-red-600`} aria-hidden="true" />
-      <span className="font-medium text-red-600">{text}</span>
+      <CircleAlert className={`${icon} text-red-600 dark:text-red-400`} aria-hidden="true" />
+      <span className="font-medium text-red-600 dark:text-red-400">{text}</span>
     </span>
   );
 }
 
 /** 정답 글자 색: 맞힘·초성(사실상 정답)은 맞힘 폭죽·채움과 같은 파랑, 포기는 회색 */
-const ANSWER_TEXT = "text-blue-600";
+const ANSWER_TEXT = "text-blue-600 dark:text-blue-400";
 
-/** 배너 내용 (plan.md 3 표). 아이콘 단어 순위 (유사도), 순위권 밖은 아이콘 단어 점수. 제출 횟수는 카드 왼쪽 위가 맡는다 */
+/** 배너 내용 (plan.md 3 표). 아이콘 단어 순위 (유사도), 순위권 밖은 순위 자리에 "순위 밖". 제출 횟수는 카드 왼쪽 위가 맡는다 */
 function BannerContent({ latest }: { latest: LatestRow }) {
   if (latest.kind === "pending") {
-    return <BannerRow mark={<Loader2 className={`${icon} animate-spin text-gray-400`} aria-hidden="true" />} word={latest.word} />;
+    return <BannerRow mark={<Loader2 className={`${icon} animate-spin text-gray-400 dark:text-zinc-400`} aria-hidden="true" />} word={latest.word} />;
   }
   if (latest.kind === "notice") {
     switch (latest.tone) {
       case "unknown":
         // 단어 목록에 없는 단어: 정상 제출처럼 "단어 + 결과", 아이콘 없이 순위 자리에 회색 글자 (문구는 여기서 고침)
-        return <BannerRow word={latest.word} stat={<span className="text-gray-500">미등록 단어</span>} />;
+        return <BannerRow word={latest.word} stat={<span className="text-gray-500 dark:text-zinc-300">미등록 단어</span>} />;
       case "failed":
         // 어떤 단어인지는 입력창에 남아 있어서 문구만
         return <BannerFailure text={latest.message ?? ""} />;
@@ -124,7 +124,7 @@ function BannerContent({ latest }: { latest: LatestRow }) {
         // "소리 정답"
         return <BannerRow word={latest.word} stat={<span className={ANSWER_TEXT}>정답</span>} />;
       case "givenUp":
-        return <BannerRow word={latest.word} stat={<span className="text-gray-500">정답</span>} />;
+        return <BannerRow word={latest.word} stat={<span className="text-gray-500 dark:text-zinc-300">정답</span>} />;
     }
   }
   const w = latest.word;
@@ -136,16 +136,14 @@ function BannerContent({ latest }: { latest: LatestRow }) {
   ) : w.attempt === -1 ? (
     <Mark label="힌트로 받은 단어"><Lightbulb className={icon} aria-hidden="true" /></Mark>
   ) : null;
-  // 순위권: 순위 + 끝에 작은 유사도. 순위권 밖: 순위 자리에 유사도 점수
-  return w.rank === -1 ? (
-    <BannerRow mark={mark} word={w.word} stat={<span className={tone}>{similarity}점</span>} />
-  ) : (
-    <BannerRow mark={mark} word={w.word} stat={<span className={tone}>{w.rank}위</span>} sub={`(${similarity})`} />
-  );
+  // 순위권 안팎 모두 순위 자리 + 끝에 작은 유사도. 순위권 밖만 점수로 보이면 순위 단어와 모양이 너무 달라서.
+  // "순위 밖"은 굵지 않게: 굵으면 순위 단어보다 더 눈에 띈다
+  const stat = w.rank === -1 ? <span className={`${tone} font-normal`}>순위 밖</span> : <span className={tone}>{w.rank}위</span>;
+  return <BannerRow mark={mark} word={w.word} stat={stat} sub={`(${similarity})`} />;
 }
 
 /**
- * 진행 상황 카드 (docs/tasks/ui/progress-card/plan.md). 방금 입력 칸을 대체한다.
+ * 진행 상황 카드 (docs/archive/ui/progress-card/plan.md). 방금 입력 칸을 대체한다.
  * 위 줄은 배너(이번 항목, 가운데 고정), 아래 줄은 게이지(왼쪽 순위 밖 → 오른쪽 정답 자리). 1단계: 연출 없음
  */
 const ProgressCard: React.FC<ProgressCardProps> = ({ latest, best, end, error = null, attempts, words }) => {
@@ -170,10 +168,10 @@ const ProgressCard: React.FC<ProgressCardProps> = ({ latest, best, end, error = 
   const shown = visibleBubbles(bubbles, width, width > 0 ? measuredBubbleWidth : undefined);
 
   return (
-    <section aria-label="방금 입력" className="relative w-full rounded-lg border border-gray-200 bg-white px-4 pt-2 pb-3">
+    <section aria-label="방금 입력" className="relative w-full px-4 pt-2 pb-3">
       {/* 제출 횟수: 왼쪽 위 작은 회색 글씨. 배경·굵은 글씨 배지는 시선이 먼저 걸려 뺌, 대비는 지킴(gray-500). 파랑은 "가깝다" 뜻이라 안 씀. 힌트·다시 내기에도 그대로 (plan.md 1). 아직 안 냈으면 없음 */}
       {attempts > 0 && (
-        <span aria-label="제출 횟수" className="absolute left-3 top-2 text-xs font-medium leading-5 tabular-nums text-gray-500">
+        <span aria-label="제출 횟수" className="absolute left-3 top-2 text-xs font-medium leading-5 tabular-nums text-gray-500 dark:text-zinc-300">
           {attempts}트
         </span>
       )}
@@ -189,8 +187,8 @@ const ProgressCard: React.FC<ProgressCardProps> = ({ latest, best, end, error = 
             <BannerContent latest={latest} />
           </div>
         ) : (
-          // 처음: 폭죽 컨셉으로 첫 입력을 부른다 (문구는 여기서 고침)
-          <p className="text-xs text-gray-400">정답을 찾아 폭죽을 터뜨려 보세요!</p>
+          // 처음: 첫 입력을 부른다 (문구는 여기서 고침)
+          <p className="text-xs text-gray-400 dark:text-zinc-400">단어를 입력하면 진행도가 올라가요!</p>
         )}
       </div>
 
@@ -202,7 +200,7 @@ const ProgressCard: React.FC<ProgressCardProps> = ({ latest, best, end, error = 
           aria-valuemax={100}
           aria-valuenow={solved ? 100 : Math.round(fill * 1000) / 10}
           aria-valuetext={solved ? "정답" : best === null ? "기록 없음" : `최고 ${best}위`}
-          className="absolute top-1/2 left-0 h-2 -translate-y-1/2 overflow-hidden rounded-full bg-gray-200"
+          className="absolute top-1/2 left-0 h-2 -translate-y-1/2 overflow-hidden rounded-full bg-gray-200 dark:bg-zinc-800"
           style={{ width: pct(BAR_END) }}
         >
           {/* 채움: 최고 순위까지 파랑 한 색 */}
@@ -212,21 +210,21 @@ const ProgressCard: React.FC<ProgressCardProps> = ({ latest, best, end, error = 
             <div
               key={t}
               aria-hidden="true"
-              className="absolute inset-y-0 w-px bg-white"
+              className="absolute inset-y-0 w-px bg-white dark:bg-background"
               style={{ left: pct(trackCellBottom(t) / BAR_END) }}
             />
           ))}
         </div>
-        {/* 방금 단어 자리 핀: ▼ + 바를 관통하는 바늘 (흰 테두리로 파란 채움 위에서도 또렷). 정답·포기는 폭죽(✕) 위 ▼만 */}
+        {/* 방금 단어 자리 핀: ▼ + 바를 관통하는 바늘 (바탕색 테두리로 파란 채움 위에서도 또렷, 다크는 밝은 핀). 정답·포기는 폭죽(✕) 위 ▼만 */}
         {pos !== null && (
           <span aria-hidden="true" className="absolute inset-y-0 -translate-x-1/2" style={{ left: pct(pos) }}>
             <span
-              className={`absolute left-1/2 h-0 w-0 -translate-x-1/2 border-x-[6px] border-t-[8px] border-x-transparent border-t-gray-900 ${
+              className={`absolute left-1/2 h-0 w-0 -translate-x-1/2 border-x-[6px] border-t-[8px] border-x-transparent border-t-gray-900 dark:border-t-zinc-100 ${
                 atEnd ? "-top-3.5" : "-top-1.5"
               }`}
             />
             {!atEnd && (
-              <span className="absolute left-1/2 top-1 h-4 w-0.5 -translate-x-1/2 rounded-full bg-gray-900 shadow-[0_0_0_1px_white]" />
+              <span className="absolute left-1/2 top-1 h-4 w-0.5 -translate-x-1/2 rounded-full bg-gray-900 dark:bg-zinc-100 shadow-[0_0_0_1px_white] dark:shadow-[0_0_0_1px_hsl(var(--background))]" />
             )}
           </span>
         )}
@@ -234,7 +232,7 @@ const ProgressCard: React.FC<ProgressCardProps> = ({ latest, best, end, error = 
         <span
           role="img"
           aria-label={end === "solved" ? "정답" : end === "givenUp" ? "포기" : "정답 자리"}
-          className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 ${end === "solved" ? "text-blue-600" : "text-gray-400"}`}
+          className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 ${end === "solved" ? "text-blue-600 dark:text-blue-400" : "text-gray-400 dark:text-zinc-400"}`}
           style={{ left: pct(TRACK_END_POSITION) }}
         >
           {end === "givenUp" ? <X className="h-5 w-5" aria-hidden="true" /> : <PartyPopper className="h-5 w-5" aria-hidden="true" />}
@@ -242,7 +240,7 @@ const ProgressCard: React.FC<ProgressCardProps> = ({ latest, best, end, error = 
       </div>
 
       {/* 숫자 눈금: 경계 금 아래 */}
-      <div aria-hidden="true" className="relative h-4 text-[10px] leading-4 text-gray-500 tabular-nums">
+      <div aria-hidden="true" className="relative h-4 text-[10px] leading-4 text-gray-500 dark:text-zinc-300 tabular-nums">
         {TICKS.map(({ tier, rank }) => (
           <span key={rank} className="absolute -translate-x-1/2" style={{ left: pct(trackCellBottom(tier)) }}>
             {rank}위
@@ -262,17 +260,17 @@ const ProgressCard: React.FC<ProgressCardProps> = ({ latest, best, end, error = 
               style={{ left: pct(p), transform: `translateX(-${p * 100}%)` }}
             >
               <span
-                className="block whitespace-nowrap rounded border border-gray-300 bg-white px-1.5 text-[11px] leading-4 text-gray-900"
+                className="block whitespace-nowrap rounded border border-gray-300 dark:border-zinc-700 bg-white dark:bg-background px-1.5 text-[11px] leading-4 text-gray-900 dark:text-zinc-200"
               >
                 {b.word}
               </span>
               {/* 꼬리: 회색 세모 위에 흰 세모를 1px 내려 겹쳐, 몸통 윗테두리만 덮고 글자는 안 가림 */}
               <span
-                className="absolute -top-[5px] h-0 w-0 -translate-x-1/2 border-x-[5px] border-b-[5px] border-x-transparent border-b-gray-300"
+                className="absolute -top-[5px] h-0 w-0 -translate-x-1/2 border-x-[5px] border-b-[5px] border-x-transparent border-b-gray-300 dark:border-b-zinc-700"
                 style={{ left: `clamp(7px, ${p * 100}%, calc(100% - 7px))` }}
               />
               <span
-                className="absolute -top-[3px] h-0 w-0 -translate-x-1/2 border-x-[4px] border-b-[4px] border-x-transparent border-b-white"
+                className="absolute -top-[3px] h-0 w-0 -translate-x-1/2 border-x-[4px] border-b-[4px] border-x-transparent border-b-white dark:border-b-background"
                 style={{ left: `clamp(7px, ${p * 100}%, calc(100% - 7px))` }}
               />
             </div>

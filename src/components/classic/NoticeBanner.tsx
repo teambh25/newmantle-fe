@@ -5,25 +5,26 @@ import { notifications } from "@/static/notifications";
 import { useLastSeenNotice } from "@/hooks/useLastSeenNotice";
 import { getBannerLabel, getLatestNotification, isIncident } from "@/utils/notifications";
 
-// 메인: 안 읽은 최신 공지를 페이지 맨 위 가로 띠(announcement bar)로 (docs/tasks/ui/notices/plan.md 2)
+// 메인: 안 읽은 최신 공지를 페이지 맨 위 가로 띠(announcement bar)로 (docs/archive/ui/notices/plan.md 2)
 // 테두리 박스는 입력창과 비슷해 보여서, 옅은 배경의 전체 폭 띠로 구분한다
-// 평소엔 파란 띠 + 진한 라벨, 장애 공지만 빨간 띠 (docs/tasks/ui/notices/plan.md 7)
+// 평소엔 파란 띠 + 진한 라벨, 장애 공지만 빨간 띠 (docs/archive/ui/notices/plan.md 7)
+// 다크에서 짙은 색(950)을 넓게 깔면 탁해져서, 밝은 색(500)을 옅게 깐다
 const STYLES = {
   normal: {
-    bar: "bg-blue-50 border-blue-100",
-    link: "text-gray-700 hover:text-blue-700",
-    label: "text-gray-900",
-    divider: "bg-blue-200",
+    bar: "bg-blue-50 dark:bg-blue-500/10 border-blue-100 dark:border-blue-500/25",
+    link: "text-gray-700 dark:text-zinc-200 hover:text-blue-700 dark:hover:text-blue-300",
+    label: "text-gray-900 dark:text-zinc-200",
+    divider: "bg-blue-200 dark:bg-blue-500/35",
     icon: "text-blue-400",
-    close: "text-blue-400 hover:text-blue-700 hover:bg-blue-100",
+    close: "text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-500/15",
   },
   incident: {
-    bar: "bg-red-50 border-red-100",
-    link: "text-red-900 hover:text-red-700",
-    label: "text-red-700",
-    divider: "bg-red-200",
+    bar: "bg-red-50 dark:bg-red-500/10 border-red-100 dark:border-red-500/25",
+    link: "text-red-900 dark:text-zinc-100 hover:text-red-700 dark:hover:text-red-300",
+    label: "text-red-700 dark:text-red-300",
+    divider: "bg-red-200 dark:bg-red-500/35",
     icon: "text-red-400",
-    close: "text-red-400 hover:text-red-700 hover:bg-red-100",
+    close: "text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-100 dark:hover:bg-red-500/15",
   },
 };
 

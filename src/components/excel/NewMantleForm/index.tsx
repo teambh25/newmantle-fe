@@ -2,22 +2,20 @@
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import WordTable, { SELECTED_HEADER } from "./WordTable";
-import { bestSimilarity, selectedCell } from "@/utils/excelSheet";
+import { selectedCell, zoomPercent } from "@/utils/excelSheet";
 import { GameForm } from "./GameForm";
 import { GameResult, resultRowCount } from "./GameResult";
 import { FeedbackRow } from "./FeedbackRow";
 import { RankChart } from "./RankChart";
 import { ResultTabs, type SlotView } from "./ResultTabs";
 import { TopBar } from "./TopBar";
-import ProgressViewToggle from "./ProgressViewToggle";
-import ProgressViewTooltip from "@/components/ProgressViewTooltip";
-import { useProgressView } from "@/hooks/useProgressView";
-import type { ExcelProgressView } from "@/utils/progressView";
+import type { useProgressView } from "@/hooks/useProgressView";
 import { REQUEST_ERROR_MESSAGES, useGameScreen } from "@/hooks/useGameScreen";
 import { useShareLink } from "@/hooks/useShareLink";
 import { useGameDate } from "@/hooks/useGameDate";
 import { excelFileName } from "@/utils/date";
 import HintButton from "../HintButton";
+import { focusGameInput } from "@/utils/gameFocus";
 import GiveUpButton from "../GiveUpButton";
 import SessionStallDialog from "@/components/SessionStallDialog";
 
@@ -25,21 +23,19 @@ import SessionStallDialog from "@/components/SessionStallDialog";
 const SHEET_FILLER_ROWS = 30;
 
 interface NewMantleFormProps {
-  /** 보기 방식 말풍선 (docs/specs/progress-view-toggle Dec-27~40). 순서는 메인이 정한다 */
-  showProgressViewTooltip?: boolean;
-  onProgressViewTooltipDone?: () => void;
+  /** 방금 입력 자리 모양(순위 그래프 / 상단바). 설정 패널에서 고르므로 메인이 갖고 있다 */
+  progressView: Pick<ReturnType<typeof useProgressView<"excel">>, "view" | "ready">;
 }
 
 // excel 게임 화면. 게임 동작은 classic과 같은 훅(useGameScreen)을 쓰고, 시트 행으로 그린다 (docs/specs/excel-ui)
-export default function NewMantleForm({ showProgressViewTooltip = false, onProgressViewTooltipDone }: NewMantleFormProps = {}) {
+export default function NewMantleForm({ progressView: { view: progressView, ready: viewReady } }: NewMantleFormProps) {
   const gameDate = useGameDate();
   // 결과 블록 아래 피드백 행. 보낸 뒤에도 접지 않는다 (Dec-5)
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   // 끝난 뒤 결과 자리에 결과와 그래프 중 무엇을 보일지. 끝나는 순간·다시 들어왔을 때는 결과 (Dec-53)
   const [view, setView] = useState<SlotView>("result");
   const [mounted, setMounted] = useState(false);
-  // 방금 입력 자리: 순위 그래프 / 상단바. 저장값을 읽기 전에는 둘 다 그리지 않는다 (docs/specs/progress-view-toggle Dec-15, Dec-19, Dec-23)
-  const { view: progressView, setView: setProgressView, ready: viewReady } = useProgressView("excel");
+  // 방금 입력 자리: 순위 그래프 / 상단바. 저장값을 읽기 전에는 둘 다 그리지 않는다
   const barMode = progressView === "bar";
   const {
     game: gameLogic,
@@ -66,13 +62,10 @@ export default function NewMantleForm({ showProgressViewTooltip = false, onProgr
     setView(next);
     if (next === "chart") setFeedbackOpen(false);
   };
-  // 스위치를 켜면 끝난 뒤 탭이 생기고 결과부터 보인다 (Dec-20)
-  const changeProgressView = (next: ExcelProgressView) => {
-    if (next === "chart") setView("result");
-    setProgressView(next);
-    // 스위치를 누르면 보기 방식 말풍선도 끝난다 (progress-view-toggle Dec-31)
-    onProgressViewTooltipDone?.();
-  };
+  // 그래프로 바꾸면 끝난 뒤 탭이 생기고 결과부터 보인다
+  useEffect(() => {
+    if (progressView === "chart") setView("result");
+  }, [progressView]);
 
   // 행 번호: 결과 자리(진행 중엔 그래프, 끝나면 결과·그래프 전환) → 피드백 → 친구 비교 → 표 머리 → (상단바) → 기록.
   // classic처럼 입력줄 바로 아래 그래프, 그 아래 표 (Dec-53, Dec-57)
@@ -97,7 +90,7 @@ export default function NewMantleForm({ showProgressViewTooltip = false, onProgr
       : selected?.in === "history"
         ? `B${historyStart + selected.index}`
         : "A1";
-  const bestSim = bestSimilarity(gameLogic.submittedWords);
+  const zoom = zoomPercent(gameLogic.submittedWords);
 
   return (
     <>
@@ -111,9 +104,17 @@ export default function NewMantleForm({ showProgressViewTooltip = false, onProgr
         <div className="excel-col-header border-b border-[#d4d4d4] border-r-0">D</div>
       </div>
 
-      {/* 상태 표시줄 최고 유사도 (Dec-80) */}
-      {mounted && bestSim !== null && document.getElementById("excel-best-similarity") &&
-        createPortal(`최고 유사도 ${bestSim.toFixed(2)}`, document.getElementById("excel-best-similarity")!)}
+      {/* 상태 표시줄 확대 비율: 최고 유사도 (Dec-88) */}
+      {mounted && document.getElementById("excel-zoom-value") &&
+        createPortal(`${zoom}%`, document.getElementById("excel-zoom-value")!)}
+      {mounted && document.getElementById("excel-zoom-track") &&
+        createPortal(
+          <div
+            className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-[3px] h-2.5 bg-white"
+            style={{ left: `${zoom}%` }}
+          />,
+          document.getElementById("excel-zoom-track")!,
+        )}
 
       {/* 상태 표시줄 정보 칸: 끝나면 다음 퀴즈 안내 (Dec-75, Dec-79) */}
       {mounted && result.over && document.getElementById("excel-status-message") &&
@@ -163,7 +164,11 @@ export default function NewMantleForm({ showProgressViewTooltip = false, onProgr
           cellAddress={cellAddress}
           hintButton={
             <HintButton
-              onHintRequest={startRequest(gameLogic.requestHint)}
+              onHintRequest={() => {
+                // 누르는 동작 안에서 입력창에 커서: 모바일 키보드가 올라와 바로 이어서 입력한다
+                focusGameInput();
+                startRequest(gameLogic.requestHint)();
+              }}
               disabled={
                 gameLogic.hintDisabled ||
                 gameLogic.gameCompleted ||
@@ -183,6 +188,7 @@ export default function NewMantleForm({ showProgressViewTooltip = false, onProgr
               onInitialConsonantHint={startRequest(gameLogic.requestInitialConsonantHint)}
               initialConsonantHintUsed={gameLogic.initialConsonantHintUsed}
               fileName={excelFileName(gameDate)}
+              onReturnToGame={focusGameInput}
             />
           }
         />,
@@ -192,17 +198,7 @@ export default function NewMantleForm({ showProgressViewTooltip = false, onProgr
       {/* 표 머리 */}
       <div className="excel-row bg-[#f3f2f1] text-[#444] font-bold text-sm text-center border-b border-[#d4d4d4]">
         <div className="sheet-cell-header">{headerRow}</div>
-        {/* 시도 칸: 그래프 스위치 (Dec-18) */}
-        <div className="excel-cell justify-center px-1">
-          {viewReady && (
-            <span className="relative inline-flex">
-              <ProgressViewToggle view={progressView} onChange={changeProgressView} />
-              {showProgressViewTooltip && onProgressViewTooltipDone && (
-                <ProgressViewTooltip variant="excel" onDismiss={onProgressViewTooltipDone} />
-              )}
-            </span>
-          )}
-        </div>
+        <div className="excel-cell justify-center">시도</div>
         <div className="excel-cell justify-center">단어</div>
         <div className="excel-cell justify-center">순위</div>
         <div className="excel-cell justify-center border-r-0">유사도</div>

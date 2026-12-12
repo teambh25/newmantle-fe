@@ -1,6 +1,7 @@
 import { createClient } from '@/utils/supabase/client';
 import { ensureGuestId } from '@/utils/guestId';
-import { askOnSessionStall, getTempGuestId, hasStoredSession, SESSION_WAIT_MS, settlesWithin, stallAnswerCount } from '@/utils/sessionCheck';
+import { hasAuthCookie } from '@/utils/authHint';
+import { askOnSessionStall, getTempGuestId, SESSION_WAIT_MS, settlesWithin, stallAnswerCount } from '@/utils/sessionCheck';
 
 function headerFor(session: { access_token?: string } | null): Record<string, string> {
   if (session?.access_token) {
@@ -32,7 +33,7 @@ async function getGameAuthHeader(): Promise<Record<string, string>> {
     if (tempGuestId) return { 'X-Guest-Id': tempGuestId };
     const answered = stallAnswerCount();
     const check = createClient().auth.getSession();
-    if (await settlesWithin(check, SESSION_WAIT_MS) || !hasStoredSession()) {
+    if (await settlesWithin(check, SESSION_WAIT_MS) || !hasAuthCookie(document.cookie)) {
       return headerFor((await check).data.session);
     }
     if (!navigator.onLine) throw new Error("Request timeout");

@@ -38,6 +38,14 @@ describe("진행 상황 카드", () => {
     expect(endIcon(END_PLAYING)).toBeInTheDocument();
   });
 
+  it("카드 모드, 단어 없음 → 카드는 있고 기록 표는 없다. 단어를 하나 내면 기록 표가 생긴다", async () => {
+    const { user } = await setup();
+    expect(latestCard()).toBeInTheDocument();
+    expect(historyTable()).not.toBeInTheDocument();
+    await submitWord(user, "사과", 500);
+    expect(rowsOf(historyTable())).toHaveLength(1);
+  });
+
   it("500위 제출 → 배너에 단어·500위, 제출 횟수 1, 미터 > 0, 기록 표에도 그 단어", async () => {
     const { user } = await setup();
     await submitWord(user, "사과", 500);

@@ -7,7 +7,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { useGameState, type GameRequestKind } from "@/hooks/useGameState";
 import { buildBoard, type SubmitNotice } from "@/utils/board";
 
-/** 요청 실패 안내. 짧게, 어떤 기능이 실패했는지만 (docs/tasks/ui/progress-card/plan.md 3) */
+/** 요청 실패 안내. 짧게, 어떤 기능이 실패했는지만 (docs/archive/ui/progress-card/plan.md 3) */
 export const REQUEST_ERROR_MESSAGES: Record<GameRequestKind | "submit", string> = {
   submit: "단어 제출 실패",
   hint: "힌트 실패",
@@ -22,7 +22,7 @@ const PENDING_DELAY_MS = 300;
 /** view: classic 방금 입력 자리 모양 (docs/specs/progress-view-toggle Dec-7). excel은 카드 계산 그대로 */
 export function useGameScreen(gameDate: string, theme: "classic" | "excel", view: "card" | "bar" = "card") {
   const { toast } = useToast();
-  // 힌트·초성 힌트·포기 실패 안내. 토스트 대신 화면 안에 띄운다 (docs/tasks/ui/input/plan.md 3)
+  // 힌트·초성 힌트·포기 실패 안내. 토스트 대신 화면 안에 띄운다 (docs/archive/ui/input/plan.md 3)
   const [requestError, setRequestError] = useState<string | null>(null);
   // 연속 실패 수. 무엇이든 성공(목록 맨 위가 바뀜, 제출 응답)하면 0으로. 연속이면 서버 문제로 보고 토스트
   const failuresRef = useRef(0);
@@ -40,9 +40,9 @@ export function useGameScreen(gameDate: string, theme: "classic" | "excel", view
   });
 
   const [pendingWord, setPendingWord] = useState<string | null>(null);
-  // 없는 단어·제출 실패를 목록 맨 위에 잠깐 보여 준다. 저장하지 않는다 (docs/tasks/ui/input/plan.md 3)
+  // 없는 단어·제출 실패를 목록 맨 위에 잠깐 보여 준다. 저장하지 않는다 (docs/archive/ui/input/plan.md 3)
   const [submitNotice, setSubmitNotice] = useState<Omit<SubmitNotice, "message"> | null>(null);
-  // 방금 다시 낸 이미 제출한 단어. 맨 위 줄이 이 단어일 때만 반복 아이콘 (docs/tasks/ui/input/plan.md 3)
+  // 방금 다시 낸 이미 제출한 단어. 맨 위 줄이 이 단어일 때만 반복 아이콘 (docs/archive/ui/input/plan.md 3)
   const [repeatedWord, setRepeatedWord] = useState<string | null>(null);
 
   /** 단어 제출. 결과는 useGameState의 제출 결과 그대로 돌려준다 */
@@ -105,7 +105,7 @@ export function useGameScreen(gameDate: string, theme: "classic" | "excel", view
     consonantInHistory: theme === "excel",
   });
 
-  // 결과 정보: 시도 횟수와 제출 기록에 저장된 정답 정보 (docs/tasks/ui/result-box/plan.md 요구사항 6)
+  // 결과 정보: 시도 횟수와 제출 기록에 저장된 정답 정보 (docs/archive/ui/result-box/plan.md 요구사항 6)
   const result = {
     over: game.gameCompleted || game.givenUp,
     givenUp: game.givenUp,

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { fetchStatsOverview } from "@/utils/api";
 import { statsChangedMarker } from "@/utils/statsCache";
 import { getKSTDateString } from "@/utils/date";
@@ -12,21 +12,24 @@ import { useQuery } from "@tanstack/react-query";
 import { StatsSummaryHelp } from "@/components/stats/StatsSummaryHelp";
 import { StatsSummaryCards } from "@/components/stats/StatsSummaryCards";
 import { StatsCalendar } from "@/components/stats/StatsCalendar";
-import { motion } from "framer-motion";
-import { Button } from "@/components/ui/button";
-import { ChevronLeft, BarChart3 } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { BarChart3 } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
-import AuthButton from "@/components/AuthButton";
 import { markStatsTooltipDismissed } from "@/components/StatsLink";
-import { SettingsButton } from "@/components/SettingsButton";
-import { useUITheme } from "@/hooks/useUITheme";
+import SubpageHeader from "@/components/SubpageHeader";
+import SubpageContent from "@/components/SubpageContent";
+import { ChoiceGroup, type ChoiceOption } from "@/components/ChoiceGroup";
+
+// 정답인 날만 보기. 꺼짐 대신 두 칸으로 두어 지금 무엇을 보는지 늘 글자로 보이게 한다
+const CALENDAR_VIEW_OPTIONS: ChoiceOption<"all" | "answers">[] = [
+  { value: "all", label: "전체" },
+  { value: "answers", label: "정답" },
+];
 
 export default function StatsPage() {
-  const router = useRouter();
-  const { theme, setTheme } = useUITheme();
+  // 저장하지 않는다. 열 때마다 시도도 함께 보이는 기본 화면으로 시작한다
+  const [answersOnly, setAnswersOnly] = useState(false);
 
-  // 통계 페이지를 한 번 봤으면 메인의 통계 안내 말풍선은 더 띄우지 않는다 (docs/tasks/ui/header/plan.md 4)
+  // 통계 페이지를 한 번 봤으면 메인의 통계 안내 말풍선은 더 띄우지 않는다 (docs/archive/ui/header/plan.md 4)
   useEffect(() => {
     markStatsTooltipDismissed();
   }, []);
@@ -70,34 +73,14 @@ export default function StatsPage() {
   });
 
   const isLoading = sessionLoading || overviewLoading;
-  const error = !sessionLoading && !userId ? "로그인이 필요합니다." : queryError ? (queryError as Error).message : null;
+  const needsLogin = !sessionLoading && !userId;
+  const error = needsLogin ? "로그인이 필요합니다." : queryError ? (queryError as Error).message : null;
 
   return (
     <div className="flex flex-col min-h-screen font-sans bg-background text-foreground">
       <main className="flex-grow flex flex-col items-center justify-start p-4 sm:p-6 md:p-8">
         
-        {/* Header */}
-        <motion.div 
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="w-full max-w-2xl flex flex-row items-center justify-between mb-6 mt-2 sm:mt-0"
-        >
-          <div className="flex items-center gap-2 sm:gap-4">
-            <Button variant="ghost" size="icon" onClick={() => router.back()} className="-ml-2 sm:-ml-4">
-              <ChevronLeft className="w-6 h-6" />
-            </Button>
-            <div className="flex items-center gap-2 relative top-[2px]">
-              <BarChart3 className="w-6 h-6 sm:w-7 sm:h-7 text-blue-600" />
-              <h1 className="text-xl sm:text-2xl font-bold text-blue-600 leading-none pb-0.5">
-                개인 통계
-              </h1>
-            </div>
-          </div>
-          <div className="flex items-center shrink-0 space-x-2 sm:space-x-4">
-            <AuthButton />
-            <SettingsButton theme={theme} onThemeChange={setTheme} variant="classic" />
-          </div>
-        </motion.div>
+        <SubpageHeader title="개인 통계" icon={<BarChart3 className="w-7 h-7" />} current="stats" />
 
         <div className="w-full max-w-2xl space-y-8 flex-grow flex flex-col pb-16">
           {isLoading ? (
@@ -105,13 +88,20 @@ export default function StatsPage() {
               <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
             </div>
           ) : error ? (
-            <div className="bg-destructive/15 text-destructive p-4 rounded-md text-center">
+            // 게스트는 오류가 아니라 안내라서 회색, 조회 실패만 빨간색
+            <div
+              className={`w-full max-w-sm mx-auto p-4 rounded-md text-center border ${
+                needsLogin
+                  ? "bg-gray-50 text-gray-700 border-gray-200 dark:bg-zinc-800/60 dark:text-zinc-200 dark:border-zinc-700"
+                  : "bg-red-50 text-red-700 border-red-100 dark:bg-red-950/40 dark:text-red-300 dark:border-red-900"
+              }`}
+            >
               {error}
             </div>
           ) : overview ? (
-            <div className="space-y-10">
+            <SubpageContent className="space-y-10">
               <section className="space-y-4">
-                <h2 className="flex items-center gap-1.5 text-lg sm:text-xl font-bold text-gray-800 border-b pb-2">
+                <h2 className="flex items-center gap-1.5 text-lg sm:text-xl font-bold text-gray-800 dark:text-zinc-100 border-b pb-2">
                   요약
                   <StatsSummaryHelp />
                 </h2>
@@ -119,10 +109,18 @@ export default function StatsPage() {
               </section>
               
               <section className="space-y-4">
-                <h2 className="text-lg sm:text-xl font-bold text-gray-800 border-b pb-2">최근 활동 기록</h2>
-                <StatsCalendar calendar={overview.calendar} range={range} />
+                <div className="flex items-center justify-between gap-3 border-b pb-2">
+                  <h2 className="text-lg sm:text-xl font-bold text-gray-800 dark:text-zinc-100">최근 활동 기록</h2>
+                  <ChoiceGroup
+                    label="캘린더 보기"
+                    value={answersOnly ? "answers" : "all"}
+                    options={CALENDAR_VIEW_OPTIONS}
+                    onChange={(v) => setAnswersOnly(v === "answers")}
+                  />
+                </div>
+                <StatsCalendar calendar={overview.calendar} range={range} answersOnly={answersOnly} />
               </section>
-            </div>
+            </SubpageContent>
           ) : null}
         </div>
       </main>

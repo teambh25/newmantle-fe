@@ -1,4 +1,4 @@
-// 로직 레벨: 진행 상황 카드 지난 기록 말풍선 (docs/tasks/ui/progress-card/plan.md)
+// 로직 레벨: 진행 상황 카드 지난 기록 말풍선 (docs/archive/ui/progress-card/plan.md)
 import { describe, expect, it } from "vitest";
 import type { SubmittedWord } from "@/utils/api";
 import { recordBubbles, visibleBubbles, type RecordBubble } from "@/utils/progressMarks";

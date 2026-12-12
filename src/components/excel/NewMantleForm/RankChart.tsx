@@ -9,6 +9,7 @@ import { rankStyle } from "./WordTable";
 // classic 진행 상황 카드의 excel 버전: 엑셀 꺾은선 차트 (docs/specs/excel-ui Dec-46~Dec-52)
 // 제목 = 방금 입력(classic 배너와 같은 규칙), 점 = 최고 기록을 깬 단어, 가로 간격은 고르게, 세로는 classic 게이지 눈금
 
+const EMPTY_HINT = "단어를 입력하면 순위 그래프가 그려져요";
 const GREEN = "#217346";
 const GRAY = "#9ca3af";
 const GRID = "#d9d9d9";
@@ -90,14 +91,9 @@ function TitleContent({ latest }: { latest: LatestRow }) {
     <>
       {mark}
       <span className="truncate">{w.word}</span>
-      {w.rank === -1 ? (
-        <span className={`shrink-0 ${rankStyle(-1)}`}>{formatSimilarity(w.similarity)}점</span>
-      ) : (
-        <>
-          <span className={`shrink-0 ${rankStyle(w.rank)}`}>{w.rank}위</span>
-          <span className="shrink-0 text-sm font-normal text-gray-500">({formatSimilarity(w.similarity)})</span>
-        </>
-      )}
+      {/* "순위 밖"은 굵지 않게: 굵은 제목 안에서 순위 단어보다 더 눈에 띄지 않도록 */}
+      <span className={`shrink-0 ${rankStyle(w.rank)} ${w.rank === -1 ? "font-normal" : ""}`}>{w.rank === -1 ? "순위 밖" : `${w.rank}위`}</span>
+      <span className="shrink-0 text-sm font-normal text-gray-500">({formatSimilarity(w.similarity)})</span>
     </>
   );
 }
@@ -149,6 +145,8 @@ export function RankChart({ rowNumber, latest, error, words, end }: RankChartPro
   // 점이 없으면 999위 선 하나만 세로 가운데에 (Dec-64)
   const yAt = (level: number) =>
     points.length === 0 ? PAD.top + plotH / 2 : PAD.top + (1 - level / top) * plotH;
+  // 아무 단어도 내기 전에는 눈금 없이 안내만 가운데에. 내고 나서 순위권 점이 없으면 999위 선 (Dec-64)
+  const noWords = words.length === 0;
   const placed = points.map((p, i) => ({ ...p, x: xAt(i), y: yAt(p.level), r: p.kind === "record" ? POINT_R : ANSWER_R }));
 
   // 단어는 점 위 가운데, 그래프 밖으로 나가지 않게 양 끝을 붙인다
@@ -189,8 +187,15 @@ export function RankChart({ rowNumber, latest, error, words, end }: RankChartPro
       <div className="sheet-cell-header">{rowNumber}</div>
       <div className="col-span-4 p-2 sm:p-3 bg-white border-r-0">
         {/* 시트 위에 놓인 엑셀 차트 개체처럼: 옅은 테두리 상자 */}
-        <figure className="border border-[#d4d4d4] bg-white px-2 pt-2 pb-1 shadow-sm">
-          <figcaption className="flex items-center gap-2 px-1 py-1 text-base sm:text-lg font-semibold">
+        <figure className="relative border border-[#d4d4d4] bg-white px-2 pt-2 pb-1 shadow-sm">
+          {/* 아무 단어도 내기 전: 비어 있는 제목 자리까지 친 상자 한가운데에 안내 (Dec-64) */}
+          {noWords && (
+            <p aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-gray-400">
+              {EMPTY_HINT}
+            </p>
+          )}
+          {/* 제목 높이를 고정해 첫 단어를 내도 그래프가 밀리지 않게 */}
+          <figcaption className="flex min-h-9 items-center gap-2 px-1 py-1 text-base sm:text-lg font-semibold">
             <div className="flex min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap">
               {error ? (
                 <Failure text={error} />
@@ -199,7 +204,8 @@ export function RankChart({ rowNumber, latest, error, words, end }: RankChartPro
                   <TitleContent latest={latest} />
                 </div>
               ) : (
-                <p className="text-sm font-normal text-gray-400">단어를 입력하면 순위 그래프가 그려져요</p>
+                // 안내는 그래프 가운데에 보인다(아래 svg). 제목 자리에는 읽어 주는 글자만
+                noWords && <p className="sr-only">{EMPTY_HINT}</p>
               )}
             </div>
           </figcaption>
@@ -207,7 +213,7 @@ export function RankChart({ rowNumber, latest, error, words, end }: RankChartPro
           <div ref={boxRef} className="w-full">
             <svg role="img" aria-label="순위 그래프" width={w} height={HEIGHT} className="block">
               {/* 주 눈금선: 흰 배경에 옅은 회색 가로 실선, 왼쪽에 작은 회색 숫자 (Dec-49) */}
-              {chartTicks(points).map((t) => {
+              {(noWords ? [] : chartTicks(points)).map((t) => {
                 const y = yAt(t.level);
                 return (
                   <g key={t.rank}>

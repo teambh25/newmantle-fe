@@ -11,8 +11,9 @@ import { SubmittedWord } from "@/utils/api";
 import { Lightbulb } from "lucide-react";
 import { getRankTier } from "@/utils/rankTier";
 import { TIER_TEXT } from "./tierColors";
+import { HISTORY_TABLE_ID, onHistoryKeyDown } from "@/utils/gameFocus";
 
-/** 기록 표에 기본으로 보이는 줄 수. 넘으면 "더보기" (docs/tasks/ui/word-list/plan.md 5) */
+/** 기록 표를 접었을 때 보이는 줄 수. 넘으면 "접기"·"더보기" 버튼이 생긴다 */
 export const VISIBLE_HISTORY_COUNT = 7;
 
 // 두 표의 칸 폭을 맞춘다 (table-fixed는 첫 줄 폭을 따름)
@@ -58,29 +59,31 @@ interface WordTableProps {
   showAll: boolean;
   /** 상단바 모드: 상단바 바로 밑에 붙고 머리줄은 상단바 것을 같이 쓴다 (docs/specs/progress-view-toggle Dec-1) */
   underTopBar?: boolean;
-  /** 머리줄 # 칸에 둘 게이지 스위치 (카드 모드, docs/specs/progress-view-toggle Dec-12) */
-  gaugeSwitch?: React.ReactNode;
 }
 
 /**
- * 기록 표 (docs/tasks/ui/word-list/plan.md 1). 방금 항목은 진행 상황 카드가 따로 보여 주고, 표는 낸 단어 전체를 순위순으로.
- * 머리줄은 표 맨 위. 카드 모드는 # 칸의 게이지 스위치 때문에 기록이 없어도 머리줄을 보여 준다 (Dec-12).
- * 상단바 모드는 머리줄을 상단바가 맡아서 기록이 없으면 표 없음
+ * 기록 표 (docs/archive/ui/word-list/plan.md 1). 방금 항목은 진행 상황 카드가 따로 보여 주고, 표는 낸 단어 전체를 순위순으로.
+ * 머리줄은 표 맨 위. 기록이 없으면 표를 그리지 않는다: 입력 전에는 고른 보기 방식(카드 / 상단바)만 보이게
  */
-const WordTable: React.FC<WordTableProps> = ({ history, showAll, underTopBar = false, gaugeSwitch }) => {
+const WordTable: React.FC<WordTableProps> = ({ history, showAll, underTopBar = false }) => {
   const displayed = showAll ? history : history.slice(0, VISIBLE_HISTORY_COUNT);
-  if (displayed.length === 0 && underTopBar) return null;
+  if (displayed.length === 0) return null;
   return (
     <div className={underTopBar ? "" : "mt-3"}>
-      {/* 머리줄 스위치 위로 뜨는 보기 방식 말풍선이 잘리지 않게 (docs/specs/progress-view-toggle Dec-35). 고정 폭 표라 가로 스크롤은 없다 */}
-      <Table className="table-fixed" aria-label="기록" containerClassName={gaugeSwitch ? "overflow-visible" : undefined}>
+      {/* 입력창에서 Tab으로 오는 자리. Tab·Shift+Tab 모두 입력창으로 돌아간다.
+          키보드로 왔을 때만 얇은 안쪽 테두리로 표에 와 있음을 보인다 (감싸는 div가 overflow-auto라 바깥 테두리는 잘린다) */}
+      <Table
+        className="table-fixed outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-gray-900 dark:focus-visible:ring-zinc-100"
+        aria-label="기록"
+        id={HISTORY_TABLE_ID}
+        tabIndex={0}
+        onKeyDown={onHistoryKeyDown}
+      >
         {/* 상단바 모드는 상단바 머리줄을 같이 쓴다 */}
         {!underTopBar && (
           <TableHeader>
             <TableRow>
-              <TableHead className={`text-center px-1 ${NUM_W}`}>
-                {gaugeSwitch ? <span className="inline-flex justify-center w-full">{gaugeSwitch}</span> : "#"}
-              </TableHead>
+              <TableHead className={`text-center px-1 ${NUM_W}`}>#</TableHead>
               <TableHead className="text-center">단어</TableHead>
               <TableHead className={`text-center px-1 ${STAT_W}`}>순위</TableHead>
               <TableHead className={`text-center px-1 ${STAT_W}`}>유사도</TableHead>

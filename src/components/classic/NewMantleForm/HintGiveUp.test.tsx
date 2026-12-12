@@ -311,3 +311,30 @@ describe("공통 / 예외", () => {
     expect(giveUpButton()).toBeDisabled();
   });
 });
+
+describe("힌트·포기 뒤 입력창 포커스", () => {
+  it("입력창에 커서가 없는 상태 → 힌트 버튼 → 힌트를 받은 뒤 커서가 입력창에 있다", async () => {
+    const { user } = await setup();
+    expect(input()).not.toHaveFocus();
+    await user.click(hintButton());
+    await waitFor(() => expect(gameServer.count("hint")).toBe(1));
+    await waitFor(() => expect(hintButton()).toBeEnabled());
+    expect(input()).toHaveFocus();
+  });
+
+  it("포기 확인 창 → 계속 플레이 → 창이 닫히고 커서가 입력창에 있다", async () => {
+    const { user } = await setup();
+    await openGiveUpDialog(user);
+    await user.click(dialogOptions().continue!);
+    await waitFor(() => expect(dialog()).not.toBeInTheDocument());
+    expect(input()).toHaveFocus();
+  });
+
+  it("포기 확인 창 → ESC로 닫음 → 커서가 입력창에 있다", async () => {
+    const { user } = await setup();
+    await openGiveUpDialog(user);
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(dialog()).not.toBeInTheDocument());
+    expect(input()).toHaveFocus();
+  });
+});

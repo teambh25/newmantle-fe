@@ -1,4 +1,4 @@
-// 순위 → 위치 계산 (docs/tasks/ui/word-list/rank-track.md 4-1). 진행 상황 카드 게이지·말풍선이 쓴다.
+// 순위 → 위치 계산 (docs/archive/ui/word-list/rank-track.md 4-1). 진행 상황 카드 게이지·말풍선이 쓴다.
 // 세로 순위 트랙 컴포넌트와 갱신 표시·끝점·글자 숨김 계산은 코드에서 뺐다 (2026-11-16, 커밋 616c490에 있음)
 import { getRankTier, getTierRange, type RankTier } from "@/utils/rankTier";
 

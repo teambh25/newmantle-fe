@@ -50,8 +50,11 @@ it("세션 쿠키가 없는 게스트 → 로그인 버튼이 보인다", async 
   localStorage.setItem("newmantle_rule_modal_seen", "1");
   localStorage.setItem(PROGRESS_VIEW_TOOLTIP_DONE_KEY.classic, "1");
   render(<Home />);
+  // 로그인 확인 전 자리의 버튼이 확인 뒤 버튼으로 바뀌므로, 확인이 끝난 뒤 본다
+  await waitFor(() => expect(auth.getUser).toHaveBeenCalled());
+  await act(() => new Promise((r) => setTimeout(r, 0)));
 
-  expect(await screen.findByRole("link", { name: "로그인" })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "로그인" })).toBeInTheDocument();
 });
 
 it("세션이 저장된 회원, 로그인 확인이 멈춤 → 단어 제출 후 기록 없이 플레이 → 맨 위에 임시 게스트 띠가 보이고 단어가 게스트로 간다. 로그인이 돌아오면 새로고침 안내 띠로 바뀐다", async () => {

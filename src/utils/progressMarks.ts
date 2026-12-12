@@ -1,4 +1,4 @@
-// 진행 상황 카드: 바 아래 지난 기록 말풍선 (docs/tasks/ui/progress-card/plan.md 2)
+// 진행 상황 카드: 바 아래 지난 기록 말풍선 (docs/archive/ui/progress-card/plan.md 2)
 import type { SubmittedWord } from "@/utils/api";
 import { trackPosition } from "@/utils/rankTrack";
 

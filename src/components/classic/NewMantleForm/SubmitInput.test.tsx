@@ -1,8 +1,7 @@
 // 화면 레벨: 단어 제출, 없는 단어 임시 줄, 이미 낸 단어, 요청 실패 알림
 // 게임 서버·Amplitude·축하 효과·Supabase만 mock하고 화면은 실제 컴포넌트를 렌더링한다. 도구는 src/test/formHarness.tsx
 import { describe, expect, it } from "vitest";
-import { act, render, renderHook, screen, waitFor, within } from "@testing-library/react";
-import NewMantleForm from "./index";
+import { act, fireEvent, render, renderHook, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Toaster } from "@/components/ui/toaster";
 import { useToast } from "@/components/ui/use-toast";
@@ -22,6 +21,7 @@ import {
   firstRowText,
   rowsWith,
   storedWords,
+  ClassicGameScreen,
 } from "@/test/formHarness";
 
 describe("엔터 제출", () => {
@@ -114,7 +114,7 @@ describe("없는 단어", () => {
 
 });
 
-// 이미 제출한 단어 (docs/tasks/ui/input/plan.md 3)
+// 이미 제출한 단어 (docs/archive/ui/input/plan.md 3)
 describe("이미 제출한 단어", () => {
   async function resubmit(user: User, word: string) {
     await user.type(input(), word);
@@ -133,7 +133,7 @@ describe("이미 제출한 단어", () => {
 
 });
 
-// 요청 실패 안내 (안내 자리는 docs/tasks/ui/progress-card/plan.md 3)
+// 요청 실패 안내 (안내 자리는 docs/archive/ui/progress-card/plan.md 3)
 describe("요청 실패는 카드 배너 알림", () => {
   /** 토스트가 뜨는지도 보기 위해 Toaster를 같이 렌더링한다 */
   async function setupWithToaster() {
@@ -144,7 +144,7 @@ describe("요청 실패는 카드 배너 알림", () => {
     const user = userEvent.setup({ pointerEventsCheck: 0 });
     render(
       <>
-        <NewMantleForm />
+        <ClassicGameScreen />
         <Toaster />
       </>
     );
@@ -244,5 +244,99 @@ describe("요청 실패는 카드 배너 알림", () => {
     await waitFor(() => expect(screen.getAllByRole("alert")).toHaveLength(1));
     expect(screen.getByRole("alert")).not.toHaveTextContent("없는말");
     expect(input()).not.toHaveAttribute("aria-invalid", "true");
+  });
+});
+
+describe("키보드로 입력창 ↔ 힌트·포기, 기록 표", () => {
+  const table = () => screen.getByRole("table", { name: "기록" });
+  const giveUpButton = () => screen.getByRole("button", { name: "포기" });
+
+  it("기록이 있는 상태, 입력창에 커서 → Tab → 기록 표로, 다시 Tab → 입력창으로", async () => {
+    const { user } = await setup();
+    await submitWord(user, "나무", 300);
+    input().focus();
+    await user.tab();
+    expect(table()).toHaveFocus();
+    await user.tab();
+    expect(input()).toHaveFocus();
+  });
+
+  it("기록이 없는 상태, 입력창에 커서 → Tab → 원래대로 힌트 버튼으로", async () => {
+    const { user } = await setup();
+    input().focus();
+    await user.tab();
+    expect(hintButton()).toHaveFocus();
+  });
+
+  it("기록이 있는 상태, 한글을 조합하는 중이라 Tab이 다른 이름으로 옴 → 기록 표로", async () => {
+    const { user } = await setup();
+    await submitWord(user, "나무", 300);
+    input().focus();
+    // 윈도우·맥 입력기는 조합 중 키를 Process로 넘긴다. 눌린 키 자리(code)는 Tab 그대로다
+    fireEvent.keyDown(input(), { key: "Process", code: "Tab", isComposing: true });
+    expect(table()).toHaveFocus();
+  });
+
+  it("입력창에 커서 → Shift+Tab → 힌트, 포기, 다시 입력창으로", async () => {
+    const { user } = await setup();
+    input().focus();
+    await user.tab({ shift: true });
+    expect(hintButton()).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(giveUpButton()).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(input()).toHaveFocus();
+  });
+
+  it("기록이 있는 상태, 입력창에 글자가 있음 → Space → 커서는 입력창에 그대로고 공백이 들어간다", async () => {
+    const { user } = await setup();
+    await submitWord(user, "나무", 300);
+    await user.type(input(), "하늘");
+    await user.keyboard(" ");
+    expect(input()).toHaveFocus();
+    expect(input()).toHaveValue("하늘 ");
+  });
+
+  it("기록 표에 있는 상태 → Shift+Tab → 입력창으로", async () => {
+    const { user } = await setup();
+    await submitWord(user, "나무", 300);
+    table().focus();
+    await user.tab({ shift: true });
+    expect(input()).toHaveFocus();
+  });
+
+  it("입력창·기록 표 밖(페이지)에 커서 → Esc → 커서가 입력창에 있다", async () => {
+    const { user } = await setup();
+    await submitWord(user, "나무", 300);
+    (document.activeElement as HTMLElement | null)?.blur();
+    expect(input()).not.toHaveFocus();
+    await user.keyboard("{Escape}");
+    expect(input()).toHaveFocus();
+  });
+
+  it("입력창에 글자가 있음 → Esc → 입력창이 비고 커서는 입력창에 그대로", async () => {
+    const { user } = await setup();
+    await user.type(input(), "하늘");
+    await user.keyboard("{Escape}");
+    expect(input()).toHaveValue("");
+    expect(input()).toHaveFocus();
+  });
+
+  it("입력창·기록 표 밖(페이지)에 커서 → 글자를 침 → 커서가 입력창에 있고 친 글자가 모두 들어가 있다", async () => {
+    const { user } = await setup();
+    (document.activeElement as HTMLElement | null)?.blur();
+    await user.keyboard("하늘");
+    expect(input()).toHaveFocus();
+    expect(input()).toHaveValue("하늘");
+  });
+
+  it("기록 표에 커서 → Ctrl과 함께 글자 키, 또는 Space → 커서는 기록 표에 그대로다", async () => {
+    const { user } = await setup();
+    await submitWord(user, "나무", 300);
+    table().focus();
+    await user.keyboard("{Control>}c{/Control}");
+    await user.keyboard(" ");
+    expect(table()).toHaveFocus();
+    expect(input()).toHaveValue("");
   });
 });

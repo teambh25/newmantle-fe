@@ -79,6 +79,12 @@ export function parseThemeSetting(raw: string | null): { value: "classic" | "exc
   return { value: "classic", chosen: false };
 }
 
+/** 저장된 다크 설정. light·dark일 때만 chosen true (docs/specs/dark-mode Dec-8) */
+export function parseDarkModeSetting(raw: string | null): { value: "light" | "dark"; chosen: boolean } {
+  if (raw === "light" || raw === "dark") return { value: raw, chosen: true };
+  return { value: "light", chosen: false };
+}
+
 /** 저장된 진행 상황 보기. 그 테마에서 올바른 값일 때만 chosen true (Dec-30) */
 export function parseProgressViewSetting<T extends ProgressViewTheme>(
   raw: string | null,
@@ -86,6 +92,14 @@ export function parseProgressViewSetting<T extends ProgressViewTheme>(
 ): { value: ProgressViewOf<T>; chosen: boolean } {
   const value = parseProgressView(raw, theme);
   return { value, chosen: raw === value };
+}
+
+export type HistoryTableState = "expanded" | "collapsed";
+
+/** 저장된 기록 표 접힘. 없거나 모르는 값이면 접힘이고 직접 바꾸지 않은 것(chosen false) */
+export function parseHistoryTableSetting(raw: string | null): { value: HistoryTableState; chosen: boolean } {
+  if (raw === "expanded" || raw === "collapsed") return { value: raw, chosen: true };
+  return { value: "collapsed", chosen: false };
 }
 
 /** Amplitude 사용자 식별. 로그인 세션이 있으면 그 사용자 id, 없으면 undefined (docs/rules/amplitude.md 3장) */

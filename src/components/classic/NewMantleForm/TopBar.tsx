@@ -16,15 +16,15 @@ function Mark({ label, children }: { label: string; children: React.ReactNode })
 }
 
 const icon = "h-4 w-4";
-const ANSWER_TEXT = "text-blue-600";
-/** 방금 줄 배경: v1 방금 줄처럼 옅은 회색. 기록 표 줄과 구분한다 (hover로 바뀌지 않게 고정) */
-const ROW = "bg-muted hover:bg-muted";
+const ANSWER_TEXT = "text-blue-600 dark:text-blue-400";
+/** 방금 줄 배경: 옅은 회색으로 기록 표 줄과 구분. 다크는 기록 판 카드 바탕과 겹치지 않게 한 단계 밝게 (hover로 바뀌지 않게 고정) */
+const ROW = "bg-muted hover:bg-muted dark:bg-zinc-700/50 dark:hover:bg-zinc-700/50";
 
 /** 방금 입력 줄. 기록 표와 같은 4칸, 숫자 대신 상태가 오면 순위·유사도 칸을 합친다 (Dec-1, Dec-8) */
 function LatestRowView({ row }: { row: LatestRow }) {
   if (row.kind === "pending") {
     return (
-      <TableRow className={`${ROW} text-gray-400`}>
+      <TableRow className={`${ROW} text-gray-400 dark:text-zinc-400`}>
         <TableCell className={COL.num}>{row.attempt}</TableCell>
         <TableCell className={COL.word}>{row.word}</TableCell>
         <TableCell className={COL.stat}>
@@ -42,11 +42,11 @@ function LatestRowView({ row }: { row: LatestRow }) {
       return (
         <TableRow className={ROW}>
           <TableCell className={COL.num}>
-            <CircleAlert className={`${icon} mx-auto text-red-600`} aria-hidden="true" />
+            <CircleAlert className={`${icon} mx-auto text-red-600 dark:text-red-400`} aria-hidden="true" />
           </TableCell>
           {/* 모바일은 세 칸을 합쳐 가운데, PC는 단어 칸 가운데(순위·유사도 칸 폭 12rem + 칸 여백만큼 오른쪽을 비움) */}
           <TableCell colSpan={3} className="text-center py-2 sm:pr-[13rem]">
-            <span role="alert" className="font-medium text-red-600">{row.message}</span>
+            <span role="alert" className="font-medium text-red-600 dark:text-red-400">{row.message}</span>
           </TableCell>
         </TableRow>
       );
@@ -57,10 +57,10 @@ function LatestRowView({ row }: { row: LatestRow }) {
       : row.tone === "givenUp" ? <Mark label="포기"><Flag className={icon} aria-hidden="true" /></Mark>
       : null;
     const result =
-      row.tone === "unknown" ? <span className="text-gray-500">미등록 단어</span>
-      : row.tone === "consonant" ? <><span className={ANSWER_TEXT}>정답</span> <span className="text-xs text-gray-500">(초성)</span></>
+      row.tone === "unknown" ? <span className="text-gray-500 dark:text-zinc-300">미등록 단어</span>
+      : row.tone === "consonant" ? <><span className={ANSWER_TEXT}>정답</span> <span className="text-xs text-gray-500 dark:text-zinc-300">(초성)</span></>
       : row.tone === "answer" ? <span className={ANSWER_TEXT}>정답</span>
-      : <span className="text-gray-500">정답</span>;
+      : <span className="text-gray-500 dark:text-zinc-300">정답</span>;
     return (
       <TableRow className={ROW}>
         <TableCell className={COL.num}>{marker}</TableCell>
@@ -95,16 +95,18 @@ function LatestRowView({ row }: { row: LatestRow }) {
  * 상단바: 머리줄 + 방금 입력 한 줄, 아래 굵은 선. 바로 밑 기록 표와 머리줄을 같이 쓴다 (docs/specs/progress-view-toggle Dec-1).
  * 카드 전 상단바(커밋 75e3d60)의 모양, 표시 규칙은 카드와 같은 latest 계산
  */
-export default function TopBar({ latest, gaugeSwitch }: { latest: LatestRow | null; gaugeSwitch?: React.ReactNode }) {
+export default function TopBar({ latest }: { latest: LatestRow | null }) {
+  // 첫 입력 전: 방금 입력 줄 자리와 아래 굵은 선 없이 머리줄 + 안내
+  const empty = latest === null;
   return (
-    <div className="border-t border-t-gray-300 border-b-2 border-b-gray-400">
+    // 다크는 위 선을 두지 않는다: 기록 판 카드 위 가장자리가 그 역할을 한다
+    <div
+      className={`border-t border-t-gray-300 dark:border-t-0 ${empty ? "" : "border-b-2 border-b-gray-400 dark:border-b-zinc-600"}`}
+    >
       <Table className="table-fixed" aria-label="방금 입력">
         <TableHeader>
           <TableRow>
-            {/* # 칸: 게이지 스위치 (Dec-12) */}
-            <TableHead className={`text-center px-1 ${NUM_W}`}>
-              {gaugeSwitch ? <span className="inline-flex justify-center w-full">{gaugeSwitch}</span> : "#"}
-            </TableHead>
+            <TableHead className={`text-center px-1 ${NUM_W}`}>#</TableHead>
             <TableHead className="text-center">단어</TableHead>
             <TableHead className={`text-center px-1 ${STAT_W}`}>순위</TableHead>
             <TableHead className={`text-center px-1 ${STAT_W}`}>유사도</TableHead>
@@ -112,6 +114,11 @@ export default function TopBar({ latest, gaugeSwitch }: { latest: LatestRow | nu
         </TableHeader>
         <TableBody>{latest && <LatestRowView row={latest} />}</TableBody>
       </Table>
+      {empty && (
+        <p className="py-6 text-center text-sm text-gray-400 dark:text-zinc-500">
+          단어를 입력하면 가까운 순으로 여기에 기록됩니다
+        </p>
+      )}
     </div>
   );
 }

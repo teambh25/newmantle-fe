@@ -21,7 +21,7 @@ interface RuleIntroModalProps {
 
 // 첫 방문 안내 모달. 내용 기준: docs/rules/user-guide.md "첫 방문 모달 요약"
 const RuleIntroModal: React.FC<RuleIntroModalProps> = ({ open, onClose, onStart }) => {
-  // "시작하기"로 닫았는지. X / ESC / 바깥 클릭은 입력창으로 보내지 않는다 (docs/tasks/ui/input/plan.md 2)
+  // "시작하기"로 닫았는지. X / ESC / 바깥 클릭은 입력창으로 보내지 않는다 (docs/archive/ui/input/plan.md 2)
   const startedRef = useRef(false);
 
   const handleStart = () => {
@@ -43,24 +43,24 @@ const RuleIntroModal: React.FC<RuleIntroModalProps> = ({ open, onClose, onStart 
         }}
       >
         <DialogHeader>
-          <DialogTitle className="text-blue-600">오늘의 정답 단어를 맞혀보세요!</DialogTitle>
-          <DialogDescription className="text-left text-sm text-gray-600 leading-relaxed pt-2 break-keep">
+          <DialogTitle className="text-blue-600 dark:text-blue-400">오늘의 정답 단어를 맞혀보세요!</DialogTitle>
+          <DialogDescription className="text-left text-sm text-gray-600 dark:text-zinc-300 leading-relaxed pt-2 break-keep">
             단어를 입력하면 정답과 얼마나 비슷한지 알려드려요.
             <br />
             유사도를 참고해 매일 바뀌는 정답을 찾아보세요!
             {/* 보조 정보라 작고 연하게 */}
-            <span className="block mt-2 text-xs text-gray-400">
+            <span className="block mt-2 text-xs text-gray-400 dark:text-zinc-400">
               정답은 매일 밤 12시에 바뀌어요.
             </span>
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-2">
           <DialogClose asChild>
-            <Button className="w-full bg-blue-600 text-white hover:bg-blue-700" onClick={handleStart}>
+            <Button className="w-full bg-blue-600 text-white hover:bg-blue-700 border border-input dark:border-transparent" onClick={handleStart}>
               시작하기
             </Button>
           </DialogClose>
-          {/* 다른 선택은 회색 테두리 버튼 (포기 확인 창과 같은 규칙, docs/tasks/rule/plan.md M-7) */}
+          {/* 다른 선택은 회색 테두리 버튼 (포기 확인 창과 같은 규칙, docs/archive/rule/plan.md M-7) */}
           <Button asChild variant="outline" className="w-full">
             <Link href="/rule" onClick={onClose}>
               자세한 규칙 보기

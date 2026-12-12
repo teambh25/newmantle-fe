@@ -8,6 +8,7 @@ import { buildShareLink, buildShareText, type ShareGame } from "@/utils/shareTex
 import type { GameData } from "@/hooks/useGameState";
 import { useAuthUser } from "@/hooks/useAuthUser";
 import { useStreak } from "@/hooks/useStreak";
+import { readIncludeLink } from "@/utils/shareLinkSetting";
 
 /** Sentry 알림 제목만 보고 공유 실패인지 알아보게 이름과 메시지를 붙인다. 원래 오류는 cause로 남긴다 */
 class ShareError extends Error {
@@ -17,19 +18,8 @@ class ShareError extends Error {
   }
 }
 
-/** 링크 포함 설정. "0"이면 끔, 없으면 켬. 설정창에서 바꾼다 */
-const INCLUDE_LINK_KEY = "newmantle_share_include_link";
 /** 예전 대결 링크의 파라미터. 게스트 id가 그대로 담겨 더 읽지 않는다 */
 const LEGACY_PARAMS = ["shared_attempts", "game_date", "sharer_type", "sharer_id"];
-
-/** 링크가 있으면 메신저가 미리보기 카드를 붙여 스파크라인이 묻혀서, 싫은 사람은 끌 수 있다. 공유할 때마다 읽어 다른 화면에서 바꾼 값도 반영한다 */
-function readIncludeLink(): boolean {
-  try {
-    return localStorage.getItem(INCLUDE_LINK_KEY) !== "0";
-  } catch {
-    return true;
-  }
-}
 
 interface ShareLinkOptions {
   gameDate: string;
@@ -56,6 +46,7 @@ export function useShareLink({ gameDate, game }: ShareLinkOptions) {
 
   /** 공유 텍스트 하나를 터치 기기는 공유 시트로(없거나 실패하면 클립보드), PC는 클립보드로 */
   const share = async () => {
+    // 링크가 있으면 메신저가 미리보기 카드를 붙여 스파크라인이 묻혀서, 싫은 사람은 설정에서 뺄 수 있다
     const includeLink = readIncludeLink();
     const text = buildShareText({
       gameDate,

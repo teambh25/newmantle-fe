@@ -33,7 +33,9 @@ Amplitude에 무엇을, 언제, 어떤 이름으로 보내는지 정한다. 이�
 | `Result Shared` | 공유에 성공할 때마다 | `quiz_date`, `method`, `link_included` |
 | `Feedback Submitted` | 피드백 제출 | `quiz_date`, `entry` |
 | `Stats Page Visited` | 통계 페이지에 들어올 때, 하루(KST 날짜) 1회 | 없음 |
-| `Temp Guest Started` | 로그인 확인이 멈춰 묻는 창에서 "게스트로 계속"을 고를 때, 페이지(새로고침 전)당 1회. 장애 영향 회원 수를 세는 데 쓴다 (`docs/rules/auth-outage.md`) | `temp_guest_id` |
+| `History Table Toggled` | classic 기록 표의 접기·더보기를 누를 때마다. 배포 후 일주일만 보내고 지운다 (docs/specs/history-table-state Dec-4) | `quiz_date`, `state`, `attempts` |
+| `Temp Guest Started` | 로그인 확인이 멈춰 묻는 창에서 "게스트로 계속"을 고를 때, 페이지(새로고침 전)당 1회. 장애 영향 회원 수를 세는 데 쓴다 (`docs/rules/auth-outage.md`) | `state` | 누른 뒤 기록 표 상태 | `collapsed`(접힘), `expanded`(펼침) |
+| `temp_guest_id` |
 
 - "하루", "그날"은 퀴즈 날짜(KST `gameDate`) 기준이다. 자정을 넘겨도 열어 둔 화면은 어제 퀴즈다
 - "제출"은 서버가 단어를 판정한 것만 센다: 순위·정답 응답과 없는 단어 응답. 네트워크·서버 오류와 이미 낸 단어의 재입력은 세지 않는다
@@ -59,6 +61,7 @@ Amplitude에 무엇을, 언제, 어떤 이름으로 보내는지 정한다. 이�
 | `method` | 공유 방식. 공유 방식이 늘면 값을 추가한다 | `native_share`(OS 공유 창), `text_copy`(공유 텍스트 복사. 2026-12 공유 개편 전에는 `link_copy`) |
 | `link_included` | 공유 텍스트에 링크를 넣었는지 (링크 포함 체크박스) | true / false |
 | `entry` | 피드백을 보낸 곳 | `result`(결과창), `settings`(설정) |
+| `state` | 누른 뒤 기록 표 상태 | `collapsed`(접힘), `expanded`(펼침) |
 | `temp_guest_id` | 임시 게스트로 보내는 게임 요청의 게스트 id. 저장하지 않는 값이라 게임 서버 원본 로그와 맞춰 볼 때만 쓴다 | UUID |
 
 ## 3. 사용자 속성
@@ -69,10 +72,14 @@ identify로 보낸다. 월 이벤트 한도에 들어가지 않는다. Amplitude
 |---|---|---|
 | `theme` | `classic` / `excel` | 페이지를 열 때, 테마를 바꿀 때 |
 | `theme_chosen` | true(저장된 값이 있음) / false(기본값) | 같음 |
+| `dark_mode` | `light` / `dark` | 페이지를 열 때, 다크 모드 버튼을 누를 때 (docs/specs/dark-mode Dec-8) |
+| `dark_mode_chosen` | true(저장된 값이 있음) / false(기본값 라이트) | 같음 |
 | `classic_progress_view` | `card` / `bar` | 페이지를 열 때, classic 진행 상황 보기를 바꿀 때 |
 | `classic_progress_view_chosen` | true / false | 같음 |
 | `excel_progress_view` | `chart` / `bar` | 페이지를 열 때, excel 진행 상황 보기를 바꿀 때 |
 | `excel_progress_view_chosen` | true / false | 같음 |
+| `classic_history_table` | `expanded` / `collapsed` | 페이지를 열 때, classic 기록 표를 접거나 펼칠 때 (docs/specs/history-table-state Dec-3) |
+| `classic_history_table_chosen` | true / false | 같음 |
 | `logged_in` | true / false | 페이지를 열 때, 로그인·로그아웃할 때 |
 | `guest_id` | 서버가 게스트를 식별하는 UUID (`newmantle_guest_id`) | 페이지를 열 때 있으면, 처음 만들어질 때(첫 게임 요청 또는 피드백 전송). 만드는 곳(`ensureGuestId`)에서 보낸다 |
 
@@ -89,7 +96,7 @@ identify로 보낸다. 월 이벤트 한도에 들어가지 않는다. Amplitude
 - SDK 자동 수집: 요소 클릭·입력(autocapture), 폼, 페이지뷰, 파일 다운로드, 세션(`session_start` / `session_end`). 유입 경로만 켠다
 - 횟수·분포 정보(모든 제출, 모든 힌트, 단어, 유사도): 서버에서 본다
 - 오류: Sentry로 보낸다 (예: 공유 실패)
-- 피드백 창 열기, 테마·진행 상황 보기 전환 행동: 사용자 속성으로 충분하다
+- 피드백 창 열기, 테마·진행 상황 보기·기록 표 접기 전환 행동: 사용자 속성으로 충분하다. 예외로 기록 표 접기는 일주일만 이벤트로도 보낸다 (`History Table Toggled`)
 
 ## 5. 이름 규칙
 

@@ -125,7 +125,7 @@ function getInitialGameState(): GameData {
 export type GameRequestKind = "hint" | "consonantHint" | "giveUp";
 
 interface GameStateOptions {
-  /** 힌트·초성 힌트·포기 요청이 실패하면 토스트 대신 부른다 (classic: 입력창 아래 안내, docs/tasks/ui/input/plan.md 3) */
+  /** 힌트·초성 힌트·포기 요청이 실패하면 토스트 대신 부른다 (classic: 입력창 아래 안내, docs/archive/ui/input/plan.md 3) */
   onRequestError?: (kind: GameRequestKind) => void;
 }
 
@@ -211,7 +211,7 @@ export function useGameState(gameDate: string, { onRequestError }: GameStateOpti
   /**
    * 제출 결과. 실패면 error(안내 문구)와 함께 reason으로 종류를 알려 준다.
    * duplicate: 이미 제출한 단어, unknownWord: 게임 단어 목록에 없음(404), failed: 그 밖의 실패(서버·네트워크·날짜)
-   * solved: 이 제출로 게임이 처음 끝남 (정답). 결과창 자동 표시 기준 (docs/tasks/ui/result-box/plan.md 요구사항 1)
+   * solved: 이 제출로 게임이 처음 끝남 (정답). 결과창 자동 표시 기준 (docs/archive/ui/result-box/plan.md 요구사항 1)
    */
   const submitWordAction = async (
     word: string
@@ -261,7 +261,7 @@ export function useGameState(gameDate: string, { onRequestError }: GameStateOpti
         };
       });
 
-      // 축하 멘트는 결과창에 있으므로 토스트는 띄우지 않는다 (docs/tasks/ui/result-box/plan.md)
+      // 축하 멘트는 결과창에 있으므로 토스트는 띄우지 않는다 (docs/archive/ui/result-box/plan.md)
       if (newWord.correct) {
         logEvent("Game Completed", {
           quiz_date: gameDate,

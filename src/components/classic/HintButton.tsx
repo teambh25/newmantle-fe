@@ -7,17 +7,20 @@ interface HintButtonProps {
   disabled: boolean;
 }
 
-// 모바일에선 툴팁이 안 떠서 아이콘 + 글씨로 보여준다 (아이콘으로 두 버튼 구분). 모바일에서만 작게 (docs/tasks/ui/input/plan.md 1)
+// 모바일에선 툴팁이 안 떠서 아이콘 + 글씨로 보여준다 (아이콘으로 두 버튼 구분). 모바일에서만 작게 (docs/archive/ui/input/plan.md 1)
 const HintButton: React.FC<HintButtonProps> = ({ onHintRequest, disabled }) => {
   return (
     <Button
       type="button"
+      // 누를 때 버튼이 포커스를 가져가지 않게: 입력 중이면 커서·모바일 키보드가 그대로 남는다
+      onMouseDown={(e) => e.preventDefault()}
       onClick={onHintRequest}
       disabled={disabled}
       aria-label="힌트"
       variant="ghost"
       size="sm"
-      className="h-8 px-1.5 sm:px-2 gap-0.5 sm:gap-1 text-xs sm:text-sm text-gray-900"
+      // Tab 포커스는 입력창·기록 표와 같은 1.5px 선 (기본 2px 링은 입력창 안에서 너무 두껍다)
+      className="h-8 px-1.5 sm:px-2 gap-0.5 sm:gap-1 text-xs sm:text-sm text-gray-900 dark:text-zinc-200 focus-visible:ring-offset-0 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-gray-900 dark:focus-visible:ring-zinc-100"
     >
       <Lightbulb className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
       힌트

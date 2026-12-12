@@ -7,7 +7,7 @@ interface SurveyFormProps {
   startRow?: number;
 }
 
-// excel 피드백 창 내용. 셀 모양은 유지하고 동작은 classic과 같다 (docs/tasks/ui/feedback/decision.md Dec-5)
+// excel 피드백 창 내용. 셀 모양은 유지하고 동작은 classic과 같다 (docs/archive/ui/feedback/decision.md Dec-5)
 const SurveyForm: React.FC<SurveyFormProps> = ({ entry, startRow = 21 }) => {
   const { text, setText, sent, canSend, submit, maxLength } = useFeedback({
     entry,

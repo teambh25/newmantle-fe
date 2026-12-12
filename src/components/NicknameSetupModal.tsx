@@ -82,7 +82,7 @@ export default function NicknameSetupModal() {
             maxLength={10}
           />
           {nickname && (
-            <p className={`text-sm ${isDuplicate ? 'text-red-500' : 'text-green-500'}`}>
+            <p className={`text-sm ${isDuplicate ? 'text-red-500 dark:text-red-400' : 'text-green-500 dark:text-green-400'}`}>
               {isChecking ? '확인 중...' :
                 isDuplicate ? '이미 사용 중인 닉네임입니다.' :
                   '사용 가능한 닉네임입니다.'}
@@ -91,7 +91,7 @@ export default function NicknameSetupModal() {
           <Button
             onClick={handleSubmit}
             disabled={!nickname || isDuplicate === true || isChecking || isSubmitting}
-            className="w-full bg-blue-600 hover:bg-blue-700 font-semibold"
+            className="w-full bg-blue-600 hover:bg-blue-700 font-semibold border border-input dark:border-transparent"
           >
             {isSubmitting ? '저장 중...' : '시작하기'}
           </Button>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
-// 첫 방문 안내 모달을 본 적 있는지 (docs/tasks/rule/plan.md M-1)
+// 첫 방문 안내 모달을 본 적 있는지 (docs/archive/rule/plan.md M-1)
 export const RULE_MODAL_SEEN_KEY = "newmantle_rule_modal_seen";
 
 type ModalState = "unknown" | "open" | "closed";

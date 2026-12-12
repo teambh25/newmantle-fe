@@ -1,6 +1,8 @@
 import React from "react";
 import { Check, X } from "lucide-react";
 import { useGameForm } from "@/hooks/useGameForm";
+import { GAME_INPUT_ID, useEscapeToGameInput } from "@/utils/gameFocus";
+import { KeyboardTip } from "../KeyboardTip";
 
 interface GameFormProps {
   submitAction: (word: string) => Promise<{ error?: string }>;
@@ -29,9 +31,11 @@ export const GameForm: React.FC<GameFormProps> = ({
     inputRef,
     dummyInputRef,
     handleInputChange,
+    handleInputKeyDown,
     handleSubmit,
     clearInput,
   } = useGameForm(submitAction);
+  useEscapeToGameInput();
   // 엑셀에서 셀을 편집하는 동안처럼 ✕ ✓가 살아난다 (docs/specs/excel-ui Dec-70)
   const editing = inputWord.length > 0 && !isLoading;
 
@@ -60,7 +64,8 @@ export const GameForm: React.FC<GameFormProps> = ({
         >
           <Check size={15} aria-hidden="true" />
         </button>
-        <span className="px-2 text-[#444] font-serif italic font-bold text-base">fx</span>
+        {/* fx: 마우스를 올리면 키보드 안내 (Dec-91) */}
+        <KeyboardTip />
       </div>
 
       <div className="flex-grow flex items-center relative h-full">
@@ -71,10 +76,13 @@ export const GameForm: React.FC<GameFormProps> = ({
             handleInputChange(e);
             onInputEdit?.();
           }}
+          onKeyDown={handleInputKeyDown}
           placeholder={errorMessage || "단어 입력"}
           className="w-full h-full px-4 outline-none text-base bg-transparent font-sans text-black"
           disabled={isLoading}
           ref={inputRef}
+          // 힌트·포기 뒤 커서를 돌려받는 자리
+          id={GAME_INPUT_ID}
           autoComplete="off"
           autoCapitalize="none"
           autoCorrect="off"
@@ -101,6 +109,8 @@ export const GameForm: React.FC<GameFormProps> = ({
         ref={dummyInputRef}
         style={{ position: "absolute", width: 0, height: 0, opacity: 0 }}
         aria-hidden="true"
+        // 코드로만 커서를 옮긴다. Tab으로 오면 커서가 사라진 것처럼 보인다
+        tabIndex={-1}
       />
     </form>
   );
