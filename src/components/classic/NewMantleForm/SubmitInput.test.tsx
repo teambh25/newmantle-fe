@@ -131,6 +131,19 @@ describe("이미 제출한 단어", () => {
     expect(within(bodyRows()[0]).getByRole("img", { name: "이미 입력한 단어" })).toBeInTheDocument();
   });
 
+  /** 입력창 안내 문구의 번호 (숫자만 본다) */
+  const nextNo = () => input().getAttribute("placeholder")?.match(/\d+/)?.[0];
+
+  it("첫 제출 전 → 입력창 안내 문구에 번호가 없다. 단어를 하나 냄 → 다음 번호(2). 힌트·다시 내기에도 그대로", async () => {
+    const { user } = await setup();
+    expect(nextNo()).toBeUndefined();
+    await submitWord(user, "사과", 500);
+    expect(nextNo()).toBe("2");
+    await user.click(hintButton());
+    await waitFor(() => expect(gameServer.count("hint")).toBe(1));
+    await resubmit(user, "사과");
+    expect(nextNo()).toBe("2");
+  });
 });
 
 // 요청 실패 안내 (안내 자리는 docs/archive/ui/progress-card/plan.md 3)

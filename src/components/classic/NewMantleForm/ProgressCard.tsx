@@ -23,8 +23,6 @@ interface ProgressCardProps {
   best: number | null;
   /** 힌트·초성 힌트·포기 실패 안내. 있으면 배너에 방금 항목 대신 알림으로 (plan.md 3) */
   error?: string | null;
-  /** 지금까지 제출 횟수 (힌트·다시 내기는 안 셈). 카드 왼쪽 위 */
-  attempts: number;
   /** 저장된 기록 (최근 것이 앞). 바 아래 지난 기록 말풍선에 쓴다 */
   words: SubmittedWord[];
   end: GameEnd;
@@ -97,10 +95,15 @@ function BannerFailure({ text }: { text: string }) {
 /** 정답 글자 색: 맞힘·초성(사실상 정답)은 맞힘 폭죽·채움과 같은 파랑, 포기는 회색 */
 const ANSWER_TEXT = "text-blue-600 dark:text-blue-400";
 
-/** 배너 내용 (plan.md 3 표). 아이콘 단어 순위 (유사도), 순위권 밖은 순위 자리에 "순위 밖". 제출 횟수는 카드 왼쪽 위가 맡는다 */
+/** 배너 내용 (plan.md 3 표). 아이콘 단어 순위 (유사도), 순위권 밖은 순위 자리에 "순위 밖". 제출 횟수는 입력창 안내 문구가 맡는다 */
 function BannerContent({ latest }: { latest: LatestRow }) {
   if (latest.kind === "pending") {
-    return <BannerRow mark={<Loader2 className={`${icon} animate-spin text-gray-400 dark:text-zinc-450`} aria-hidden="true" />} word={latest.word} />;
+    // 아이콘만: 단어도 보이면 결과가 붙을 때 가운데 맞춤 때문에 같은 단어가 옆으로 밀려 보인다
+    return (
+      <Mark label="제출 중">
+        <Loader2 className={`${icon} animate-spin text-gray-400 dark:text-zinc-450`} aria-hidden="true" />
+      </Mark>
+    );
   }
   if (latest.kind === "notice") {
     switch (latest.tone) {
@@ -146,7 +149,7 @@ function BannerContent({ latest }: { latest: LatestRow }) {
  * 진행 상황 카드 (docs/archive/ui/progress-card/plan.md). 방금 입력 칸을 대체한다.
  * 위 줄은 배너(이번 항목, 가운데 고정), 아래 줄은 게이지(왼쪽 순위 밖 → 오른쪽 정답 자리). 1단계: 연출 없음
  */
-const ProgressCard: React.FC<ProgressCardProps> = ({ latest, best, end, error = null, attempts, words }) => {
+const ProgressCard: React.FC<ProgressCardProps> = ({ latest, best, end, error = null, words }) => {
   const pos = latestPosition(latest);
   const solved = end === "solved";
   const fill = gaugeFill(best, end);
@@ -169,12 +172,6 @@ const ProgressCard: React.FC<ProgressCardProps> = ({ latest, best, end, error = 
 
   return (
     <section aria-label="방금 입력" className="relative w-full px-4 pt-2 pb-3">
-      {/* 제출 횟수: 왼쪽 위 작은 회색 글씨. 배경·굵은 글씨 배지는 시선이 먼저 걸려 뺌, 대비는 지킴(gray-500). 파랑은 "가깝다" 뜻이라 안 씀. 힌트·다시 내기에도 그대로 (plan.md 1). 아직 안 냈으면 없음 */}
-      {attempts > 0 && (
-        <span aria-label="제출 횟수" className="absolute left-3 top-2 text-xs font-medium leading-5 tabular-nums text-gray-500 dark:text-zinc-400">
-          {attempts}트
-        </span>
-      )}
       {/* 배너 줄: 글자만 가운데. 비어 있어도 높이를 지킨다 (plan.md 3) */}
       <div className="flex h-10 items-center justify-center pb-1.5">
         {error ? (
