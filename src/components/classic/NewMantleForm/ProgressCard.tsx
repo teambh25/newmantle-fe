@@ -102,7 +102,12 @@ const ANSWER_TEXT = "text-blue-600 dark:text-blue-400";
 /** 배너 내용 (plan.md 3 표). 아이콘 단어 순위 (유사도), 순위권 밖은 순위 자리에 "순위 밖". 제출 횟수는 입력창 안내 문구가 맡는다 */
 function BannerContent({ latest }: { latest: LatestRow }) {
   if (latest.kind === "pending") {
-    return <BannerRow mark={<Loader2 className={`${icon} animate-spin text-gray-400 dark:text-zinc-400`} aria-hidden="true" />} word={latest.word} />;
+    // 아이콘만: 단어도 보이면 결과가 붙을 때 가운데 맞춤 때문에 같은 단어가 옆으로 밀려 보인다
+    return (
+      <Mark label="제출 중">
+        <Loader2 className={`${icon} animate-spin text-gray-400 dark:text-zinc-400`} aria-hidden="true" />
+      </Mark>
+    );
   }
   if (latest.kind === "notice") {
     switch (latest.tone) {
