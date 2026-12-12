@@ -23,8 +23,6 @@ interface ProgressCardProps {
   best: number | null;
   /** 힌트·초성 힌트·포기 실패 안내. 있으면 배너에 방금 항목 대신 알림으로 (plan.md 3) */
   error?: string | null;
-  /** 지금까지 제출 횟수 (힌트·다시 내기는 안 셈). 카드 왼쪽 위 */
-  attempts: number;
   /** 저장된 기록 (최근 것이 앞). 바 아래 지난 기록 말풍선에 쓴다 */
   words: SubmittedWord[];
   end: GameEnd;
@@ -55,6 +53,11 @@ function latestPosition(latest: LatestRow | null): number | null {
 const pct = (pos: number) => `${pos * 100}%`;
 
 const icon = "h-4 w-4 shrink-0";
+
+/** 단어 앞 번호: 상단바 방금 입력 줄의 # 칸과 같은 정보. 단어보다 눈에 덜 띄게 작은 회색 */
+function AttemptNo({ n }: { n: number }) {
+  return <span className="shrink-0 text-sm font-medium tabular-nums text-gray-500 dark:text-zinc-300">#{n}</span>;
+}
 
 /** 단어 앞 아이콘 (힌트·다시 내기·초성·없는 단어·실패) */
 function Mark({ label, children }: { label: string; children: React.ReactNode }) {
@@ -97,7 +100,7 @@ function BannerFailure({ text }: { text: string }) {
 /** 정답 글자 색: 맞힘·초성(사실상 정답)은 맞힘 폭죽·채움과 같은 파랑, 포기는 회색 */
 const ANSWER_TEXT = "text-blue-600 dark:text-blue-400";
 
-/** 배너 내용 (plan.md 3 표). 아이콘 단어 순위 (유사도), 순위권 밖은 순위 자리에 "순위 밖". 제출 횟수는 카드 왼쪽 위가 맡는다 */
+/** 배너 내용 (plan.md 3 표). 번호 또는 아이콘, 단어, 순위 (유사도), 순위권 밖은 순위 자리에 "순위 밖" */
 function BannerContent({ latest }: { latest: LatestRow }) {
   if (latest.kind === "pending") {
     return <BannerRow mark={<Loader2 className={`${icon} animate-spin text-gray-400 dark:text-zinc-400`} aria-hidden="true" />} word={latest.word} />;
@@ -121,8 +124,14 @@ function BannerContent({ latest }: { latest: LatestRow }) {
           />
         );
       case "answer":
-        // "소리 정답"
-        return <BannerRow word={latest.word} stat={<span className={ANSWER_TEXT}>정답</span>} />;
+        // "#18 소리 정답"
+        return (
+          <BannerRow
+            mark={latest.attempt !== undefined ? <AttemptNo n={latest.attempt} /> : undefined}
+            word={latest.word}
+            stat={<span className={ANSWER_TEXT}>정답</span>}
+          />
+        );
       case "givenUp":
         return <BannerRow word={latest.word} stat={<span className="text-gray-500 dark:text-zinc-300">정답</span>} />;
     }
@@ -130,12 +139,14 @@ function BannerContent({ latest }: { latest: LatestRow }) {
   const w = latest.word;
   const tone = TIER_TEXT[getRankTier(w.rank)];
   const similarity = w.similarity !== null && w.similarity !== undefined ? w.similarity.toFixed(2) : "N/A";
-  // 아이콘은 평소와 다를 때만: 힌트 전구, 다시 낸 단어 반복 (힌트 단어여도, 방금 한 행동이 다시 내기라서). 새로 낸 단어는 없음
+  // 새로 낸 단어는 번호, 평소와 다를 때만 아이콘: 힌트 전구, 다시 낸 단어 반복 (힌트 단어여도, 방금 한 행동이 다시 내기라서)
   const mark = latest.isRepeat ? (
     <Mark label="이미 입력한 단어"><Repeat className={icon} aria-hidden="true" /></Mark>
   ) : w.attempt === -1 ? (
     <Mark label="힌트로 받은 단어"><Lightbulb className={icon} aria-hidden="true" /></Mark>
-  ) : null;
+  ) : (
+    <AttemptNo n={w.attempt} />
+  );
   // 순위권 안팎 모두 순위 자리 + 끝에 작은 유사도. 순위권 밖만 점수로 보이면 순위 단어와 모양이 너무 달라서.
   // "순위 밖"은 굵지 않게: 굵으면 순위 단어보다 더 눈에 띈다
   const stat = w.rank === -1 ? <span className={`${tone} font-normal`}>순위 밖</span> : <span className={tone}>{w.rank}위</span>;
@@ -146,7 +157,7 @@ function BannerContent({ latest }: { latest: LatestRow }) {
  * 진행 상황 카드 (docs/archive/ui/progress-card/plan.md). 방금 입력 칸을 대체한다.
  * 위 줄은 배너(이번 항목, 가운데 고정), 아래 줄은 게이지(왼쪽 순위 밖 → 오른쪽 정답 자리). 1단계: 연출 없음
  */
-const ProgressCard: React.FC<ProgressCardProps> = ({ latest, best, end, error = null, attempts, words }) => {
+const ProgressCard: React.FC<ProgressCardProps> = ({ latest, best, end, error = null, words }) => {
   const pos = latestPosition(latest);
   const solved = end === "solved";
   const fill = gaugeFill(best, end);
@@ -169,12 +180,6 @@ const ProgressCard: React.FC<ProgressCardProps> = ({ latest, best, end, error = 
 
   return (
     <section aria-label="방금 입력" className="relative w-full px-4 pt-2 pb-3">
-      {/* 제출 횟수: 왼쪽 위 작은 회색 글씨. 배경·굵은 글씨 배지는 시선이 먼저 걸려 뺌, 대비는 지킴(gray-500). 파랑은 "가깝다" 뜻이라 안 씀. 힌트·다시 내기에도 그대로 (plan.md 1). 아직 안 냈으면 없음 */}
-      {attempts > 0 && (
-        <span aria-label="제출 횟수" className="absolute left-3 top-2 text-xs font-medium leading-5 tabular-nums text-gray-500 dark:text-zinc-300">
-          {attempts}트
-        </span>
-      )}
       {/* 배너 줄: 글자만 가운데. 비어 있어도 높이를 지킨다 (plan.md 3) */}
       <div className="flex h-10 items-center justify-center pb-1.5">
         {error ? (
