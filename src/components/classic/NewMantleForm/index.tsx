@@ -183,7 +183,6 @@ export default function NewMantleForm({
               best={board.best}
               end={board.end}
               error={requestError}
-              attempts={gameLogic.attempts}
               words={gameLogic.submittedWords}
             />
           )}
