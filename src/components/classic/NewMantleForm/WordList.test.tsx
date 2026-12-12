@@ -1,11 +1,10 @@
 // 화면 레벨: 입력 단어 목록. 무엇을 어디에 둘지는 로직(src/utils/board.test.ts)
-import { describe, expect, it, vi } from "vitest";
-import * as amplitude from "@amplitude/analytics-browser";
+import { describe, expect, it } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { formatGameDate, getKSTDateString } from "@/utils/date";
 import { ClassicGameScreen } from "@/test/formHarness";
-import { userProperties } from "@/test/gameHarness";
+import { amplitudeEvents, userProperties } from "@/test/gameHarness";
 import type { SubmittedWord } from "@/utils/api";
 
 function word(i: number, extra: Partial<SubmittedWord> = {}): SubmittedWord {
@@ -102,14 +101,28 @@ describe("기록 표 접힘 사용자 속성", () => {
     expect(userProperties()).toContainEqual({ classic_history_table: "expanded", classic_history_table_chosen: false });
   });
 
-  it("접기를 누르면 접힘, 직접 바꾼 적 있음을 보내고 이벤트는 보내지 않는다", async () => {
+  it("접기를 누르면 접힘, 직접 바꾼 적 있음을 보낸다", async () => {
     storeWords(nWords(6));
     await renderForm();
-    const tracked = vi.mocked(amplitude.track).mock.calls.length;
-
     await userEvent.setup({ pointerEventsCheck: 0 }).click(screen.getByRole("button", { name: "접기" }));
     expect(userProperties().at(-1)).toEqual({ classic_history_table: "collapsed", classic_history_table_chosen: true });
-    expect(vi.mocked(amplitude.track).mock.calls.length).toBe(tracked);
+  });
+});
+
+// 배포 후 일주일만 보내는 이벤트. 이벤트 코드를 지울 때 이 describe도 지운다
+describe("기록 표 토글 이벤트", () => {
+  it("접기 → 접힘·입력 수가 담긴 이벤트, 다시 더보기 → 펼침 이벤트 하나 더", async () => {
+    storeWords(nWords(6));
+    await renderForm();
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+
+    await user.click(screen.getByRole("button", { name: "접기" }));
+    expect(amplitudeEvents("History Table Toggled")).toEqual([
+      { quiz_date: getKSTDateString(), state: "collapsed", attempts: 6 },
+    ]);
+
+    await user.click(screen.getByRole("button", { name: "더보기" }));
+    expect(amplitudeEvents("History Table Toggled").map((e) => e.state)).toEqual(["collapsed", "expanded"]);
   });
 });
 

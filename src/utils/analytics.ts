@@ -96,7 +96,7 @@ export function parseProgressViewSetting<T extends ProgressViewTheme>(
 
 export type HistoryTableState = "expanded" | "collapsed";
 
-/** 저장된 기록 표 접힘. 없거나 모르는 값이면 펼침이고 직접 바꾸지 않은 것(chosen false) (docs/specs/main-ui Dec-25) */
+/** 저장된 기록 표 접힘. 없거나 모르는 값이면 펼침이고 직접 바꾸지 않은 것(chosen false) */
 export function parseHistoryTableSetting(raw: string | null): { value: HistoryTableState; chosen: boolean } {
   if (raw === "expanded" || raw === "collapsed") return { value: raw, chosen: true };
   return { value: "expanded", chosen: false };

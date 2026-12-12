@@ -11,6 +11,7 @@ import { FeedbackDialog, ResultDialog, ResultStrip } from "./GameResult";
 import { REQUEST_ERROR_MESSAGES, useGameScreen } from "@/hooks/useGameScreen";
 import { useShareLink } from "@/hooks/useShareLink";
 import { useHistoryTableState } from "@/hooks/useHistoryTableState";
+import { logEvent } from "@/utils/amplitude";
 import { useGameDate } from "@/hooks/useGameDate";
 import { formatGameDate } from "@/utils/date";
 import HintButton from "../HintButton";
@@ -198,7 +199,16 @@ export default function NewMantleForm({
           {board.history.length > VISIBLE_HISTORY_COUNT && (
             <div className="text-center mt-4">
               <Button
-                onClick={() => setHistoryCollapsed(!historyCollapsed)}
+                onClick={() => {
+                  const next = !historyCollapsed;
+                  setHistoryCollapsed(next);
+                  // 배포 후 일주일만 보낸다: 한 판 안에서 접었다 펴는지 본다
+                  logEvent("History Table Toggled", {
+                    quiz_date: gameDate,
+                    state: next ? "collapsed" : "expanded",
+                    attempts: gameLogic.attempts,
+                  });
+                }}
                 variant="outline"
               >
                 {historyCollapsed ? "더보기" : "접기"}
