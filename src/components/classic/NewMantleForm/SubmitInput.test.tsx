@@ -313,4 +313,12 @@ describe("키보드로 입력창 ↔ 힌트·포기, 기록 표", () => {
     await user.keyboard("{Escape}");
     expect(input()).toHaveFocus();
   });
+
+  it("입력창에 글자가 있음 → Esc → 입력창이 비고 커서는 입력창에 그대로", async () => {
+    const { user } = await setup();
+    await user.type(input(), "하늘");
+    await user.keyboard("{Escape}");
+    expect(input()).toHaveValue("");
+    expect(input()).toHaveFocus();
+  });
 });

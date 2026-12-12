@@ -109,6 +109,12 @@ export function useGameForm(
     setErrorMessage(null);
   }, []);
 
+  /** Esc → 친 글자를 비운다. 한글 조합 중의 Esc는 조합 취소로 둔다 */
+  const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key !== "Escape" || e.nativeEvent.isComposing || !inputWord) return;
+    clearInput();
+  };
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setInputWord(e.target.value);
     if (keepInputOnFailure && isError) clearError();
@@ -123,6 +129,7 @@ export function useGameForm(
     inputRef,
     dummyInputRef,
     handleInputChange,
+    handleInputKeyDown,
     handleSubmit,
     clearError,
     clearInput,

@@ -96,9 +96,13 @@ function LatestRowView({ row }: { row: LatestRow }) {
  * 카드 전 상단바(커밋 75e3d60)의 모양, 표시 규칙은 카드와 같은 latest 계산
  */
 export default function TopBar({ latest }: { latest: LatestRow | null }) {
+  // 첫 입력 전: 방금 입력 줄 자리와 아래 굵은 선 없이 머리줄 + 안내
+  const empty = latest === null;
   return (
     // 다크는 위 선을 두지 않는다: 기록 판 카드 위 가장자리가 그 역할을 한다
-    <div className="border-t border-t-gray-300 dark:border-t-0 border-b-2 border-b-gray-400 dark:border-b-zinc-600">
+    <div
+      className={`border-t border-t-gray-300 dark:border-t-0 ${empty ? "" : "border-b-2 border-b-gray-400 dark:border-b-zinc-600"}`}
+    >
       <Table className="table-fixed" aria-label="방금 입력">
         <TableHeader>
           <TableRow>
@@ -110,6 +114,11 @@ export default function TopBar({ latest }: { latest: LatestRow | null }) {
         </TableHeader>
         <TableBody>{latest && <LatestRowView row={latest} />}</TableBody>
       </Table>
+      {empty && (
+        <p className="py-6 text-center text-sm text-gray-400 dark:text-zinc-500">
+          단어를 입력하면 가까운 순으로 여기에 기록됩니다
+        </p>
+      )}
     </div>
   );
 }

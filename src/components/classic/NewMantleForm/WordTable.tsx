@@ -63,24 +63,21 @@ interface WordTableProps {
 
 /**
  * 기록 표 (docs/archive/ui/word-list/plan.md 1). 방금 항목은 진행 상황 카드가 따로 보여 주고, 표는 낸 단어 전체를 순위순으로.
- * 머리줄은 표 맨 위. 카드 모드는 기록이 없어도 머리줄을 보여 준다 (카드 아래 표 자리를 미리 알린다).
- * 상단바 모드는 머리줄을 상단바가 맡아서 기록이 없으면 표 없음
+ * 머리줄은 표 맨 위. 기록이 없으면 표를 그리지 않는다: 입력 전에는 고른 보기 방식(카드 / 상단바)만 보이게
  */
 const WordTable: React.FC<WordTableProps> = ({ history, showAll, underTopBar = false }) => {
   const displayed = showAll ? history : history.slice(0, VISIBLE_HISTORY_COUNT);
-  if (displayed.length === 0 && underTopBar) return null;
+  if (displayed.length === 0) return null;
   return (
     <div className={underTopBar ? "" : "mt-3"}>
-      {/* 기록이 있으면 입력창에서 Tab으로 오는 자리. Tab·Shift+Tab 모두 입력창으로 돌아간다.
+      {/* 입력창에서 Tab으로 오는 자리. Tab·Shift+Tab 모두 입력창으로 돌아간다.
           키보드로 왔을 때만 얇은 안쪽 테두리로 표에 와 있음을 보인다 (감싸는 div가 overflow-auto라 바깥 테두리는 잘린다) */}
       <Table
         className="table-fixed outline-none focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-gray-900 dark:focus-visible:ring-zinc-100"
         aria-label="기록"
-        {...(displayed.length > 0 && {
-          id: HISTORY_TABLE_ID,
-          tabIndex: 0,
-          onKeyDown: onHistoryKeyDown,
-        })}
+        id={HISTORY_TABLE_ID}
+        tabIndex={0}
+        onKeyDown={onHistoryKeyDown}
       >
         {/* 상단바 모드는 상단바 머리줄을 같이 쓴다 */}
         {!underTopBar && (

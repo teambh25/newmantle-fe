@@ -246,4 +246,12 @@ describe("Esc로 입력창에", () => {
     await user.keyboard("{Escape}");
     expect(gameInput()).toHaveFocus();
   });
+
+  it("입력창에 글자가 있음 → Esc → 입력창이 비고 커서는 입력창에 그대로", async () => {
+    const { user } = await renderExcelHome();
+    await user.type(gameInput(), "하늘");
+    await user.keyboard("{Escape}");
+    expect(gameInput()).toHaveValue("");
+    expect(gameInput()).toHaveFocus();
+  });
 });

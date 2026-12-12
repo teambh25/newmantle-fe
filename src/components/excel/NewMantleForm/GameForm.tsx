@@ -31,6 +31,7 @@ export const GameForm: React.FC<GameFormProps> = ({
     inputRef,
     dummyInputRef,
     handleInputChange,
+    handleInputKeyDown,
     handleSubmit,
     clearInput,
   } = useGameForm(submitAction);
@@ -75,6 +76,7 @@ export const GameForm: React.FC<GameFormProps> = ({
             handleInputChange(e);
             onInputEdit?.();
           }}
+          onKeyDown={handleInputKeyDown}
           placeholder={errorMessage || "단어 입력"}
           className="w-full h-full px-4 outline-none text-base bg-transparent font-sans text-black"
           disabled={isLoading}
