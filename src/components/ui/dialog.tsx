@@ -38,12 +38,19 @@ const MOBILE_SHEET_CLASS = [
   "max-sm:data-[state=open]:zoom-in-100 max-sm:data-[state=closed]:zoom-out-100",
 ].join(" ")
 
-// 휴대폰 키보드는 화면 위에 덮여 올라와 아래에 붙은 시트를 가린다. 보이는 영역(visualViewport) 바닥에 시트를 붙인다
+// iOS(모든 iOS 브라우저는 사파리 엔진)인지. iPadOS는 맥으로 보고해서 터치 지점 수로 가른다
+function isIOS() {
+  return /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+}
+
+// iOS 키보드는 페이지 화면을 줄이지 않고 위에 덮여 올라와 아래에 붙은 시트를 가린다. 보이는 영역(visualViewport) 바닥에 시트를 붙인다.
+// 안드로이드는 viewport의 interactive-widget으로 키보드가 페이지 화면을 줄여 시트가 저절로 키보드 위에 있다. 여기서도 맞추면
+// 보이는 영역이 먼저 줄고 페이지 화면이 뒤따라 주는 사이 키보드 높이만큼 더 올라갔다가 내려온다
 function useKeyboardSafeBottom(enabled: boolean) {
   const [style, setStyle] = React.useState<React.CSSProperties>()
   React.useEffect(() => {
     const vv = window.visualViewport
-    if (!enabled || !vv) return
+    if (!enabled || !vv || !isIOS()) return
     const update = () => {
       const hidden = window.innerHeight - vv.height - vv.offsetTop
       setStyle(hidden > 0 ? { bottom: hidden, maxHeight: vv.height } : { maxHeight: vv.height })
