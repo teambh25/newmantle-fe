@@ -10,7 +10,7 @@ export default function SessionStallDialog() {
   return (
     // 고르지 않고 닫으면(X·바깥·ESC) 이번 요청은 실패로 끝난다. 다시 내면 처음부터 확인한다
     <Dialog open={open} onOpenChange={(next) => !next && chooseOnSessionStall("cancel")}>
-      <DialogContent role="alertdialog" className="max-w-md sm:rounded-xl">
+      <DialogContent role="alertdialog" className="max-w-md">
         <DialogHeader>
           <DialogTitle>로그인이 원활하지 않아요</DialogTitle>
           {/* 문장마다 줄을 나누고, 한국어는 단어 중간에서 끊지 않는다. 넘치면 두 줄 길이를 맞춰 한 단어만 남지 않게 한다 */}

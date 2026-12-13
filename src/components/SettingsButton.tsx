@@ -244,14 +244,14 @@ export function SettingsButton({ theme, variant, onThemeChange, progressView, to
       {/* 피드백 팝업 */}
       <Dialog open={showSurvey} onOpenChange={setShowSurvey}>
         <DialogContent
-          className={`max-w-md ${isExcel ? "p-0 overflow-hidden" : "sm:rounded-xl"}`}
+          className={`max-w-md ${isExcel ? "p-0 overflow-hidden" : ""}`}
           aria-describedby={undefined}
         >
           {/* excel은 시트 첫 행이 제목 역할. 스크린리더용 이름만 둔다 */}
           {isExcel && <DialogTitle className="sr-only">피드백</DialogTitle>}
           {!isExcel && (
             <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
+              <DialogTitle className="flex items-center gap-2 pl-0">
                 <MessageSquare className="text-blue-600 dark:text-blue-400" size={20} />
                 피드백
               </DialogTitle>

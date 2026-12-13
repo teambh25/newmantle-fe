@@ -26,11 +26,11 @@ const TONE = {
 
 // PC는 가운데 모달, 모바일은 아래에 붙는 바텀시트. 넘치면 안에서 스크롤 (요구사항 5)
 const SHEET_CLASS = [
-  "left-0 top-auto bottom-0 translate-x-0 translate-y-0 max-w-none rounded-t-2xl max-h-[90dvh] overflow-y-auto",
+  "left-0 top-auto bottom-0 translate-x-0 translate-y-0 w-full max-w-none rounded-none rounded-t-2xl max-h-[90dvh] overflow-y-auto",
   "max-sm:data-[state=open]:slide-in-from-bottom-full max-sm:data-[state=closed]:slide-out-to-bottom-full",
   "max-sm:data-[state=open]:slide-in-from-left-0 max-sm:data-[state=closed]:slide-out-to-left-0",
   "max-sm:data-[state=open]:zoom-in-100 max-sm:data-[state=closed]:zoom-out-100",
-  "sm:left-[50%] sm:top-[50%] sm:bottom-auto sm:translate-x-[-50%] sm:translate-y-[-50%] sm:max-w-md sm:rounded-xl sm:max-h-[85vh]",
+  "sm:left-[50%] sm:top-[50%] sm:bottom-auto sm:translate-x-[-50%] sm:translate-y-[-50%] sm:w-[calc(100%-2rem)] sm:max-w-md sm:rounded-xl sm:max-h-[85vh]",
 ].join(" ");
 
 export function ResultDialog({ open, onOpenChange, givenUp, attempts, answer, onShare, onFeedback }: ResultDialogProps) {
@@ -78,8 +78,7 @@ export function ResultDialog({ open, onOpenChange, givenUp, attempts, answer, on
         )}
 
         {/* 3. 공유·피드백: 가운데 정렬한 작은 버튼 한 쌍 */}
-        {/* 무게가 같은 두 선택이라 폭을 같게 */}
-        <div className="grid grid-cols-2 gap-2">
+        <div className="flex justify-center gap-2">
           <Button variant="outline" size="sm" onClick={onShare} className="text-gray-700 dark:text-zinc-200">
             <Share2 className="mr-1.5 h-3.5 w-3.5" />
             공유하기
@@ -138,9 +137,9 @@ export function ResultStrip({ givenUp, attempts, onReopen }: ResultStripProps) {
 export function FeedbackDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md sm:rounded-xl" aria-describedby={undefined}>
+      <DialogContent className="max-w-md" aria-describedby={undefined}>
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
+          <DialogTitle className="flex items-center gap-2 pl-0">
             <MessageSquare className="text-blue-600 dark:text-blue-400" size={20} />
             피드백
           </DialogTitle>

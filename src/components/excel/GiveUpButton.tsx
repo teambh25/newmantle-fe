@@ -111,7 +111,7 @@ const GiveUpButton: React.FC<GiveUpButtonProps> = ({
             <div className="flex items-start gap-3">
               <TriangleAlert className="h-8 w-8 shrink-0 text-amber-500" aria-hidden="true" />
               <div className="min-w-0">
-                <DialogTitle className="text-[15px] font-normal text-black break-all">
+                <DialogTitle className="px-0 text-[15px] font-normal text-black break-all">
                   {fileName}을 포기하시겠습니까?
                 </DialogTitle>
                 {/* 포기 결과를 창에 명시 (docs/rules/hint-giveup.md C-2) */}
