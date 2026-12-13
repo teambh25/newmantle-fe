@@ -36,8 +36,8 @@ export const KeyboardTip: React.FC = () => {
           >
             <p className="mb-1 font-semibold">단축키 설명</p>
             <p>Tab: 입력창 ↔ 기록 표</p>
-            <p>Shift+Tab: 입력창 → 힌트 → 포기</p>
-            <p>Enter·Space: 힌트·포기 실행</p>
+            <p>Shift+Tab: 입력창 → 힌트 → 포기 (선택)</p>
+            <p>Enter·Space: 선택한 버튼 실행</p>
             <p>Esc: 입력창 선택 / 비우기</p>
           </TooltipContent>
         </Tooltip>
