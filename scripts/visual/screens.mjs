@@ -9,8 +9,8 @@ const GAME_KEY = "newmantle_game_data";
 export const RETURNING = {
   newmantle_rule_modal_seen: "1",
   newmantle_input_tooltip_done: "1",
-  "newmantle-progress-view-tooltip-done": "1",
-  "newmantle-excel-progress-view-tooltip-done": "1",
+  "newmantle-settings-tooltip-done": "1",
+  "newmantle-excel-settings-tooltip-done": "1",
   "stats-tooltip-dismissed": "1",
   "login-tooltip-dismissed": "1",
   newmantle_last_seen_notification_id: "999999",
