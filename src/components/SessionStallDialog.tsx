@@ -14,7 +14,7 @@ export default function SessionStallDialog() {
         <DialogHeader>
           <DialogTitle>로그인이 원활하지 않아요</DialogTitle>
           {/* 문장마다 줄을 나누고, 한국어는 단어 중간에서 끊지 않는다. 넘치면 두 줄 길이를 맞춰 한 단어만 남지 않게 한다 */}
-          <DialogDescription className="break-keep [text-wrap:balance] space-y-1">
+          <DialogDescription className="[text-wrap:balance] space-y-1">
             <span className="block">잠시 후 다시 시도해 주세요.</span>
             <span className="block">계속 문제가 발생하면 기록 없이 게스트로 플레이할 수 있어요.</span>
           </DialogDescription>
@@ -22,10 +22,10 @@ export default function SessionStallDialog() {
         {/* 모바일도 두 버튼을 나란히: 둘 중 하나를 고르는 창이라 같은 무게로 보인다 */}
         <div className="grid grid-cols-2 gap-2">
           {/* 좁은 화면(360px)에서는 긴 버튼 글자가 두 줄이 된다 */}
-          <Button className="h-auto min-h-10 whitespace-normal break-keep" onClick={() => chooseOnSessionStall("retry")}>
+          <Button className="h-auto min-h-10 whitespace-normal" onClick={() => chooseOnSessionStall("retry")}>
             다시 시도
           </Button>
-          <Button variant="outline" className="h-auto min-h-10 whitespace-normal break-keep" onClick={() => chooseOnSessionStall("guest")}>
+          <Button variant="outline" className="h-auto min-h-10 whitespace-normal" onClick={() => chooseOnSessionStall("guest")}>
             기록 없이 플레이
           </Button>
         </div>

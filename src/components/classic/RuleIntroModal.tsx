@@ -43,8 +43,9 @@ const RuleIntroModal: React.FC<RuleIntroModalProps> = ({ open, onClose, onStart 
         }}
       >
         <DialogHeader>
-          <DialogTitle className="text-blue-600 dark:text-blue-400">오늘의 정답 단어를 맞혀보세요!</DialogTitle>
-          <DialogDescription className="text-left text-sm text-gray-600 dark:text-zinc-400 leading-relaxed pt-2 break-keep">
+          {/* 닫기(X) 자리를 비운다. 모바일은 가운데 정렬이라 양쪽을 같이 비워 가운데를 지킨다 */}
+          <DialogTitle className="px-6 sm:pl-0 leading-snug text-blue-600 dark:text-blue-400">오늘의 정답 단어를 맞혀보세요!</DialogTitle>
+          <DialogDescription className="text-left text-sm text-gray-600 dark:text-zinc-400 leading-relaxed pt-2">
             단어를 입력하면 정답과 얼마나 비슷한지 알려드려요.
             <br />
             유사도를 참고해 매일 바뀌는 정답을 찾아보세요!
