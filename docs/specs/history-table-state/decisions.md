@@ -55,7 +55,7 @@
   (A) 사용자 속성만 본다. 끝날 때 이벤트(`Game Completed`·`Game Given Up`)에 찍힌 값이 최종 상태
   (B) 누를 때마다 이벤트를 보낸다. 기간을 두지 않는다
   (C) B와 같고 배포 후 일주일만 보낸 뒤 지운다
-선택 — C. 이벤트 `History Table Toggled`(`quiz_date`, `state`, `attempts`)
+선택 — C. 이벤트 `History Table Toggled`(`quiz_date`, `state`, `attempts`, `history_rows`). `history_rows`는 접었을 때 줄 수를 정하려고 Dec-6 뒤에 더했다: `attempts`는 힌트로 받은 단어를 세지 않아 표 길이와 다를 수 있다(사용자)
 근거 — 2026-12 사용량이 56,783개로 월 한도(2M)의 약 3%라 여유가 있다(사용자 확인). 모든 사용자가 하루 5번 눌러도 일주일 3.5만 개(한도의 약 1.75%)다. 누를 때만 나가 단어 제출에 비례하지 않는다. 화면 설정 전환은 사용자 속성으로 충분하다는 규칙(docs/rules/amplitude.md 4장)의 기간 한정 예외라, 판단에 필요한 일주일만 보낸다. 사용자 속성은 그대로 둔다
 영향 — `NewMantleForm`, docs/rules/amplitude.md 2·4장, Dec-3, Phase 3
 상태 — active
