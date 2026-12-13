@@ -75,7 +75,7 @@ function BannerRow({ mark, word, stat, sub }: { mark?: React.ReactNode; word: st
       {(stat || sub) && (
         <span className="inline-flex shrink-0 items-baseline gap-1.5 tabular-nums">
           {stat && <span className="font-semibold">{stat}</span>}
-          {sub && <span className="text-sm text-gray-500 dark:text-zinc-300">{sub}</span>}
+          {sub && <span className="text-sm text-gray-500 dark:text-zinc-400">{sub}</span>}
         </span>
       )}
     </>
@@ -101,7 +101,7 @@ function BannerContent({ latest }: { latest: LatestRow }) {
     // 아이콘만: 단어도 보이면 결과가 붙을 때 가운데 맞춤 때문에 같은 단어가 옆으로 밀려 보인다
     return (
       <Mark label="제출 중">
-        <Loader2 className={`${icon} animate-spin text-gray-400 dark:text-zinc-400`} aria-hidden="true" />
+        <Loader2 className={`${icon} animate-spin text-gray-400 dark:text-zinc-450`} aria-hidden="true" />
       </Mark>
     );
   }
@@ -109,7 +109,7 @@ function BannerContent({ latest }: { latest: LatestRow }) {
     switch (latest.tone) {
       case "unknown":
         // 단어 목록에 없는 단어: 정상 제출처럼 "단어 + 결과", 아이콘 없이 순위 자리에 회색 글자 (문구는 여기서 고침)
-        return <BannerRow word={latest.word} stat={<span className="text-gray-500 dark:text-zinc-300">미등록 단어</span>} />;
+        return <BannerRow word={latest.word} stat={<span className="text-gray-500 dark:text-zinc-400">미등록 단어</span>} />;
       case "failed":
         // 어떤 단어인지는 입력창에 남아 있어서 문구만
         return <BannerFailure text={latest.message ?? ""} />;
@@ -127,7 +127,7 @@ function BannerContent({ latest }: { latest: LatestRow }) {
         // "소리 정답"
         return <BannerRow word={latest.word} stat={<span className={ANSWER_TEXT}>정답</span>} />;
       case "givenUp":
-        return <BannerRow word={latest.word} stat={<span className="text-gray-500 dark:text-zinc-300">정답</span>} />;
+        return <BannerRow word={latest.word} stat={<span className="text-gray-500 dark:text-zinc-400">정답</span>} />;
     }
   }
   const w = latest.word;
@@ -185,7 +185,7 @@ const ProgressCard: React.FC<ProgressCardProps> = ({ latest, best, end, error = 
           </div>
         ) : (
           // 처음: 첫 입력을 부른다 (문구는 여기서 고침)
-          <p className="text-xs text-gray-400 dark:text-zinc-400">단어를 입력하면 진행도가 올라가요!</p>
+          <p className="text-xs text-gray-400 dark:text-zinc-450">단어를 입력하면 진행도가 올라가요!</p>
         )}
       </div>
 
@@ -229,7 +229,7 @@ const ProgressCard: React.FC<ProgressCardProps> = ({ latest, best, end, error = 
         <span
           role="img"
           aria-label={end === "solved" ? "정답" : end === "givenUp" ? "포기" : "정답 자리"}
-          className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 ${end === "solved" ? "text-blue-600 dark:text-blue-400" : "text-gray-400 dark:text-zinc-400"}`}
+          className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 ${end === "solved" ? "text-blue-600 dark:text-blue-400" : "text-gray-400 dark:text-zinc-450"}`}
           style={{ left: pct(TRACK_END_POSITION) }}
         >
           {end === "givenUp" ? <X className="h-5 w-5" aria-hidden="true" /> : <PartyPopper className="h-5 w-5" aria-hidden="true" />}
@@ -237,7 +237,7 @@ const ProgressCard: React.FC<ProgressCardProps> = ({ latest, best, end, error = 
       </div>
 
       {/* 숫자 눈금: 경계 금 아래 */}
-      <div aria-hidden="true" className="relative h-4 text-[10px] leading-4 text-gray-500 dark:text-zinc-300 tabular-nums">
+      <div aria-hidden="true" className="relative h-4 text-[10px] leading-4 text-gray-500 dark:text-zinc-400 tabular-nums">
         {TICKS.map(({ tier, rank }) => (
           <span key={rank} className="absolute -translate-x-1/2" style={{ left: pct(trackCellBottom(tier)) }}>
             {rank}위

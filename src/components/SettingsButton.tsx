@@ -78,7 +78,7 @@ function ChoiceRow<T extends string>({
   isExcel: boolean;
 }) {
   return (
-    <div className={`flex items-center justify-between gap-3 ${ROW_HEIGHT} ${isExcel ? "text-[#217346]" : "text-gray-600 dark:text-zinc-300"}`}>
+    <div className={`flex items-center justify-between gap-3 ${ROW_HEIGHT} ${isExcel ? "text-[#217346]" : "text-gray-600 dark:text-zinc-400"}`}>
       <div className="flex items-center gap-2">
         <Icon size={16} />
         <span className={`text-sm whitespace-nowrap ${isExcel ? "font-bold" : "font-semibold"}`}>{label}</span>
@@ -116,7 +116,7 @@ export function SettingsButton({ theme, variant, onThemeChange, progressView, to
     setOpen((v) => !v);
     if (tooltip?.show) tooltip.onDismiss();
   };
-  const rowClass = `w-full flex items-center gap-2 ${ROW_HEIGHT} rounded-md transition-colors hover:bg-gray-50 dark:hover:bg-zinc-800 ${isExcel ? "text-[#217346]" : "text-gray-600 dark:text-zinc-300"}`;
+  const rowClass = `w-full flex items-center gap-2 ${ROW_HEIGHT} rounded-md transition-colors hover:bg-gray-50 dark:hover:bg-zinc-800 ${isExcel ? "text-[#217346]" : "text-gray-600 dark:text-zinc-400"}`;
   const rowLabelClass = `text-sm ${isExcel ? "font-bold" : "font-semibold"}`;
   const { user, displayName, isLoading, signOut } = useAuthUser();
   // 닉네임 첫 글자. 닉네임 버튼 동그라미에 들어간다. 로그인했는데 닉네임 조회가 실패했으면 ?
@@ -151,7 +151,7 @@ export function SettingsButton({ theme, variant, onThemeChange, progressView, to
           aria-label="설정"
           className={`${isLoading ? "guest-only " : ""}flex items-center justify-center transition-all ${isExcel
             ? "w-8 h-8 border border-gray-300 bg-[#f3f2f1] text-[#217346] hover:bg-[#e1dfdd] rounded-sm"
-            : "w-8 h-8 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-full dark:text-zinc-400 dark:hover:text-blue-400 dark:hover:bg-blue-950"
+            : "w-8 h-8 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-full dark:text-zinc-450 dark:hover:text-blue-400 dark:hover:bg-blue-950"
             }`}
         >
           {open ? <X size={20} /> : <Settings size={20} />}
@@ -176,7 +176,7 @@ export function SettingsButton({ theme, variant, onThemeChange, progressView, to
               </div>
               <button
                 onClick={signOut}
-                className={`shrink-0 text-xs font-semibold hover:underline underline-offset-2 ${isExcel ? "text-gray-600 hover:text-[#217346]" : "text-gray-600 hover:text-gray-900 dark:text-zinc-300 dark:hover:text-zinc-100"}`}
+                className={`shrink-0 text-xs font-semibold hover:underline underline-offset-2 ${isExcel ? "text-gray-600 hover:text-[#217346]" : "text-gray-600 hover:text-gray-900 dark:text-zinc-400 dark:hover:text-zinc-200"}`}
               >
                 로그아웃
               </button>

@@ -20,7 +20,7 @@ export const KeyboardTip: React.FC = () => {
               ref={triggerRef}
               role="img"
               aria-label="키보드 이동 안내"
-              className="inline-flex text-gray-400 hover:text-gray-600 dark:text-zinc-500 dark:hover:text-zinc-300"
+              className="inline-flex text-gray-400 hover:text-gray-600 dark:text-zinc-450 dark:hover:text-zinc-400"
             >
               <Info className="h-4 w-4" aria-hidden="true" />
             </span>

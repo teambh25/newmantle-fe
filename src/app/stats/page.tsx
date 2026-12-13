@@ -101,7 +101,7 @@ export default function StatsPage() {
           ) : overview ? (
             <SubpageContent className="space-y-10">
               <section className="space-y-4">
-                <h2 className="flex items-center gap-1.5 text-lg sm:text-xl font-bold text-gray-800 dark:text-zinc-100 border-b pb-2">
+                <h2 className="flex items-center gap-1.5 text-lg sm:text-xl font-bold text-gray-800 dark:text-zinc-200 border-b pb-2">
                   요약
                   <StatsSummaryHelp />
                 </h2>
@@ -110,7 +110,7 @@ export default function StatsPage() {
               
               <section className="space-y-4">
                 <div className="flex items-center justify-between gap-3 border-b pb-2">
-                  <h2 className="text-lg sm:text-xl font-bold text-gray-800 dark:text-zinc-100">최근 활동 기록</h2>
+                  <h2 className="text-lg sm:text-xl font-bold text-gray-800 dark:text-zinc-200">최근 활동 기록</h2>
                   <ChoiceGroup
                     label="캘린더 보기"
                     value={answersOnly ? "answers" : "all"}

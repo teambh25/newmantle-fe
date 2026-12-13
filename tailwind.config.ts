@@ -56,6 +56,10 @@ const config = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+        // 다크 글자 3단계(본문 zinc-200 / 보조 zinc-400 / 흐린 zinc-450)의 흐린 단계. zinc-500은 카드 위 대비가 4.5에 못 미친다
+        zinc: {
+          450: "#85858e",
+        },
         game: {
           bg: "#F6F1E9",
           yellow: "#FFD93D",

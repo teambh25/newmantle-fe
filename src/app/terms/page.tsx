@@ -80,10 +80,10 @@ export default function TermsPage() {
           <div className="w-full max-w-2xl space-y-8">
             {articles.map((article) => (
               <section key={article.title}>
-                <h2 className="text-lg font-semibold text-gray-800 dark:text-zinc-100 mb-2">{article.title}</h2>
+                <h2 className="text-lg font-semibold text-gray-800 dark:text-zinc-200 mb-2">{article.title}</h2>
                 <div className="space-y-2">
                   {article.paragraphs.map((paragraph, i) => (
-                    <p key={i} className="text-gray-600 dark:text-zinc-300 leading-relaxed">
+                    <p key={i} className="text-gray-600 dark:text-zinc-400 leading-relaxed">
                       {paragraph}
                     </p>
                   ))}

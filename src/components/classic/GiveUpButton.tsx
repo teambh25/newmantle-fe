@@ -136,7 +136,7 @@ const GiveUpButton: React.FC<GiveUpButtonProps> = ({
             <button
               type="button"
               onClick={closeAndReturn}
-              className="-mt-2 justify-self-center sm:justify-self-end text-xs text-gray-400 dark:text-zinc-400 underline underline-offset-2 hover:text-gray-600 dark:hover:text-zinc-300"
+              className="-mt-2 justify-self-center sm:justify-self-end text-xs text-gray-400 dark:text-zinc-450 underline underline-offset-2 hover:text-gray-600 dark:hover:text-zinc-400"
             >
               힌트 없이 계속하기
             </button>
