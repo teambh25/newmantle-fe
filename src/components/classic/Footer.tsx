@@ -2,11 +2,11 @@ import React from "react";
 import Link from "next/link";
 import { Github } from "lucide-react";
 
-// 다크는 띠 없이 페이지 바탕에 녹이고 링크도 회색: 푸터가 눈에 띄지 않게
+// 다크는 띠 없이 페이지 바탕에 녹이고 링크도 회색: 푸터가 눈에 띄지 않게. 본문과의 경계는 옅은 위쪽 선으로만
 // 배경은 전체 폭, 내용은 게임 화면과 같은 폭(max-w-2xl)으로 가운데 정렬 (docs/archive/ui/footer/plan.md)
 const Footer: React.FC = () => {
   return (
-    <footer className="w-full mt-6 py-4 bg-gray-100 dark:bg-transparent">
+    <footer className="w-full mt-6 py-4 bg-gray-100 dark:bg-transparent dark:border-t dark:border-zinc-800">
       <div className="w-full max-w-2xl mx-auto px-4 flex flex-col items-center gap-2">
         <div className="flex space-x-4">
           {/* 페이지를 새로 불러오지 않아 상단바 로그인 정보를 다시 받지 않는다 */}
