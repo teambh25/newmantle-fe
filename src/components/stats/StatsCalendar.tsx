@@ -6,7 +6,7 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { CalendarEntry, CalendarStatus } from "@/types/stats";
 import type { CalendarRange } from "@/utils/statsCalendar";
 import { cn } from "@/lib/utils";
-import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { useIsMobileWidth } from "@/hooks/useMediaQuery";
 import { TooltipPortal } from "@radix-ui/react-tooltip";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
@@ -38,7 +38,6 @@ const LEVEL_BY_KEY = new Map(LEVELS.map((l) => [l.level, l]));
 const WEEKDAY_LABELS = ["", "월", "", "수", "", "금", ""];
 
 // 한 화면에 PC는 6개월(26주), 모바일은 칸을 손가락으로 누를 수 있게 3개월(13주)씩 보여 주고 이전·다음 버튼으로 오간다
-const PC_QUERY = "(min-width: 640px)";
 const PC_PAGE_WEEKS = 26;
 const MOBILE_PAGE_WEEKS = 13;
 
@@ -75,7 +74,7 @@ type BubbleAnchor = { top: number; right: number } | null;
 export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range, answersOnly = false }) => {
   const { today } = range;
   // 0이 오늘이 든 최근 6개월, 1이 그 앞 6개월
-  const pageWeeks = useMediaQuery(PC_QUERY) ? PC_PAGE_WEEKS : MOBILE_PAGE_WEEKS;
+  const pageWeeks = useIsMobileWidth() ? MOBILE_PAGE_WEEKS : PC_PAGE_WEEKS;
   // 화면 단위가 바뀌면(창 폭이 PC↔모바일을 넘나들면) 처음 화면으로 돌아간다
   const [paging, setPaging] = useState({ pageWeeks, page: 0 });
   const page = paging.pageWeeks === pageWeeks ? paging.page : 0;
