@@ -1155,9 +1155,10 @@
   (A) 둘 다 포기 확인 창과 같은 엑셀 메시지 상자 모양: 흰 제목 줄, 왼쪽 아이콘, 회색 버튼, 기본 선택만 진한 테두리
   (B) 공통 모양 그대로 두고 색만 녹색으로
 선택 — A. 세 창이 같은 모양 조각을 써서 따로 놀지 않게 한다. 기본 선택(다시 시도, 시작하기)은 엑셀 창처럼 왼쪽. 닉네임 입력칸은 셀처럼 네모난 칸에 녹색 테두리. 닉네임 창은 모바일에서 아래 시트(키보드에 가리지 않게, main-ui Dec-40)
+  - 설정 메뉴의 피드백 창도 같은 네모 테두리(모바일 아래 시트도 위 모서리를 둥글리지 않는다). 셀 모양 내용이 제목 역할이라 제목 줄은 두지 않는다(사용자, 2026-12-13)
   - 포기 확인 창 설명은 제목처럼 -습니다 말투로, 두 문장으로 나눈다(사용자 지적, 2026-12-13)
 근거 — 사용자 결정. B는 모서리·버튼 모양이 그대로라 여전히 엑셀 창처럼 보이지 않는다(ai-selected)
-영향 — `src/components/excel/messageBox.tsx`, `GiveUpButton.tsx`, `src/components/NicknameSetupModal.tsx`, `src/components/SessionStallDialog.tsx`, `src/app/page.tsx`
+영향 — `src/components/excel/messageBox.tsx`, `GiveUpButton.tsx`, `src/components/SettingsButton.tsx`(피드백 창), `src/components/NicknameSetupModal.tsx`, `src/components/SessionStallDialog.tsx`, `src/app/page.tsx`
 상태 — active
 
 ### Dec-95. 피드백 마지막 행: 글자 수와 보내기 버튼을 한 셀에

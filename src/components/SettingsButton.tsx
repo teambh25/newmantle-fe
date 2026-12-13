@@ -7,6 +7,7 @@ import { UITheme } from "@/hooks/useUITheme";
 import { ChoiceGroup, type ChoiceOption } from "@/components/ChoiceGroup";
 import ClassicSurveyForm from "@/components/classic/SurveyForm";
 import ExcelSurveyContent from "@/components/excel/SurveyForm";
+import { EXCEL_DIALOG_CLASS } from "@/components/excel/messageBox";
 import SettingsTooltip from "@/components/SettingsTooltip";
 import type { ExcelProgressView, ProgressView } from "@/utils/progressView";
 import { readIncludeLink, writeIncludeLink } from "@/utils/shareLinkSetting";
@@ -245,7 +246,7 @@ export function SettingsButton({ theme, variant, onThemeChange, progressView, to
       <Dialog open={showSurvey} onOpenChange={setShowSurvey}>
         <DialogContent
           mobileSheet
-          className={`max-w-md ${isExcel ? "p-0 overflow-hidden" : ""}`}
+          className={isExcel ? EXCEL_DIALOG_CLASS : "max-w-md"}
           aria-describedby={undefined}
         >
           {/* excel은 시트 첫 행이 제목 역할. 스크린리더용 이름만 둔다 */}
