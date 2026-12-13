@@ -24,7 +24,7 @@ export default function Home() {
   // 같은 경로(/)에서 테마로 화면만 바꾼다 (docs/specs/excel-ui Dec-22)
   return (
     <>
-      <NicknameSetupModal />
+      <NicknameSetupModal variant={theme === "excel" ? "excel" : "classic"} />
       {theme === "excel" ? (
         <ExcelHome theme={theme} setTheme={setTheme} />
       ) : (

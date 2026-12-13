@@ -1160,3 +1160,29 @@
 근거 — Number·Alignment가 아쉽다는 것은 사용자 의견이다. excel은 엑셀처럼 보이는 것이 목적이라(docs/rules/design.md) 엑셀에 없는 아이콘이나 다른 배치는 티가 난다(ai-suggested). 표시 형식은 Dec-79대로 상자 없이 글자만 둬서 입력칸처럼 생긴 상자는 시도 횟수 칸 하나만 남긴다. 높이는 그룹 두 줄과 이름이 한 줄에 맞는 만큼만 늘렸다(ai-selected)
 영향 — `src/components/excel/Ribbon.tsx`, Dec-67, Dec-79
 상태 — active
+
+### Dec-94. excel 화면의 다른 창도 포기 확인 창 모양으로
+영향도: local · 출처: user-suggested
+
+문제 — excel에서 닉네임 설정·세션 지연 창이 classic 공통 모양(둥근 모서리, 파랑·검정 버튼)으로 떠서 엑셀 화면과 따로 논다. 포기 확인 창 설명은 제목(-습니까)과 말투가 달라 어색하다
+옵션
+  (A) 둘 다 포기 확인 창과 같은 엑셀 메시지 상자 모양: 흰 제목 줄, 왼쪽 아이콘, 회색 버튼, 기본 선택만 진한 테두리
+  (B) 공통 모양 그대로 두고 색만 녹색으로
+선택 — A. 세 창이 같은 모양 조각을 써서 따로 놀지 않게 한다. 기본 선택(다시 시도, 시작하기)은 엑셀 창처럼 왼쪽. 닉네임 입력칸은 셀처럼 네모난 칸에 녹색 테두리. 닉네임 창은 모바일에서 아래 시트(키보드에 가리지 않게, main-ui Dec-40)
+  - 포기 확인 창 설명은 제목처럼 -습니다 말투로, 두 문장으로 나눈다(사용자 지적, 2026-12-13)
+근거 — 사용자 결정. B는 모서리·버튼 모양이 그대로라 여전히 엑셀 창처럼 보이지 않는다(ai-selected)
+영향 — `src/components/excel/messageBox.tsx`, `GiveUpButton.tsx`, `src/components/NicknameSetupModal.tsx`, `src/components/SessionStallDialog.tsx`, `src/app/page.tsx`
+상태 — active
+
+### Dec-95. 피드백 마지막 행: 글자 수와 보내기 버튼을 한 셀에
+영향도: local · 출처: user-suggested
+
+문제 — 피드백 마지막 행이 넓은 빈 셀 오른쪽 끝에 글자 수, 그 옆 셀 하나를 통째로 쓴 녹색 ENTER였다. 비활성일 때 회색 셀이 머리 칸처럼 보이고, 글자 수가 버튼에 붙어 어색했다(사용자)
+옵션
+  (A) 한 셀 안에 왼쪽 글자 수, 오른쪽 엑셀 창 버튼(보내기)
+  (B) 글자 수를 입력 셀 안 오른쪽 아래로 옮기고 마지막 행은 버튼만
+선택 — A. 버튼은 확인 창(Dec-94)과 같은 회색 기본 버튼
+근거 — 셀 모양은 지키면서 버튼이 버튼처럼 보인다. B는 마지막 행이 버튼 하나만 남아 휑하다(ai-selected)
+영향 — `src/components/excel/SurveyForm.tsx` (설정 메뉴 피드백 창, 결과 블록 피드백 행)
+상태 — active
+
