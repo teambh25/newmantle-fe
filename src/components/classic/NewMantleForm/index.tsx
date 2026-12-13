@@ -208,6 +208,8 @@ export default function NewMantleForm({
                     quiz_date: gameDate,
                     state: next ? "collapsed" : "expanded",
                     attempts: gameLogic.attempts,
+                    // 접었을 때 줄 수를 정하려고: attempts는 힌트 단어를 세지 않아 표 길이와 다를 수 있다
+                    history_rows: board.history.length,
                   });
                 }}
                 variant="outline"

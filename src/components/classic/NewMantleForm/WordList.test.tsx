@@ -111,14 +111,14 @@ describe("기록 표 접힘 사용자 속성", () => {
 
 // 배포 후 일주일만 보내는 이벤트. 이벤트 코드를 지울 때 이 describe도 지운다
 describe("기록 표 토글 이벤트", () => {
-  it("접기 → 접힘·입력 수가 담긴 이벤트, 다시 더보기 → 펼침 이벤트 하나 더", async () => {
-    storeWords(nWords(8));
+  it("낸 단어 8개 + 힌트 단어 1개에서 접기 → 접힘·입력 수 8·표 줄 수 9 이벤트, 다시 더보기 → 펼침 이벤트 하나 더", async () => {
+    storeWords([word(8), { word: "힌트단어", similarity: 40, rank: 50, attempt: -1, correct: false }, ...nWords(7)]);
     await renderForm();
     const user = userEvent.setup({ pointerEventsCheck: 0 });
 
     await user.click(screen.getByRole("button", { name: "접기" }));
     expect(amplitudeEvents("History Table Toggled")).toEqual([
-      { quiz_date: getKSTDateString(), state: "collapsed", attempts: 8 },
+      { quiz_date: getKSTDateString(), state: "collapsed", attempts: 8, history_rows: 9 },
     ]);
 
     await user.click(screen.getByRole("button", { name: "더보기" }));

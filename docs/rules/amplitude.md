@@ -33,8 +33,8 @@ Amplitude에 무엇을, 언제, 어떤 이름으로 보내는지 정한다. 이�
 | `Result Shared` | 공유에 성공할 때마다 | `quiz_date`, `method`, `link_included` |
 | `Feedback Submitted` | 피드백 제출 | `quiz_date`, `entry` |
 | `Stats Page Visited` | 통계 페이지에 들어올 때, 하루(KST 날짜) 1회 | 없음 |
-| `History Table Toggled` | classic 기록 표의 접기·더보기를 누를 때마다. 배포 후 일주일만 보내고 지운다 (docs/specs/history-table-state Dec-4) | `quiz_date`, `state`, `attempts` |
-| `Temp Guest Started` | 로그인 확인이 멈춰 묻는 창에서 "게스트로 계속"을 고를 때, 페이지(새로고침 전)당 1회. 장애 영향 회원 수를 세는 데 쓴다 (`docs/rules/auth-outage.md`) | `state` | 누른 뒤 기록 표 상태 | `collapsed`(접힘), `expanded`(펼침) |
+| `History Table Toggled` | classic 기록 표의 접기·더보기를 누를 때마다. 배포 후 일주일만 보내고 지운다 (docs/specs/history-table-state Dec-4) | `quiz_date`, `state`, `attempts`, `history_rows` |
+| `Temp Guest Started` | 로그인 확인이 멈춰 묻는 창에서 "게스트로 계속"을 고를 때, 페이지(새로고침 전)당 1회. 장애 영향 회원 수를 세는 데 쓴다 (`docs/rules/auth-outage.md`) | `temp_guest_id` |
 | `temp_guest_id` |
 
 - "하루", "그날"은 퀴즈 날짜(KST `gameDate`) 기준이다. 자정을 넘겨도 열어 둔 화면은 어제 퀴즈다
@@ -62,6 +62,7 @@ Amplitude에 무엇을, 언제, 어떤 이름으로 보내는지 정한다. 이�
 | `link_included` | 공유 텍스트에 링크를 넣었는지 (링크 포함 체크박스) | true / false |
 | `entry` | 피드백을 보낸 곳 | `result`(결과창), `settings`(설정) |
 | `state` | 누른 뒤 기록 표 상태 | `collapsed`(접힘), `expanded`(펼침) |
+| `history_rows` | 누를 때 기록 표에 담긴 줄 수. 접힘과 상관없이 전부 세고, 힌트로 받은 단어도 센다 | 정수 |
 | `temp_guest_id` | 임시 게스트로 보내는 게임 요청의 게스트 id. 저장하지 않는 값이라 게임 서버 원본 로그와 맞춰 볼 때만 쓴다 | UUID |
 
 ## 3. 사용자 속성
