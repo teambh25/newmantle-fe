@@ -112,8 +112,9 @@ export const GameForm: React.FC<GameFormProps> = ({
     <form
       ref={formRef}
       onSubmit={handleSubmit}
-      className="w-full mb-6 relative z-20 bg-background [@media(pointer:coarse)]:sticky [@media(pointer:coarse)]:mb-3 [@media(pointer:coarse)]:pb-3"
-      style={{ top: -stickTop }}
+      // top은 휴대폰(sticky)에서만. PC는 relative라 top을 주면 폼이 그만큼 위로 밀려 올라간다
+      className="w-full mb-6 relative z-20 bg-background [@media(pointer:coarse)]:sticky [@media(pointer:coarse)]:top-[var(--stick-top)] [@media(pointer:coarse)]:mb-3 [@media(pointer:coarse)]:pb-3"
+      style={{ "--stick-top": `${-stickTop}px` } as React.CSSProperties}
       autoComplete="off"
     >
       {/* 날짜 제목. 타일이 생기거나 날짜를 불러오기 전에도 높이가 그대로이도록 줄마다 높이 고정 */}
