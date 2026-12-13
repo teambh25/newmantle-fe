@@ -17,7 +17,7 @@ export default function SessionStallDialog() {
         <DialogHeader>
           <DialogTitle>로그인이 원활하지 않아요</DialogTitle>
           <DialogDescription>
-            잠시 후 다시 시도해 주세요. 계속 문제가 발생하면 기록 없이 게스트로 플레이할 수 있어요.
+            잠시 후 다시 시도해 주세요. 계속 문제가 발생하면 기록 없이 게스트로 <span className="whitespace-nowrap">플레이할 수 있어요.</span>
           </DialogDescription>
         </DialogHeader>
         {/* 둘 중 하나를 고르는 창: PC는 오른쪽에 나란히, 모바일은 세로로 쌓고 "다시 시도"를 위에 */}
