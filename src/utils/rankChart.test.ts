@@ -77,20 +77,20 @@ describe("그래프 위 끝 (최고 순위의 다음 단계까지)", () => {
   const tick = (rank: number) => CHART_TICKS.find((t) => t.rank === rank)!.level;
   const top = (steps: Step[]) => chartTopLevel(chartPoints(history(steps), "playing"));
 
-  it("최고 999~301위 → 300위 눈금", () => {
-    expect(top([500, 301])).toBe(tick(300));
+  it("최고 999~300위 → 300위 눈금", () => {
+    expect(top([500, 300])).toBe(tick(300));
   });
 
-  it("최고 300~101위 → 100위 눈금", () => {
-    expect(top([500, 300])).toBe(tick(100));
+  it("최고 299~100위 → 100위 눈금", () => {
+    expect(top([500, 299])).toBe(tick(100));
   });
 
-  it("최고 100~51위 → 50위 눈금", () => {
-    expect(top([500, 100])).toBe(tick(50));
+  it("최고 99~50위 → 50위 눈금", () => {
+    expect(top([500, 99])).toBe(tick(50));
   });
 
-  it("최고 50~21위 → 20위 눈금", () => {
-    expect(top([500, 21])).toBe(tick(20));
+  it("최고 49~21위 → 20위 눈금", () => {
+    expect(top([500, 49])).toBe(tick(20));
   });
 
   it("목표 점이 있으면 정답 자리", () => {

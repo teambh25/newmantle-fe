@@ -52,7 +52,7 @@ export function chartPoints(words: SubmittedWord[], end: GameEnd): ChartPoint[] 
   return points;
 }
 
-/** 가로 눈금선: 구간 경계, 이름은 그 위 구간이 시작하는 순위 (classic 게이지 숫자 눈금과 같음) */
+/** 가로 눈금선: 구간 경계, 이름은 classic 게이지 숫자 눈금과 같음 (999 = 순위권 시작, 나머지는 N위 안쪽이 시작하는 자리) */
 export const CHART_TICKS: { rank: number; level: number }[] = (
   [
     [5, 999],
@@ -101,7 +101,7 @@ export function visibleLabels(boxes: LabelBox[], order: number[] = defaultOrder(
 
 /**
  * 그래프 위 끝 높이: 지금 최고 순위의 다음 단계 눈금까지만 (Dynamic Y-Axis, Dec-63).
- * 999~301위 → 300위, 300~101위 → 100위, 100~51위 → 50위, 50~21위 → 20위. 목표·정답 점이 있으면 정답 자리(1)
+ * 999~300위 → 300위, 299~100위 → 100위, 99~50위 → 50위, 49~20위 → 20위. 목표·정답 점이 있으면 정답 자리(1)
  */
 export function chartTopLevel(points: ChartPoint[]): number {
   if (points.some((p) => p.level === 1)) return 1;
@@ -116,7 +116,7 @@ export function chartTicks(points: ChartPoint[]): typeof CHART_TICKS {
   return CHART_TICKS.filter((t) => t.level <= top);
 }
 
-/** 점이 몇 번째 구간인지: 1 = 999~301위 … 5 = 20~1위 (눈금선 기준) */
+/** 점이 몇 번째 구간인지: 1 = 999~300위 … 5 = 19~1위 (눈금선 기준) */
 const bandOf = (p: ChartPoint) => CHART_TICKS.filter((t) => t.level <= p.level).length;
 
 /**
