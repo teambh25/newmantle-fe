@@ -5,11 +5,11 @@ import { HINT_LIMIT_RANK } from "@/utils/gameRules";
 
 describe("순위 → 배지 단계", () => {
   it.each([
-    [1, 1], [20, 1],
-    [21, 2], [50, 2],
-    [51, 3], [100, 3],
-    [101, 4], [300, 4],
-    [301, 5], [999, 5],
+    [1, 1], [19, 1],
+    [20, 2], [49, 2],
+    [50, 3], [99, 3],
+    [100, 4], [299, 4],
+    [300, 5], [999, 5],
   ])("%i위 → %i단계", (rank, tier) => {
     expect(getRankTier(rank)).toBe(tier);
   });
@@ -19,8 +19,8 @@ describe("순위 → 배지 단계", () => {
     expect([1, 2, 3, 4, 5]).not.toContain(OUT_OF_RANK_TIER);
   });
 
-  it("1단계 경계 = 힌트 한계 순위", () => {
-    expect(getRankTier(HINT_LIMIT_RANK)).toBe(1);
-    expect(getRankTier(HINT_LIMIT_RANK + 1)).toBe(2);
+  it("힌트로 받을 수 있는 가장 가까운 순위(힌트 한계)는 1단계 밖", () => {
+    expect(getRankTier(HINT_LIMIT_RANK - 1)).toBe(1);
+    expect(getRankTier(HINT_LIMIT_RANK)).toBe(2);
   });
 });

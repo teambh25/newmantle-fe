@@ -5,6 +5,7 @@ import { getRankTier, type RankTier } from "@/utils/rankTier";
 import { TRACK_END_POSITION, trackCellBottom, trackPosition } from "@/utils/rankTrack";
 import { recordBubbles, visibleBubbles } from "@/utils/progressMarks";
 import { GAUGE_BAR_END as BAR_END, gaugeFill, type GameEnd, type LatestRow } from "@/utils/board";
+import { cn } from "@/lib/utils";
 
 /** 말풍선 글자(11px)의 실제 폭 + 좌우 여백·테두리 14px. 겹침 판단용 */
 let measureCtx: CanvasRenderingContext2D | null = null;
@@ -28,9 +29,9 @@ interface ProgressCardProps {
   end: GameEnd;
 }
 
-/** 단계 경계 (순위 밖 | 301–999 | 101–300 | 51–100 | 21–50 | 1–20) */
+/** 단계 경계 (순위 밖 | 300–999 | 100–299 | 50–99 | 20–49 | 1–19) */
 const BOUNDARIES: RankTier[] = [5, 4, 3, 2, 1];
-/** 숫자 눈금: 경계 오른쪽 칸이 시작하는 순위 (999위 = 순위권 시작) (plan.md 2) */
+/** 숫자 눈금: 999위 = 순위권 시작, 나머지는 그 순위 안쪽(N위 미만) 칸이 시작하는 자리 */
 const TICKS: { tier: RankTier; rank: number }[] = [
   { tier: 5, rank: 999 },
   { tier: 4, rank: 300 },
@@ -92,7 +93,7 @@ function BannerFailure({ text }: { text: string }) {
   );
 }
 
-/** 정답 글자 색: 맞힘·초성(사실상 정답)은 맞힘 폭죽·채움과 같은 파랑, 포기는 회색. 1~20위보다 가까우니 굵기도 1~20위와 같게 */
+/** 정답 글자 색: 맞힘·초성(사실상 정답)은 맞힘 폭죽·채움과 같은 파랑, 포기는 회색. 1~19위보다 가까우니 굵기도 1~19위와 같게 */
 const ANSWER_TEXT = "text-blue-600 dark:text-blue-400 font-semibold";
 
 /** 배너 내용 (plan.md 3 표). 아이콘 단어 순위 (유사도), 순위권 밖은 순위 자리에 "순위 밖". 제출 횟수는 입력창 안내 문구가 맡는다 */
@@ -140,8 +141,8 @@ function BannerContent({ latest }: { latest: LatestRow }) {
     <Mark label="힌트로 받은 단어"><Lightbulb className={icon} aria-hidden="true" /></Mark>
   ) : null;
   // 순위권 안팎 모두 순위 자리 + 끝에 작은 유사도. 순위권 밖만 점수로 보이면 순위 단어와 모양이 너무 달라서.
-  // 굵기는 표와 같게 순위 단계 색을 따른다 (1~20위만 굵게)
-  const stat = <span className={tone}>{w.rank === -1 ? "순위 밖" : `${w.rank}위`}</span>;
+  // 카드 제목이 화면에서 가장 눈에 띄는 순위라 표보다 한 단계 굵게(500), 1~19위는 표와 같이 600
+  const stat = <span className={cn("font-medium", tone)}>{w.rank === -1 ? "순위 밖" : `${w.rank}위`}</span>;
   return <BannerRow mark={mark} word={w.word} stat={stat} sub={`(${similarity})`} />;
 }
 
