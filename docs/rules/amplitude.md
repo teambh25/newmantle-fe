@@ -35,7 +35,6 @@ Amplitude에 무엇을, 언제, 어떤 이름으로 보내는지 정한다. 이�
 | `Stats Page Visited` | 통계 페이지에 들어올 때, 하루(KST 날짜) 1회 | 없음 |
 | `History Table Toggled` | classic 기록 표의 접기·더보기를 누를 때마다. 배포 후 일주일만 보내고 지운다 (docs/specs/history-table-state Dec-4) | `quiz_date`, `state`, `attempts`, `history_rows` |
 | `Temp Guest Started` | 로그인 확인이 멈춰 묻는 창에서 "게스트로 계속"을 고를 때, 페이지(새로고침 전)당 1회. 장애 영향 회원 수를 세는 데 쓴다 (`docs/rules/auth-outage.md`) | `temp_guest_id` |
-| `temp_guest_id` |
 
 - "하루", "그날"은 퀴즈 날짜(KST `gameDate`) 기준이다. 자정을 넘겨도 열어 둔 화면은 어제 퀴즈다
 - "제출"은 서버가 단어를 판정한 것만 센다: 순위·정답 응답과 없는 단어 응답. 네트워크·서버 오류와 이미 낸 단어의 재입력은 세지 않는다

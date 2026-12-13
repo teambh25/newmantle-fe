@@ -1,5 +1,5 @@
 "use client";
-// classic 기록 표 접힘 저장·분석. 진행 상황 보기(useProgressView)와 같은 방식: localStorage + 사용자 속성, 전환 이벤트 없음
+// classic 기록 표 접힘 저장·분석. 진행 상황 보기(useProgressView)와 같은 방식: localStorage + 사용자 속성. 접기·더보기 클릭 이벤트는 누르는 곳에서 따로 보낸다
 import { useEffect, useState } from "react";
 import { setUserProperties } from "@/utils/amplitude";
 import { parseHistoryTableSetting, type HistoryTableState } from "@/utils/analytics";
