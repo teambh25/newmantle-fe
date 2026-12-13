@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { useGameForm } from "@/hooks/useGameForm";
 
@@ -30,6 +30,8 @@ interface GameFormProps {
   inputLocked?: boolean;
   /** 지금까지 제출 횟수 (힌트·다시 내기는 안 셈). 안내 문구에 다음 번호로 */
   attempts?: number;
+  /** 휴대폰에서 입력창이 붙었을 때 화면 위에서 붙은 띠 아래 끝까지의 높이(px). 그 밑에 상단바를 붙이는 데 쓴다 */
+  onStuckBottomChange?: (px: number) => void;
 }
 
 export const GameForm: React.FC<GameFormProps> = ({
@@ -46,6 +48,7 @@ export const GameForm: React.FC<GameFormProps> = ({
   statusBar,
   inputLocked = false,
   attempts = 0,
+  onStuckBottomChange,
 }) => {
   const {
     inputWord,
@@ -72,6 +75,25 @@ export const GameForm: React.FC<GameFormProps> = ({
 
   useEscapeToGameInput();
 
+  // 휴대폰은 표를 보려고 내려도 입력창이 화면 맨 위에 붙어 따라온다(sticky). 폼 전체를 붙이되 입력창 위(제목·결과 줄)만큼
+  // 위로 올려 붙여서 입력창 줄만 보이게 한다(위 12px는 여백으로 남긴다). 결과 줄이 생기고 사라지면 높이가 바뀌어 다시 잰다
+  const formRef = useRef<HTMLFormElement>(null);
+  const inputRowRef = useRef<HTMLDivElement>(null);
+  const [stickTop, setStickTop] = useState(0);
+  useLayoutEffect(() => {
+    const form = formRef.current;
+    if (!form) return;
+    const measure = () => {
+      const top = Math.max(0, (inputRowRef.current?.offsetTop ?? 0) - 12);
+      setStickTop(top);
+      onStuckBottomChange?.(Math.max(0, form.offsetHeight - top));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(form);
+    return () => observer.disconnect();
+  }, [onStuckBottomChange]);
+
   // 안내는 한 번에 하나. 힌트·포기 실패가 뜨면 없는 단어·제출 실패 표시는 푼다 (docs/archive/ui/input/plan.md 3)
   useEffect(() => {
     if (requestError) clearError();
@@ -87,7 +109,13 @@ export const GameForm: React.FC<GameFormProps> = ({
     : "border-slate-300 shadow-[0_1px_3px_rgba(0,0,0,0.06)] dark:border-input dark:shadow-none focus-visible:border-gray-900 dark:focus-visible:border-zinc-100 focus-visible:ring-[0.5px] focus-visible:ring-gray-900 dark:focus-visible:ring-zinc-100 placeholder:text-gray-400 dark:placeholder:text-zinc-450";
 
   return (
-    <form onSubmit={handleSubmit} className="w-full mb-6 relative" autoComplete="off">
+    <form
+      ref={formRef}
+      onSubmit={handleSubmit}
+      className="w-full mb-6 relative z-20 bg-background [@media(pointer:coarse)]:sticky [@media(pointer:coarse)]:mb-3 [@media(pointer:coarse)]:pb-3"
+      style={{ top: -stickTop }}
+      autoComplete="off"
+    >
       {/* 날짜 제목. 타일이 생기거나 날짜를 불러오기 전에도 높이가 그대로이도록 줄마다 높이 고정 */}
       <h2 className="mt-4 sm:mt-6 mb-3 text-center">
         <span className="block h-5 sm:h-6 text-sm sm:text-base leading-5 sm:leading-6 font-medium text-gray-500 dark:text-zinc-400 tracking-wide">{displayDate}</span>
@@ -125,7 +153,7 @@ export const GameForm: React.FC<GameFormProps> = ({
       />
       {/* 제출은 엔터(모바일은 키보드 "보내기"). 입력창 안 오른쪽에 힌트·포기 버튼. 가운데 정렬.
           위 제목과 아래 진행 상황 카드 사이에서 폭이 차츰 넓어지게: 모바일 300px, PC 360px */}
-      <div className="relative mx-auto flex max-w-[300px] items-center sm:max-w-[360px]">
+      <div ref={inputRowRef} className="relative mx-auto flex max-w-[300px] items-center sm:max-w-[360px]">
         <KeyboardTip />
         <Input
           type="text"
