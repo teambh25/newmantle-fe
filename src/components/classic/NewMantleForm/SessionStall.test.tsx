@@ -40,14 +40,15 @@ async function submitWhileStalled() {
 
 it("세션이 저장된 회원의 세션 확인이 멈춤 → 단어 제출 → 다시 시도·기록 없이 플레이를 묻고, 다시 시도하면 창이 닫히고 단어가 간다", async () => {
   const { user, options } = await submitWhileStalled();
-  expect(options.map((b) => b.textContent)).toEqual([
-    expect.stringMatching(/다시 시도/),
+  // 화면 폭에 따라 버튼 순서가 바뀌어 어떤 선택지가 있는지만 본다
+  expect(options.map((b) => b.textContent).sort()).toEqual([
     expect.stringMatching(/기록 없이 플레이/),
+    expect.stringMatching(/다시 시도/),
   ]);
   expect(gameServer.count("guess")).toBe(0);
 
   auth.getSession.mockResolvedValue({ data: { session: { access_token: "member-token" } } });
-  await user.click(options[0]);
+  await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: /다시 시도/ }));
 
   await waitFor(() => expect(gameServer.count("guess")).toBe(1));
   expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();

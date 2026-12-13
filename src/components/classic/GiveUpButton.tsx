@@ -88,8 +88,7 @@ const GiveUpButton: React.FC<GiveUpButtonProps> = ({
             onReturnToGame();
           }}
         >
-          {/* 공통 DialogHeader는 모바일에서 가운데 정렬이라 왼쪽으로 고정 */}
-          <DialogHeader className="text-left">
+          <DialogHeader>
             {/* 초성 미사용: 초성 힌트를 권하는 질문이라 "초성 힌트 받기"가 진행 버튼이 됨 (docs/archive/ui/giveup-dialog/plan.md 3) */}
             <DialogTitle className="pl-0">
               {initialConsonantHintUsed ? (
