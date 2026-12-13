@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { useGameForm } from "@/hooks/useGameForm";
+import { useIsMobileWidth } from "@/hooks/useMediaQuery";
 
 /** 게임 입력창. 첫 방문 모달이 닫힌 뒤 포커스를 옮길 때 쓴다 */
 import { GAME_INPUT_ID, useEscapeToGameInput, onGameButtonsTab, onGameInputKeyDown } from "@/utils/gameFocus";
@@ -30,7 +31,7 @@ interface GameFormProps {
   inputLocked?: boolean;
   /** 지금까지 제출 횟수 (힌트·다시 내기는 안 셈). 안내 문구에 다음 번호로 */
   attempts?: number;
-  /** 휴대폰에서 입력창이 붙었을 때 화면 위에서 붙은 띠 아래 끝까지의 높이(px). 그 밑에 상단바를 붙이는 데 쓴다 */
+  /** 모바일에서 입력창이 붙었을 때 화면 위에서 붙은 띠 아래 끝까지의 높이(px). 그 밑에 상단바를 붙이는 데 쓴다 */
   onStuckBottomChange?: (px: number) => void;
 }
 
@@ -75,11 +76,12 @@ export const GameForm: React.FC<GameFormProps> = ({
 
   useEscapeToGameInput();
 
-  // 휴대폰은 표를 보려고 내려도 입력창이 화면 맨 위에 붙어 따라온다(sticky). 폼 전체를 붙이되 입력창 위(제목·결과 줄)만큼
+  // 모바일은 표를 보려고 내려도 입력창이 화면 맨 위에 붙어 따라온다(sticky). 폼 전체를 붙이되 입력창 위(제목·결과 줄)만큼
   // 위로 올려 붙여서 입력창 줄만 보이게 한다(위 12px는 여백으로 남긴다). 결과 줄이 생기고 사라지면 높이가 바뀌어 다시 잰다
   const formRef = useRef<HTMLFormElement>(null);
   const inputRowRef = useRef<HTMLDivElement>(null);
   const [stickTop, setStickTop] = useState(0);
+  const mobile = useIsMobileWidth();
   useLayoutEffect(() => {
     const form = formRef.current;
     if (!form) return;
@@ -112,9 +114,8 @@ export const GameForm: React.FC<GameFormProps> = ({
     <form
       ref={formRef}
       onSubmit={handleSubmit}
-      // top은 휴대폰(sticky)에서만. PC는 relative라 top을 주면 폼이 그만큼 위로 밀려 올라간다
-      className="w-full mb-6 relative z-20 bg-background [@media(pointer:coarse)]:sticky [@media(pointer:coarse)]:top-[var(--stick-top)] [@media(pointer:coarse)]:mb-3 [@media(pointer:coarse)]:pb-3"
-      style={{ "--stick-top": `${-stickTop}px` } as React.CSSProperties}
+      className={`w-full relative ${mobile ? "sticky z-20 mb-3 pb-3 bg-background" : "mb-6"}`}
+      style={mobile ? { top: -stickTop } : undefined}
       autoComplete="off"
     >
       {/* 날짜 제목. 타일이 생기거나 날짜를 불러오기 전에도 높이가 그대로이도록 줄마다 높이 고정 */}

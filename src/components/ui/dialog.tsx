@@ -5,6 +5,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { useIsMobileWidth } from "@/hooks/useMediaQuery"
 
 const Dialog = DialogPrimitive.Root
 
@@ -36,20 +37,6 @@ const MOBILE_SHEET_CLASS = [
   "max-sm:data-[state=open]:slide-in-from-left-0 max-sm:data-[state=closed]:slide-out-to-left-0",
   "max-sm:data-[state=open]:zoom-in-100 max-sm:data-[state=closed]:zoom-out-100",
 ].join(" ")
-
-// 시트 모양(max-sm)일 때만 바닥 위치를 바꾼다. PC 가운데 창에 bottom을 주면 위치가 틀어진다
-function useIsMobileWidth(enabled: boolean) {
-  const [mobile, setMobile] = React.useState(false)
-  React.useEffect(() => {
-    if (!enabled) return
-    const mq = window.matchMedia("(max-width: 639.98px)")
-    const update = () => setMobile(mq.matches)
-    update()
-    mq.addEventListener("change", update)
-    return () => mq.removeEventListener("change", update)
-  }, [enabled])
-  return mobile
-}
 
 // 휴대폰 키보드는 화면 위에 덮여 올라와 아래에 붙은 시트를 가린다. 보이는 영역(visualViewport) 바닥에 시트를 붙인다
 function useKeyboardSafeBottom(enabled: boolean) {
@@ -88,7 +75,8 @@ const DialogContent = React.forwardRef<
     },
     [ref]
   )
-  const isMobile = useIsMobileWidth(mobileSheet)
+  // 시트 모양(max-sm)일 때만 바닥 위치를 바꾼다. PC 가운데 창에 bottom을 주면 위치가 틀어진다
+  const isMobile = useIsMobileWidth()
   const sheetStyle = useKeyboardSafeBottom(mobileSheet && isMobile)
   return (
   <DialogPortal>

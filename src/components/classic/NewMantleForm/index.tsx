@@ -47,7 +47,7 @@ export default function NewMantleForm({
   const [inputLocked, setInputLocked] = useState(false);
   const resultTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { view, ready: viewReady } = progressView;
-  // 휴대폰에서 붙은 입력창 띠의 아래 끝. 상단바를 그 밑에 붙인다
+  // 모바일에서 붙은 입력창 띠의 아래 끝. 상단바를 그 밑에 붙인다
   const [stuckBottom, setStuckBottom] = useState(0);
   // 게임 상태·게임판·임시 줄·결과 정보·실패 안내는 excel과 같이 쓰는 훅에서. classic만의 것은 결과창 모달 흐름
   const {
@@ -181,7 +181,7 @@ export default function NewMantleForm({
         {/* 기록 판: 다크에서만 게이지(또는 상단바)와 표를 한 카드로 묶어 입력 영역·푸터와 나눈다. 라이트는 선 없이 흰 바탕 그대로 */}
         <div className="w-full min-h-[130px] rounded-xl dark:border dark:border-zinc-700/50 dark:bg-card dark:px-3 dark:pt-3 dark:pb-1.5">
           {/* 방금 입력 칸 = 진행 상황 카드. 시작할 때도 바로 보여 준다 (docs/archive/ui/progress-card/plan.md) */}
-          {/* 카드 모드: 카드가 붙은 입력창 밑으로 들어가기 시작하면 그 자리에 상단바를 겹쳐 띄운다(휴대폰) */}
+          {/* 카드 모드: 카드가 붙은 입력창 밑으로 들어가기 시작하면 그 자리에 상단바를 겹쳐 띄운다(모바일) */}
           {viewReady && view === "card" && <StickyTopBar latest={board.latest} top={stuckBottom} onlyWhenStuck />}
           {viewReady && view === "card" && (
             <ProgressCard
@@ -192,7 +192,7 @@ export default function NewMantleForm({
               words={gameLogic.submittedWords}
             />
           )}
-          {/* 상단바: 요청 실패도 board.latest로 온다 (Dec-8). 휴대폰에서는 붙은 입력창 밑에 같이 붙는다 */}
+          {/* 상단바: 요청 실패도 board.latest로 온다 (Dec-8). 모바일에서는 붙은 입력창 밑에 같이 붙는다 */}
           {viewReady && view === "bar" && <StickyTopBar latest={board.latest} top={stuckBottom} onlyWhenStuck={false} />}
           {viewReady && (
             <WordTable
