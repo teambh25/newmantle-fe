@@ -6,6 +6,10 @@ import { CardTitle } from "./ProgressCard";
 
 const BG = "bg-background dark:bg-card";
 
+// 붙은 제목은 카드 안 제목보다 이만큼 위(입력창 쪽)에 글자가 온다: 카드 위 여백(8) + 제목 줄 글자 가운데(17) − 낮은 제목 줄 글자 가운데(16).
+// 진짜 제목 글자가 그 자리에 닿는 순간 바꿔 띄워야 바뀔 때 튀지 않는다
+const LIFT = 9;
+
 /** 상단바 모드. 모바일에서는 화면 위에 붙은 입력창 바로 밑에 같이 붙어, 표를 내려도 방금 낸 단어의 결과가 보인다. PC는 보통 상단바 */
 export default function StickyTopBar({
   latest,
@@ -44,10 +48,10 @@ export function StuckCardTitle({
 
   useEffect(() => {
     if (!mobile) return;
-    // 카드 바로 위의 높이 0인 붙는 자리가 띠 아래 끝에 닿았으면 카드가 띠 밑으로 들어가기 시작한 것
+    // 카드 바로 위의 높이 0인 붙는 자리가 띠 아래 끝보다 LIFT만큼 위로 올라갔으면, 진짜 제목 글자가 붙은 제목 글자 자리에 온 것
     const check = () => {
       const el = ref.current;
-      setStuck(!!el && top > 0 && el.getBoundingClientRect().top <= top + 1);
+      setStuck(!!el && top > 0 && el.getBoundingClientRect().top <= top - LIFT + 1);
     };
     check();
     window.addEventListener("scroll", check, { passive: true });
@@ -59,12 +63,12 @@ export function StuckCardTitle({
   }, [mobile, top]);
 
   if (!mobile) return null;
-  // 카드 제목의 겹친 사본이라 스크린 리더에서는 숨긴다. 카드와 같은 안쪽 여백이라 닿는 순간 진짜 제목과 같은 자리에 겹친다
+  // 카드 제목의 겹친 사본이라 스크린 리더에서는 숨긴다. 입력창 띠에 바로 이어 낮게 붙이고, 밑줄로 아래 표와 나눈다
   return (
-    <div ref={ref} aria-hidden="true" className="sticky z-10 h-0" style={{ top }}>
+    <div ref={ref} aria-hidden="true" className="sticky z-10 h-0" style={{ top: top - LIFT }}>
       {stuck && (
-        <div className={`${BG} px-4 pt-2`}>
-          <CardTitle latest={latest} error={error} />
+        <div className={`${BG} px-4 border-b border-gray-200 dark:border-zinc-700/50`} style={{ marginTop: LIFT }}>
+          <CardTitle latest={latest} error={error} compact />
         </div>
       )}
     </div>
