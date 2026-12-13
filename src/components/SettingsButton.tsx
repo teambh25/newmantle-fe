@@ -6,8 +6,7 @@ import { useAuthUser } from "@/hooks/useAuthUser";
 import { UITheme } from "@/hooks/useUITheme";
 import { ChoiceGroup, type ChoiceOption } from "@/components/ChoiceGroup";
 import ClassicSurveyForm from "@/components/classic/SurveyForm";
-import ExcelSurveyContent from "@/components/excel/SurveyForm";
-import { EXCEL_DIALOG_CLASS } from "@/components/excel/messageBox";
+import ExcelFeedbackDialog from "@/components/excel/FeedbackDialog";
 import SettingsTooltip from "@/components/SettingsTooltip";
 import type { ExcelProgressView, ProgressView } from "@/utils/progressView";
 import { readIncludeLink, writeIncludeLink } from "@/utils/shareLinkSetting";
@@ -243,36 +242,25 @@ export function SettingsButton({ theme, variant, onThemeChange, progressView, to
       )}
 
       {/* 피드백 팝업 */}
-      <Dialog open={showSurvey} onOpenChange={setShowSurvey}>
-        <DialogContent
-          mobileSheet
-          className={isExcel ? EXCEL_DIALOG_CLASS : "max-w-md"}
-          aria-describedby={undefined}
-        >
-          {/* excel은 시트 첫 행이 제목 역할. 스크린리더용 이름만 둔다 */}
-          {isExcel && <DialogTitle className="sr-only">피드백</DialogTitle>}
-          {!isExcel && (
+      {isExcel ? (
+        <ExcelFeedbackDialog open={showSurvey} onOpenChange={setShowSurvey} entry="settings" />
+      ) : (
+        <Dialog open={showSurvey} onOpenChange={setShowSurvey}>
+          <DialogContent mobileSheet className="max-w-md" aria-describedby={undefined}>
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 <MessageSquare className="text-blue-600 dark:text-blue-400" size={20} />
                 피드백
               </DialogTitle>
             </DialogHeader>
-          )}
-
-          <div className={`w-full ${theme === "excel" ? "excel-theme py-8 bg-white" : "p-2"}`}>
-            <div className={theme === "excel" ? "" : "bg-gray-50/50 dark:bg-zinc-800/50 p-6 rounded-lg border border-gray-100 dark:border-zinc-800"}>
-              {theme === "excel" ? (
-                <div className="border-y border-[#d4d4d4]">
-                  <ExcelSurveyContent entry="settings" startRow={1} />
-                </div>
-              ) : (
+            <div className="w-full p-2">
+              <div className="bg-gray-50/50 dark:bg-zinc-800/50 p-6 rounded-lg border border-gray-100 dark:border-zinc-800">
                 <ClassicSurveyForm entry="settings" />
-              )}
+              </div>
             </div>
-          </div>
-        </DialogContent>
-      </Dialog>
+          </DialogContent>
+        </Dialog>
+      )}
 
       {/* 패널 열렸을 때 바깥 클릭 닫기 */}
       {open && (

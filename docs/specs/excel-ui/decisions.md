@@ -1173,3 +1173,15 @@
 영향 — `src/components/excel/SurveyForm.tsx` (설정 메뉴 피드백 창, 결과 블록 피드백 행)
 상태 — active
 
+### Dec-96. 결과의 의견 보내기는 피드백 창으로
+영향도: local · 출처: user-suggested
+
+문제 — 결과 블록의 의견 보내기를 누르면 결과 아래에 피드백 행이 펼쳐진다(Dec-5, Dec-42). 설정 메뉴 피드백 창을 엑셀 창 모양으로 맞춘 뒤(Dec-94, Dec-95), 같은 일을 하는 곳이 두 모양으로 남았다
+옵션
+  (A) 피드백 행 그대로
+  (B) 설정 메뉴와 같은 피드백 창을 띄운다. 피드백 행은 없앤다
+선택 — B. 기록 구분(entry)은 그대로 결과. 창을 닫으면 의견 보내기 링크로 돌아간다
+근거 — 사용자 결정. 한 가지 모양만 남아 고칠 곳도 하나다(ai-selected)
+영향 — `src/components/excel/FeedbackDialog.tsx`, `GameResult.tsx`, `NewMantleForm/index.tsx`, `SettingsButton.tsx`. Dec-5, Dec-42의 피드백 행을 대체
+상태 — active
+
