@@ -99,9 +99,9 @@ export default function TopBar({ latest }: { latest: LatestRow | null }) {
   // 첫 입력 전: 방금 입력 줄 자리와 아래 굵은 선 없이 머리줄 + 안내
   const empty = latest === null;
   return (
-    // 양옆 여백은 아래 기록 표와 같게 (칸 맞춤). 다크는 위 선을 보이지 않게 한다: 기록 판 카드 위 가장자리가 그 역할을 한다. 두께는 남겨 라이트와 같은 높이를 지킨다
+    // 다크는 위 선을 두지 않는다: 기록 판 카드 위 가장자리가 그 역할을 한다
     <div
-      className={`mx-3 border-t border-t-gray-300 dark:border-t-transparent ${empty ? "" : "border-b-2 border-b-gray-400 dark:border-b-zinc-600"}`}
+      className={`border-t border-t-gray-300 dark:border-t-0 ${empty ? "" : "border-b-2 border-b-gray-400 dark:border-b-zinc-600"}`}
     >
       <Table className="table-fixed" aria-label="방금 입력">
         <TableHeader>
