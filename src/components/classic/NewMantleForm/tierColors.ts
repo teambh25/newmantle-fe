@@ -11,5 +11,5 @@ export const TIER_TEXT: Record<RankTier, string> = {
   4: "text-gray-700 dark:text-zinc-300",
   3: "text-blue-600 dark:text-blue-300",
   2: "text-blue-700 dark:text-blue-400",
-  1: "text-blue-800 font-semibold dark:text-blue-500",
+  1: "text-blue-800 dark:text-blue-500 font-semibold",
 };
