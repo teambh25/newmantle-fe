@@ -101,9 +101,11 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: DARK_MODE_SCRIPT }} />
         {/* 로그인 확인 전 상단바 빈 자리를 로그인 상태에 맞춰 버튼이 옆으로 밀리지 않게 한다 */}
         <script dangerouslySetInnerHTML={{ __html: AUTH_HINT_SCRIPT }} />
+        {/* interactive-widget: 안드로이드 크롬에서 키보드가 열리면 페이지 화면도 키보드 위까지 줄인다. 그래야 아래 시트·붙은 입력창이
+            처음부터 보이는 자리에 있어, 브라우저가 화면을 밀어 올리고 JS가 뒤따라 맞추며 튀지 않는다. iOS는 이 값을 무시해 JS 보정이 맡는다 */}
         <meta
           name="viewport"
-          content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
+          content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, interactive-widget=resizes-content"
         />
         <meta
           name="google-adsense-account"
