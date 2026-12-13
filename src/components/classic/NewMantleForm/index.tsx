@@ -3,7 +3,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import WordTable, { VISIBLE_HISTORY_COUNT } from "./WordTable";
 import ProgressCard from "./ProgressCard";
-import StickyTopBar, { StuckCardTitle } from "./StickyTopBar";
+import StickyTopBar, { StuckTopBar } from "./StickyTopBar";
 import { useVisualViewportTop } from "@/hooks/useVisualViewportTop";
 import type { useProgressView } from "@/hooks/useProgressView";
 import { GameForm } from "./GameForm";
@@ -186,8 +186,6 @@ export default function NewMantleForm({
         {/* 기록 판: 다크에서만 게이지(또는 상단바)와 표를 한 카드로 묶어 입력 영역·푸터와 나눈다. 라이트는 선 없이 흰 바탕 그대로 */}
         <div className="w-full min-h-[130px] rounded-xl dark:border dark:border-zinc-700/50 dark:bg-card dark:px-3 dark:pt-3 dark:pb-1.5">
           {/* 방금 입력 칸 = 진행 상황 카드. 시작할 때도 바로 보여 준다 (docs/archive/ui/progress-card/plan.md) */}
-          {/* 카드 모드: 카드가 붙은 입력창 밑으로 들어가기 시작하면 카드 제목을 그 자리에 겹쳐 띄운다(모바일) */}
-          {viewReady && view === "card" && <StuckCardTitle latest={board.latest} error={requestError} top={stuckBottom} />}
           {viewReady && view === "card" && (
             <ProgressCard
               latest={board.latest}
@@ -199,6 +197,8 @@ export default function NewMantleForm({
           )}
           {/* 상단바: 요청 실패도 board.latest로 온다 (Dec-8). 모바일에서는 붙은 입력창 밑에 같이 붙는다 */}
           {viewReady && view === "bar" && <StickyTopBar latest={board.latest} top={stuckBottom} />}
+          {/* 카드 모드: 표 머리줄이 붙은 입력창 밑에 닿으면 상단바를 그 자리에 겹쳐 띄운다(모바일) */}
+          {viewReady && view === "card" && board.history.length > 0 && <StuckTopBar latest={board.latest} top={stuckBottom} />}
           {viewReady && (
             <WordTable
               history={board.history}
