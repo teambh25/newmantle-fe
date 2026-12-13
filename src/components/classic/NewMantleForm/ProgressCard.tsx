@@ -147,9 +147,18 @@ function BannerContent({ latest }: { latest: LatestRow }) {
 }
 
 /** 카드 제목 = 배너 줄: 글자만 가운데. 비어 있어도 높이를 지킨다 (plan.md 3). 모바일에서 입력창 밑에 붙는 사본도 이것을 그린다 */
-export function CardTitle({ latest, error = null }: { latest: LatestRow | null; error?: string | null }) {
+export function CardTitle({
+  latest,
+  error = null,
+  compact = false,
+}: {
+  latest: LatestRow | null;
+  error?: string | null;
+  /** 입력창 밑에 붙은 사본: 카드 안 여백 없이 낮게 */
+  compact?: boolean;
+}) {
   return (
-    <div className="flex h-10 items-center justify-center pb-1.5">
+    <div className={`flex items-center justify-center ${compact ? "h-8" : "h-10 pb-1.5"}`}>
       {error ? (
         // 힌트·초성 힌트·포기 실패: 방금 항목 대신 알림. 다음 요청이나 입력창에 글자를 치면 사라짐
         <div role="status" className="flex shrink-0 items-center">
