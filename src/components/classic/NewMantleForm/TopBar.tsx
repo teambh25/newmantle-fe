@@ -99,9 +99,9 @@ export default function TopBar({ latest }: { latest: LatestRow | null }) {
   // 첫 입력 전: 방금 입력 줄 자리와 아래 굵은 선 없이 머리줄 + 안내
   const empty = latest === null;
   return (
-    // 다크는 위 선을 두지 않는다: 기록 판 카드 위 가장자리가 그 역할을 한다. 라이트 위 선은 자리를 차지하지 않는 안쪽 그림자로 그려 두 테마의 높이를 같게 한다
+    // 다크는 위 선을 보이지 않게 한다: 기록 판 카드 위 가장자리가 그 역할을 한다. 두께는 남겨 라이트와 같은 높이를 지킨다
     <div
-      className={`shadow-[inset_0_1px_0_theme(colors.gray.300)] dark:shadow-none ${empty ? "" : "border-b-2 border-b-gray-400 dark:border-b-zinc-600"}`}
+      className={`border-t border-t-gray-300 dark:border-t-transparent ${empty ? "" : "border-b-2 border-b-gray-400 dark:border-b-zinc-600"}`}
     >
       <Table className="table-fixed" aria-label="방금 입력">
         <TableHeader>
