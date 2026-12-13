@@ -146,6 +146,27 @@ function BannerContent({ latest }: { latest: LatestRow }) {
   return <BannerRow mark={mark} word={w.word} stat={stat} sub={`(${similarity})`} />;
 }
 
+/** 카드 제목 = 배너 줄: 글자만 가운데. 비어 있어도 높이를 지킨다 (plan.md 3). 모바일에서 입력창 밑에 붙는 사본도 이것을 그린다 */
+export function CardTitle({ latest, error = null }: { latest: LatestRow | null; error?: string | null }) {
+  return (
+    <div className="flex h-10 items-center justify-center pb-1.5">
+      {error ? (
+        // 힌트·초성 힌트·포기 실패: 방금 항목 대신 알림. 다음 요청이나 입력창에 글자를 치면 사라짐
+        <div role="status" className="flex shrink-0 items-center">
+          <BannerFailure text={error} />
+        </div>
+      ) : latest ? (
+        <div role="status" className="flex min-w-0 max-w-full shrink-0 items-center gap-1.5 whitespace-nowrap text-base leading-6">
+          <BannerContent latest={latest} />
+        </div>
+      ) : (
+        // 처음: 첫 입력을 부른다 (문구는 여기서 고침)
+        <p className="text-xs text-gray-400 dark:text-zinc-450">단어를 입력하면 진행도가 올라가요!</p>
+      )}
+    </div>
+  );
+}
+
 /**
  * 진행 상황 카드 (docs/archive/ui/progress-card/plan.md). 방금 입력 칸을 대체한다.
  * 위 줄은 배너(이번 항목, 가운데 고정), 아래 줄은 게이지(왼쪽 순위 밖 → 오른쪽 정답 자리). 1단계: 연출 없음
@@ -173,22 +194,7 @@ const ProgressCard: React.FC<ProgressCardProps> = ({ latest, best, end, error = 
 
   return (
     <section aria-label="방금 입력" className="relative w-full px-4 pt-2 pb-3">
-      {/* 배너 줄: 글자만 가운데. 비어 있어도 높이를 지킨다 (plan.md 3) */}
-      <div className="flex h-10 items-center justify-center pb-1.5">
-        {error ? (
-          // 힌트·초성 힌트·포기 실패: 방금 항목 대신 알림. 다음 요청이나 입력창에 글자를 치면 사라짐
-          <div role="status" className="flex shrink-0 items-center">
-            <BannerFailure text={error} />
-          </div>
-        ) : latest ? (
-          <div role="status" className="flex min-w-0 max-w-full shrink-0 items-center gap-1.5 whitespace-nowrap text-base leading-6">
-            <BannerContent latest={latest} />
-          </div>
-        ) : (
-          // 처음: 첫 입력을 부른다 (문구는 여기서 고침)
-          <p className="text-xs text-gray-400 dark:text-zinc-450">단어를 입력하면 진행도가 올라가요!</p>
-        )}
-      </div>
+      <CardTitle latest={latest} error={error} />
 
       <div className="relative h-6">
         <div

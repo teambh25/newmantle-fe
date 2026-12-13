@@ -33,6 +33,8 @@ interface GameFormProps {
   attempts?: number;
   /** 모바일에서 입력창이 붙었을 때 화면 위에서 붙은 띠 아래 끝까지의 높이(px). 그 밑에 상단바를 붙이는 데 쓴다 */
   onStuckBottomChange?: (px: number) => void;
+  /** 키보드가 열려 보이는 영역이 페이지 화면 위에서 내려온 만큼(px). 붙는 자리를 그만큼 내린다 */
+  viewportTop?: number;
 }
 
 export const GameForm: React.FC<GameFormProps> = ({
@@ -50,6 +52,7 @@ export const GameForm: React.FC<GameFormProps> = ({
   inputLocked = false,
   attempts = 0,
   onStuckBottomChange,
+  viewportTop = 0,
 }) => {
   const {
     inputWord,
@@ -115,7 +118,7 @@ export const GameForm: React.FC<GameFormProps> = ({
       ref={formRef}
       onSubmit={handleSubmit}
       className={`w-full relative ${mobile ? "sticky z-20 mb-3 pb-3 bg-background" : "mb-6"}`}
-      style={mobile ? { top: -stickTop } : undefined}
+      style={mobile ? { top: viewportTop - stickTop } : undefined}
       autoComplete="off"
     >
       {/* 날짜 제목. 타일이 생기거나 날짜를 불러오기 전에도 높이가 그대로이도록 줄마다 높이 고정 */}
