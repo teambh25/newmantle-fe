@@ -69,7 +69,8 @@ const WordTable: React.FC<WordTableProps> = ({ history, showAll, underTopBar = f
   const displayed = showAll ? history : history.slice(0, VISIBLE_HISTORY_COUNT);
   if (displayed.length === 0) return null;
   return (
-    <div className={underTopBar ? "" : "mt-3"}>
+    // 양옆 여백: 다크 기록 판 카드 안에서 표 구분선이 카드 테두리에 닿지 않게. 라이트도 같은 폭이라 테마를 바꿔도 칸이 움직이지 않는다
+    <div className={`mx-3 ${underTopBar ? "" : "mt-3"}`}>
       {/* 입력창에서 Tab으로 오는 자리. Tab·Shift+Tab 모두 입력창으로 돌아간다.
           키보드로 왔을 때만 얇은 안쪽 테두리로 표에 와 있음을 보인다 (감싸는 div가 overflow-auto라 바깥 테두리는 잘린다) */}
       <Table
