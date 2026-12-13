@@ -2,7 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { Github } from "lucide-react";
 
-// 다크는 띠 없이 페이지 바탕에 녹이고 링크도 회색: 푸터가 눈에 띄지 않게
+// 푸터는 눈에 띄지 않게: 링크는 두 모드 모두 회색(파랑은 의미 있는 강조에만). 라이트는 바탕보다 어두운 띠가 뒤로 물러나 보여 띠를 두고, 다크는 밝은 띠가 앞으로 튀어 띠 없이 바탕에 녹인다
 // 배경은 전체 폭, 내용은 게임 화면과 같은 폭(max-w-2xl)으로 가운데 정렬 (docs/archive/ui/footer/plan.md)
 const Footer: React.FC = () => {
   return (
@@ -10,13 +10,13 @@ const Footer: React.FC = () => {
       <div className="w-full max-w-2xl mx-auto px-4 flex flex-col items-center gap-2">
         <div className="flex space-x-4">
           {/* 페이지를 새로 불러오지 않아 상단바 로그인 정보를 다시 받지 않는다 */}
-          <Link href="/terms" className="text-sm text-blue-600 dark:text-zinc-400 hover:underline">
+          <Link href="/terms" className="text-sm text-gray-600 dark:text-zinc-400 hover:underline">
             이용약관
           </Link>
-          <a href="#" className="text-sm text-blue-600 dark:text-zinc-400 hover:underline">
+          <a href="#" className="text-sm text-gray-600 dark:text-zinc-400 hover:underline">
             개인정보처리방침
           </a>
-          <a href="mailto:teambh25@gmail.com" className="text-sm text-blue-600 dark:text-zinc-400 hover:underline">
+          <a href="mailto:teambh25@gmail.com" className="text-sm text-gray-600 dark:text-zinc-400 hover:underline">
             문의하기
           </a>
         </div>
