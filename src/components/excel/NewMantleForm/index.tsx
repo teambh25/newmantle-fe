@@ -5,7 +5,7 @@ import WordTable, { SELECTED_HEADER } from "./WordTable";
 import { selectedCell, zoomPercent } from "@/utils/excelSheet";
 import { GameForm } from "./GameForm";
 import { GameResult, resultRowCount } from "./GameResult";
-import { FeedbackRow } from "./FeedbackRow";
+import ExcelFeedbackDialog from "@/components/excel/FeedbackDialog";
 import { RankChart } from "./RankChart";
 import { ResultTabs, type SlotView } from "./ResultTabs";
 import { TopBar } from "./TopBar";
@@ -30,7 +30,6 @@ interface NewMantleFormProps {
 // excel 게임 화면. 게임 동작은 classic과 같은 훅(useGameScreen)을 쓰고, 시트 행으로 그린다 (docs/specs/excel-ui)
 export default function NewMantleForm({ progressView: { view: progressView, ready: viewReady } }: NewMantleFormProps) {
   const gameDate = useGameDate();
-  // 결과 블록 아래 피드백 행. 보낸 뒤에도 접지 않는다 (Dec-5)
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   // 끝난 뒤 결과 자리에 결과와 그래프 중 무엇을 보일지. 끝나는 순간·다시 들어왔을 때는 결과 (Dec-53)
   const [view, setView] = useState<SlotView>("result");
@@ -57,17 +56,12 @@ export default function NewMantleForm({ progressView: { view: progressView, read
   useEffect(() => {
     if (result.over) setView("result");
   }, [result.over]);
-  // 그래프로 바꾸면 피드백 칸은 접는다
-  const changeView = (next: SlotView) => {
-    setView(next);
-    if (next === "chart") setFeedbackOpen(false);
-  };
   // 그래프로 바꾸면 끝난 뒤 탭이 생기고 결과부터 보인다
   useEffect(() => {
     if (progressView === "chart") setView("result");
   }, [progressView]);
 
-  // 행 번호: 결과 자리(진행 중엔 그래프, 끝나면 결과·그래프 전환) → 피드백 → 친구 비교 → 표 머리 → (상단바) → 기록.
+  // 행 번호: 결과 자리(진행 중엔 그래프, 끝나면 결과·그래프 전환) → 친구 비교 → 표 머리 → (상단바) → 기록.
   // classic처럼 입력줄 바로 아래 그래프, 그 아래 표 (Dec-53, Dec-57)
   // 상단바 모드는 그래프 대신 표 머리 아래 상단바, 끝난 뒤에도 탭 없이 결과만 (progress-view-toggle Dec-17, Dec-20)
   let row = 1;
@@ -75,7 +69,6 @@ export default function NewMantleForm({ progressView: { view: progressView, read
   const showResult = result.over && (barMode || view === "result");
   const resultRow = showResult ? row : null;
   if (resultRow !== null) row += resultRowCount(result.answer);
-  const feedbackRow = showResult && feedbackOpen ? row++ : null;
   const chartRow = !showResult && !barMode && viewReady ? row++ : null;
   const headerRow = row++;
   const topBarRow = barMode && viewReady ? row++ : null;
@@ -120,7 +113,7 @@ export default function NewMantleForm({ progressView: { view: progressView, read
       {mounted && result.over && document.getElementById("excel-status-message") &&
         createPortal("새로운 퀴즈는 매일 밤 12시에 열려요", document.getElementById("excel-status-message")!)}
 
-      {tabsRow !== null && <ResultTabs rowNumber={tabsRow} view={view} onChange={changeView} />}
+      {tabsRow !== null && <ResultTabs rowNumber={tabsRow} view={view} onChange={setView} />}
 
       {resultRow !== null && (
         <GameResult
@@ -129,12 +122,11 @@ export default function NewMantleForm({ progressView: { view: progressView, read
           attempts={result.attempts}
           answer={result.answer}
           onShare={share}
-          feedbackOpen={feedbackOpen}
-          onFeedbackToggle={() => setFeedbackOpen((v) => !v)}
+          onFeedbackOpen={() => setFeedbackOpen(true)}
         />
       )}
 
-      {feedbackRow !== null && <FeedbackRow rowNumber={feedbackRow} />}
+      <ExcelFeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} entry="result" />
 
       {chartRow !== null && (
         <RankChart

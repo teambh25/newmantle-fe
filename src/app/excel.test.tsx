@@ -42,7 +42,7 @@ beforeEach(() => {
 });
 
 /** excel 메인을 렌더링하고, 게임 입력창과 헤더 계정 영역이 준비될 때까지 기다린다 */
-// 피드백 행을 펼치기 전에는 입력창이 게임 입력창 하나뿐
+// 피드백 창을 열기 전에는 입력창이 게임 입력창 하나뿐
 const gameInput = () => screen.getByRole("textbox");
 
 async function renderExcelHome() {
@@ -118,8 +118,8 @@ describe("새 공지 알림 / 공지 읽음", () => {
   });
 });
 
-describe("게임 결과와 피드백 행", () => {
-  it("정답 제출 → 창 없이 시트에 공유·피드백 링크가 보이고, 의견 보내기로 피드백 칸이 펼쳐지며 포커스가 가고 다시 누르면 접힘", async () => {
+describe("게임 결과와 피드백", () => {
+  it("정답 제출 → 결과의 의견 보내기 → 시트에 행이 펼쳐지지 않고 피드백 창이 열림", async () => {
     const { user } = await renderExcelHome();
     await user.type(gameInput(), `${ANSWER.word}{Enter}`);
 
@@ -128,10 +128,9 @@ describe("게임 결과와 피드백 행", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
     await user.click(feedbackButton);
-    // 펼쳐진 피드백 칸에 바로 쓸 수 있게 포커스가 간다
-    expect(screen.getByRole("textbox", { name: "피드백 내용" })).toHaveFocus();
-    await user.click(feedbackButton);
-    expect(screen.queryByRole("textbox", { name: "피드백 내용" })).not.toBeInTheDocument();
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByRole("textbox", { name: "피드백 내용" })).toBeInTheDocument();
+    expect(screen.getAllByRole("textbox", { name: "피드백 내용" })).toHaveLength(1);
   });
 });
 
@@ -166,7 +165,7 @@ describe("결과·그래프 전환", () => {
     expect(screen.queryByRole("tab")).not.toBeInTheDocument();
   });
 
-  it("정답 후 결과가 먼저 보이고, 그래프 탭으로 바꾸면 그래프만, 결과 탭으로 돌아오면 결과. 그래프로 바꾸면 피드백 칸은 접힘", async () => {
+  it("정답 후 결과가 먼저 보이고, 그래프 탭으로 바꾸면 그래프만, 결과 탭으로 돌아오면 결과", async () => {
     const { user } = await renderExcelHome();
     await user.type(gameInput(), `${ANSWER.word}{Enter}`);
 
@@ -174,11 +173,9 @@ describe("결과·그래프 전환", () => {
     expect(shareButton()).toBeInTheDocument();
     expect(chart()).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /의견 보내기/ }));
     await user.click(screen.getByRole("tab", { name: "그래프" }));
     expect(chart()).toBeInTheDocument();
     expect(shareButton()).not.toBeInTheDocument();
-    expect(screen.queryByRole("textbox", { name: "피드백 내용" })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("tab", { name: "결과" }));
     expect(shareButton()).toBeInTheDocument();
