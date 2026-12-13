@@ -7,6 +7,7 @@ import {
   DialogClose,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -52,19 +53,19 @@ const RuleIntroModal: React.FC<RuleIntroModalProps> = ({ open, onClose, onStart 
             </span>
           </DialogDescription>
         </DialogHeader>
-        <div className="flex flex-col gap-2">
-          <DialogClose asChild>
-            <Button className="w-full bg-blue-600 text-white hover:bg-blue-700 border border-input dark:border-transparent" onClick={handleStart}>
-              시작하기
-            </Button>
-          </DialogClose>
-          {/* 다른 선택은 회색 테두리 버튼 (포기 확인 창과 같은 규칙, docs/archive/rule/plan.md M-7) */}
-          <Button asChild variant="outline" className="w-full">
+        {/* 다른 선택은 회색 테두리 버튼. 시작하기를 마지막에: PC에선 오른쪽, 모바일에선 맨 위 */}
+        <DialogFooter>
+          <Button asChild variant="outline">
             <Link href="/rule" onClick={onClose}>
               자세한 규칙 보기
             </Link>
           </Button>
-        </div>
+          <DialogClose asChild>
+            <Button className="bg-blue-600 text-white hover:bg-blue-700 border border-input dark:border-transparent" onClick={handleStart}>
+              시작하기
+            </Button>
+          </DialogClose>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

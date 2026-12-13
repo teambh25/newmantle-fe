@@ -104,7 +104,7 @@ const GiveUpButton: React.FC<GiveUpButtonProps> = ({
             </DialogDescription>
           </DialogHeader>
           {/* 계속 도전(유도)을 마지막에: DialogFooter가 PC에선 오른쪽, 모바일에선 맨 위로 보낸다 (docs/archive/ui/giveup-dialog/plan.md 2) */}
-          <DialogFooter className="gap-2 sm:gap-0 pt-2">
+          <DialogFooter>
             {!initialConsonantHintUsed ? (
               <>
                 <Button variant="outline" onClick={handleGiveUp}>
