@@ -252,7 +252,7 @@ export function SettingsButton({ theme, variant, onThemeChange, progressView, to
           {isExcel && <DialogTitle className="sr-only">피드백</DialogTitle>}
           {!isExcel && (
             <DialogHeader>
-              <DialogTitle className="flex items-center gap-2 pl-0">
+              <DialogTitle className="flex items-center gap-2">
                 <MessageSquare className="text-blue-600 dark:text-blue-400" size={20} />
                 피드백
               </DialogTitle>

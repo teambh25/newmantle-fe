@@ -90,7 +90,7 @@ const GiveUpButton: React.FC<GiveUpButtonProps> = ({
         >
           <DialogHeader>
             {/* 초성 미사용: 초성 힌트를 권하는 질문이라 "초성 힌트 받기"가 진행 버튼이 됨 (docs/archive/ui/giveup-dialog/plan.md 3) */}
-            <DialogTitle className="pl-0">
+            <DialogTitle>
               {initialConsonantHintUsed ? (
                 "정말 포기하시겠습니까?"
               ) : (
