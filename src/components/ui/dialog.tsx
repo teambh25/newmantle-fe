@@ -104,11 +104,10 @@ const DialogContent = React.forwardRef<
         contentRef.current?.focus()
       }}
       className={cn(
-        "group/dialog fixed left-[50%] top-[50%] z-50 grid outline-none w-[calc(100%-2rem)] max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 break-keep border bg-background dark:bg-card dark:border-zinc-700 p-6 shadow-lg dark:shadow-[0_0_0_1px_rgba(255,255,255,0.04),0_24px_60px_rgba(0,0,0,0.7)] duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] rounded-xl",
+        "fixed left-[50%] top-[50%] z-50 grid outline-none w-[calc(100%-2rem)] max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 break-keep border bg-background dark:bg-card dark:border-zinc-700 p-6 shadow-lg dark:shadow-[0_0_0_1px_rgba(255,255,255,0.04),0_24px_60px_rgba(0,0,0,0.7)] duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] rounded-xl",
         mobileSheet && MOBILE_SHEET_CLASS,
         className
       )}
-      data-sheet={mobileSheet || undefined}
       style={sheetStyle ? { ...style, ...sheetStyle } : style}
       {...props}
     >
@@ -129,8 +128,7 @@ const DialogHeader = ({
 }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      // 모바일 가운데 창은 버튼이 꽉 찬 폭으로 쌓여 글도 가운데가 어울린다. 시트는 입력칸과 왼쪽 끝을 맞춘다
-      "flex flex-col space-y-1.5 text-center sm:text-left group-data-[sheet]/dialog:text-left",
+      "flex flex-col space-y-1.5 text-left",
       className
     )}
     {...props}
@@ -159,7 +157,7 @@ const DialogTitle = React.forwardRef<
   <DialogPrimitive.Title
     ref={ref}
     className={cn(
-      "text-lg font-semibold leading-snug tracking-tight [text-wrap:balance] px-6 sm:pl-0 group-data-[sheet]/dialog:pl-0",
+      "text-lg font-semibold leading-snug tracking-tight [text-wrap:balance] pr-6",
       className
     )}
     {...props}

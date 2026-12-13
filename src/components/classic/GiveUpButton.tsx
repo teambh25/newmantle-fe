@@ -125,16 +125,6 @@ const GiveUpButton: React.FC<GiveUpButtonProps> = ({
               </>
             )}
           </DialogFooter>
-          {/* 초성 없이 계속하기: X와 같은 동작을 눈에 보이게. 두 선택지보다 약하게 (docs/archive/ui/giveup-dialog/plan.md 4) */}
-          {!initialConsonantHintUsed && (
-            <button
-              type="button"
-              onClick={closeAndReturn}
-              className="-mt-2 justify-self-center sm:justify-self-end text-xs text-gray-400 dark:text-zinc-400 underline underline-offset-2 hover:text-gray-600 dark:hover:text-zinc-300"
-            >
-              힌트 없이 계속하기
-            </button>
-          )}
         </DialogContent>
       </Dialog>
     </>
