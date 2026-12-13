@@ -53,7 +53,14 @@ export function ResultDialog({ open, onOpenChange, givenUp, attempts, answer, on
         <div className="pt-2 text-center">
           <p className={`text-xl font-bold ${tone.title}`}>{givenUp ? "게임을 포기했어요." : "🎉 정답을 맞혔어요!"}</p>
           <p className="mt-1 text-gray-700 dark:text-zinc-200">
-            {givenUp ? `아쉽지만 정답을 찾지 못했어요. (${attempts}회 시도)` : `${attempts}번의 시도 끝에 정답을 맞혔어요!`}
+            {givenUp ? (
+              <>
+                아쉽지만 정답을 찾지 못했어요. {/* 좁은 화면에서 괄호 묶음이 두 줄로 갈라지지 않게 */}
+                <span className="whitespace-nowrap">({attempts}회 시도)</span>
+              </>
+            ) : (
+              `${attempts}번의 시도 끝에 정답을 맞혔어요!`
+            )}
           </p>
         </div>
 
@@ -71,7 +78,8 @@ export function ResultDialog({ open, onOpenChange, givenUp, attempts, answer, on
         )}
 
         {/* 3. 공유·피드백: 가운데 정렬한 작은 버튼 한 쌍 */}
-        <div className="flex justify-center gap-2">
+        {/* 무게가 같은 두 선택이라 폭을 같게 */}
+        <div className="grid grid-cols-2 gap-2">
           <Button variant="outline" size="sm" onClick={onShare} className="text-gray-700 dark:text-zinc-200">
             <Share2 className="mr-1.5 h-3.5 w-3.5" />
             공유하기
