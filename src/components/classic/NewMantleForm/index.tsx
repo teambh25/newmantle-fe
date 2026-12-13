@@ -184,8 +184,8 @@ export default function NewMantleForm({
         {/* 최소 높이는 카드 높이로 두 모양 같게: 전환해도 아래가 출렁이지 않는다 (progress-view-toggle Dec-6).
             저장값을 읽기 전에는 방금 입력 자리를 그리지 않는다 (Dec-5) */}
         {/* 기록 판: 다크에서만 게이지(또는 상단바)와 표를 한 카드로 묶어 입력 영역·푸터와 나눈다. 라이트는 선 없이 흰 바탕 그대로.
-            다크 카드는 테두리+위 여백(13px)만큼 위로 올려, 테마를 바꿔도 안의 내용이 같은 높이에 있게 한다 */}
-        <div className="w-full min-h-[130px] rounded-xl dark:-mt-[13px] dark:border dark:border-zinc-700/50 dark:bg-card dark:px-3 dark:pt-3 dark:pb-1.5">
+            테마를 바꿔도 색만 바뀌고 자리는 그대로이게: 다크도 여백을 더하지 않고, 테두리는 자리를 차지하지 않는 링으로 그린다 */}
+        <div className="w-full min-h-[130px] rounded-xl dark:bg-card dark:ring-1 dark:ring-zinc-700/50">
           {/* 방금 입력 칸 = 진행 상황 카드. 시작할 때도 바로 보여 준다 (docs/archive/ui/progress-card/plan.md) */}
           {/* 카드 모드: 카드가 붙은 입력창 밑으로 들어가기 시작하면 카드 제목을 그 자리에 겹쳐 띄운다(모바일) */}
           {viewReady && view === "card" && <StuckCardTitle latest={board.latest} error={requestError} top={stuckBottom} />}
