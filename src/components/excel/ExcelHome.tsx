@@ -1,4 +1,5 @@
 "use client";
+import { useEffect } from "react";
 import dynamic from "next/dynamic";
 import AuthButton from "@/components/AuthButton";
 import { SettingsButton } from "@/components/SettingsButton";
@@ -34,9 +35,18 @@ export default function ExcelHome({ theme, setTheme }: ExcelHomeProps) {
   const settingsTooltip = useProgressViewTooltip("excel");
   // 보기 방식(순위 그래프 / 상단바): 설정 패널에서 고르고 게임 화면이 그린다
   const progressView = useProgressView("excel");
+  // 스크롤은 시트 안에서만: 화면 밖으로 삐져나간 요소가 있어도 페이지 전체가 따라 스크롤되지 않게 막는다
+  useEffect(() => {
+    const html = document.documentElement;
+    const prev = html.style.overflow;
+    html.style.overflow = "hidden";
+    return () => {
+      html.style.overflow = prev;
+    };
+  }, []);
 
   return (
-    <div className="flex flex-col h-screen excel-theme select-none overflow-hidden">
+    <div className="flex flex-col h-dvh excel-theme select-none overflow-hidden">
       <TempGuestNotice />
       {/* Excel Ribbon Top Bar */}
       <header className="w-full bg-[#217346] text-white px-4 py-2 flex items-center justify-between shrink-0 shadow-sm relative z-50">
