@@ -6,6 +6,9 @@ export const DARK_MODE_STORAGE_KEY = "newmantle-dark-mode";
 /** UI 테마 저장 키 (useUITheme). 첫 그림 전 스크립트가 같이 읽는다 */
 export const UI_THEME_STORAGE_KEY = "newmantle-ui-theme";
 
+/** 다크 모드를 아직 다듬는 중이라 상단바 버튼과 사용자 속성을 끄고 배포한다. 공개할 때 true로 */
+export const DARK_MODE_RELEASED = false;
+
 export type DarkModeSetting = "light" | "dark";
 
 /**
