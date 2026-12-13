@@ -38,7 +38,7 @@ export const KeyboardTip: React.FC = () => {
             <p>Tab: 입력창 ↔ 기록 표</p>
             <p>Shift+Tab: 입력창 → 힌트 → 포기</p>
             <p>Enter·Space: 힌트·포기 누르기</p>
-            <p>Esc: 입력창으로 (입력창에서는 지우기)</p>
+            <p>Esc: 입력창 선택 / 비우기</p>
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
