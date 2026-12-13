@@ -13,6 +13,15 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import {
+  EXCEL_DIALOG_CLASS,
+  ExcelMessageBody,
+  ExcelTitleBar,
+  excelButton,
+  excelDefaultButton,
+  excelDescriptionClass,
+  excelTitleClass,
+} from "@/components/excel/messageBox";
 
 interface GiveUpButtonProps {
   onGiveUp: () => void;
@@ -57,12 +66,6 @@ const GiveUpButton: React.FC<GiveUpButtonProps> = ({
     onInitialConsonantHint();
   };
 
-  // 엑셀 "저장하지 않고 닫기" 확인 창처럼: 버튼은 모두 회색, 기본 선택(계속 플레이 쪽)만 테두리를 진하게 (C-2: 포기 쪽을 색으로 경고하지 않음)
-  const buttonBase =
-    "sm:min-w-[5.5rem] px-3 py-1 border bg-[#fdfdfd] text-[13px] text-gray-900 hover:bg-[#e5f1fb] hover:border-[#0078d4] focus-visible:outline-none";
-  const defaultButton = `${buttonBase} border-gray-600 border-2`;
-  const otherButton = `${buttonBase} border-[#d0d0d0]`;
-
   return (
     <>
       <TooltipProvider delayDuration={150}>
@@ -94,7 +97,7 @@ const GiveUpButton: React.FC<GiveUpButtonProps> = ({
         }}
       >
         <DialogContent
-          className="excel-theme border border-gray-300 rounded-none shadow-xl p-0 overflow-hidden max-w-md"
+          className={EXCEL_DIALOG_CLASS}
           onOpenAutoFocus={(e) => {
             e.preventDefault();
             continueButtonRef.current?.focus();
@@ -106,39 +109,40 @@ const GiveUpButton: React.FC<GiveUpButtonProps> = ({
             onReturnToGame();
           }}
         >
-          <div className="bg-white border-b border-gray-200 px-4 py-2 text-[13px] text-gray-800">NewMantle</div>
-          <div className="px-5 pt-5 pb-4 bg-white">
-            <div className="flex items-start gap-3">
-              <TriangleAlert className="h-8 w-8 shrink-0 text-amber-500" aria-hidden="true" />
-              <div className="min-w-0">
-                <DialogTitle className="px-0 text-[15px] font-normal text-black break-all">
-                  {fileName}을 포기하시겠습니까?
-                </DialogTitle>
-                {/* 포기 결과를 창에 명시 (docs/rules/hint-giveup.md C-2) */}
-                <DialogDescription className="mt-1 text-[13px] text-gray-600 leading-relaxed">
-                  포기하면 정답이 공개되고, 이후 입력하는 단어는 오늘 기록에 반영되지 않아요.
+          <ExcelTitleBar />
+          <ExcelMessageBody
+            icon={<TriangleAlert className="h-8 w-8 text-amber-500" />}
+            text={
+              <>
+                <DialogTitle className={`${excelTitleClass} break-all`}>{fileName}을 포기하시겠습니까?</DialogTitle>
+                {/* 포기 결과를 창에 명시 (docs/rules/hint-giveup.md C-2). 제목처럼 엑셀 창 말투(-습니다)로 맞춘다 */}
+                <DialogDescription className={excelDescriptionClass}>
+                  포기하면 정답이 공개됩니다. 이후에 입력한 단어는 오늘 기록에 반영되지 않습니다.
                 </DialogDescription>
-              </div>
-            </div>
-            {/* 엑셀처럼 [계속 플레이 쪽] [포기하기] [취소] 순서, 취소는 맨 오른쪽 (docs/specs/excel-ui Dec-66) */}
-            <div className="mt-5 flex flex-wrap justify-end gap-2">
-              {!initialConsonantHintUsed && (
-                <button ref={continueButtonRef} onClick={handleInitialConsonantHint} className={defaultButton}>
-                  초성 힌트 받기
+              </>
+            }
+            // 엑셀처럼 [계속 플레이 쪽] [포기하기] [취소] 순서, 취소는 맨 오른쪽 (docs/specs/excel-ui Dec-66)
+            // 계속 플레이 쪽 버튼이 기본 선택 (C-2: 포기 쪽을 색으로 경고하지 않음)
+            buttons={
+              <>
+                {!initialConsonantHintUsed && (
+                  <button ref={continueButtonRef} onClick={handleInitialConsonantHint} className={excelDefaultButton}>
+                    초성 힌트 받기
+                  </button>
+                )}
+                <button onClick={handleGiveUp} className={excelButton}>
+                  포기하기
                 </button>
-              )}
-              <button onClick={handleGiveUp} className={otherButton}>
-                포기하기
-              </button>
-              <button
-                ref={initialConsonantHintUsed ? continueButtonRef : undefined}
-                onClick={closeAndReturn}
-                className={initialConsonantHintUsed ? defaultButton : otherButton}
-              >
-                취소
-              </button>
-            </div>
-          </div>
+                <button
+                  ref={initialConsonantHintUsed ? continueButtonRef : undefined}
+                  onClick={closeAndReturn}
+                  className={initialConsonantHintUsed ? excelDefaultButton : excelButton}
+                >
+                  취소
+                </button>
+              </>
+            }
+          />
         </DialogContent>
       </Dialog>
     </>

@@ -94,7 +94,7 @@ export default function NewMantleForm({ progressView: { view: progressView, read
 
   return (
     <>
-      <SessionStallDialog />
+      <SessionStallDialog variant="excel" />
       {/* 열 머리 A~D. 선택된 셀의 열(B)을 강조 */}
       <div className="excel-row bg-[#f8f9fa] border-b border-[#d4d4d4] sticky top-0 z-10">
         <div className="excel-col-header border-b border-[#d4d4d4]"></div>

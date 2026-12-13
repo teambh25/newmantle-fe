@@ -1,6 +1,7 @@
 "use client";
 import React from "react";
 import { FeedbackEntry, useFeedback } from "@/hooks/useFeedback";
+import { excelDefaultButton } from "@/components/excel/messageBox";
 
 interface SurveyFormProps {
   entry: FeedbackEntry;
@@ -58,19 +59,17 @@ const SurveyForm: React.FC<SurveyFormProps> = ({ entry, startRow = 21 }) => {
             </div>
           </div>
 
+          {/* 글자 수와 보내기를 한 셀에: 왼쪽 글자 수, 오른쪽 엑셀 창 버튼. 셀 하나를 통째로 버튼으로 두면 비활성일 때 빈 머리 칸처럼 보인다 */}
           <div className="excel-row bg-white !flex">
             <div className="sheet-cell-header flex-shrink-0">{startRow + 3}</div>
-            <div className="excel-cell justify-end font-normal text-[12px] text-gray-400 flex-grow bg-white">
-              {text.length}/{maxLength}
+            <div className="excel-cell border-r-0 justify-between gap-2 font-normal flex-grow bg-white">
+              <span className="text-[12px] text-gray-400 tabular-nums">
+                {text.length}/{maxLength}
+              </span>
+              <button onClick={submit} disabled={!canSend} className={`${excelDefaultButton} !py-0.5`}>
+                보내기
+              </button>
             </div>
-            <button
-              onClick={submit}
-              disabled={!canSend}
-              aria-label="보내기"
-              className="excel-cell border-r-0 w-24 flex-shrink-0 justify-center bg-[#217346] text-white font-medium text-[13px] hover:bg-[#1a5a37] disabled:bg-[#f3f3f3] disabled:text-[#a0a0a0] transition-colors cursor-pointer uppercase"
-            >
-              Enter
-            </button>
           </div>
         </>
       )}
