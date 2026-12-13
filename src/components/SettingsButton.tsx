@@ -244,6 +244,7 @@ export function SettingsButton({ theme, variant, onThemeChange, progressView, to
       {/* 피드백 팝업 */}
       <Dialog open={showSurvey} onOpenChange={setShowSurvey}>
         <DialogContent
+          mobileSheet
           className={`max-w-md ${isExcel ? "p-0 overflow-hidden" : ""}`}
           aria-describedby={undefined}
         >

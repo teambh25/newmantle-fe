@@ -29,18 +29,69 @@ const DialogOverlay = React.forwardRef<
 ))
 DialogOverlay.displayName = DialogPrimitive.Overlay.displayName
 
+// 모바일에서 아래에 붙는 시트. PC는 가운데 창 그대로
+const MOBILE_SHEET_CLASS = [
+  "max-sm:left-0 max-sm:top-auto max-sm:bottom-0 max-sm:translate-x-0 max-sm:translate-y-0 max-sm:w-full max-sm:max-w-none max-sm:rounded-none max-sm:rounded-t-2xl max-sm:overflow-y-auto",
+  "max-sm:data-[state=open]:slide-in-from-bottom-full max-sm:data-[state=closed]:slide-out-to-bottom-full",
+  "max-sm:data-[state=open]:slide-in-from-left-0 max-sm:data-[state=closed]:slide-out-to-left-0",
+  "max-sm:data-[state=open]:zoom-in-100 max-sm:data-[state=closed]:zoom-out-100",
+].join(" ")
+
+// 시트 모양(max-sm)일 때만 바닥 위치를 바꾼다. PC 가운데 창에 bottom을 주면 위치가 틀어진다
+function useIsMobileWidth(enabled: boolean) {
+  const [mobile, setMobile] = React.useState(false)
+  React.useEffect(() => {
+    if (!enabled) return
+    const mq = window.matchMedia("(max-width: 639.98px)")
+    const update = () => setMobile(mq.matches)
+    update()
+    mq.addEventListener("change", update)
+    return () => mq.removeEventListener("change", update)
+  }, [enabled])
+  return mobile
+}
+
+// 휴대폰 키보드는 화면 위에 덮여 올라와 아래에 붙은 시트를 가린다. 보이는 영역(visualViewport) 바닥에 시트를 붙인다
+function useKeyboardSafeBottom(enabled: boolean) {
+  const [style, setStyle] = React.useState<React.CSSProperties>()
+  React.useEffect(() => {
+    const vv = window.visualViewport
+    if (!enabled || !vv) return
+    const update = () => {
+      const hidden = window.innerHeight - vv.height - vv.offsetTop
+      setStyle(hidden > 0 ? { bottom: hidden, maxHeight: vv.height } : { maxHeight: vv.height })
+    }
+    update()
+    vv.addEventListener("resize", update)
+    vv.addEventListener("scroll", update)
+    return () => {
+      vv.removeEventListener("resize", update)
+      vv.removeEventListener("scroll", update)
+    }
+  }, [enabled])
+  return style
+}
+
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
->(({ className, children, ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
+    /** 키보드로 입력하는 창: 모바일에서 아래 시트로 띄워 키보드에 가리지 않게 한다 */
+    mobileSheet?: boolean
+  }
+>(({ className, children, mobileSheet = false, style, ...props }, ref) => {
+  const isMobile = useIsMobileWidth(mobileSheet)
+  const sheetStyle = useKeyboardSafeBottom(mobileSheet && isMobile)
+  return (
   <DialogPortal>
     <DialogOverlay />
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
         "fixed left-[50%] top-[50%] z-50 grid w-[calc(100%-2rem)] max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 break-keep border bg-background dark:bg-card dark:border-zinc-700 p-6 shadow-lg dark:shadow-[0_0_0_1px_rgba(255,255,255,0.04),0_24px_60px_rgba(0,0,0,0.7)] duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] rounded-xl",
+        mobileSheet && MOBILE_SHEET_CLASS,
         className
       )}
+      style={sheetStyle ? { ...style, ...sheetStyle } : style}
       {...props}
     >
       {children}
@@ -50,7 +101,8 @@ const DialogContent = React.forwardRef<
       </DialogPrimitive.Close>
     </DialogPrimitive.Content>
   </DialogPortal>
-))
+  )
+})
 DialogContent.displayName = DialogPrimitive.Content.displayName
 
 const DialogHeader = ({
@@ -59,7 +111,7 @@ const DialogHeader = ({
 }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "flex flex-col space-y-1.5 text-center sm:text-left",
+      "flex flex-col space-y-1.5 text-left",
       className
     )}
     {...props}

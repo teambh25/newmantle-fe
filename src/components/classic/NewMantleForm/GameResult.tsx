@@ -24,14 +24,8 @@ const TONE = {
   givenUp: { title: "text-gray-700 dark:text-zinc-200", badge: "bg-gray-200 dark:bg-zinc-700 text-gray-600 dark:text-zinc-400" },
 };
 
-// PC는 가운데 모달, 모바일은 아래에 붙는 바텀시트. 넘치면 안에서 스크롤 (요구사항 5)
-const SHEET_CLASS = [
-  "left-0 top-auto bottom-0 translate-x-0 translate-y-0 w-full max-w-none rounded-none rounded-t-2xl max-h-[90dvh] overflow-y-auto",
-  "max-sm:data-[state=open]:slide-in-from-bottom-full max-sm:data-[state=closed]:slide-out-to-bottom-full",
-  "max-sm:data-[state=open]:slide-in-from-left-0 max-sm:data-[state=closed]:slide-out-to-left-0",
-  "max-sm:data-[state=open]:zoom-in-100 max-sm:data-[state=closed]:zoom-out-100",
-  "sm:left-[50%] sm:top-[50%] sm:bottom-auto sm:translate-x-[-50%] sm:translate-y-[-50%] sm:w-[calc(100%-2rem)] sm:max-w-md sm:rounded-xl sm:max-h-[85vh]",
-].join(" ");
+// 넘치면 안에서 스크롤
+const RESULT_CLASS = "max-w-md max-h-[85dvh] overflow-y-auto";
 
 export function ResultDialog({ open, onOpenChange, givenUp, attempts, answer, onShare, onFeedback }: ResultDialogProps) {
   const tone = TONE[givenUp ? "givenUp" : "solved"];
@@ -39,7 +33,7 @@ export function ResultDialog({ open, onOpenChange, givenUp, attempts, answer, on
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className={SHEET_CLASS}
+        className={RESULT_CLASS}
         aria-describedby={undefined}
         // 강조된 헤더 로그인을 누를 때 결과창이 먼저 닫히면, 닫히는 동안 남은 배경이 클릭을 가로채 이동하지 않는다 (요구사항 8)
         onPointerDownOutside={(e) => {
@@ -137,7 +131,7 @@ export function ResultStrip({ givenUp, attempts, onReopen }: ResultStripProps) {
 export function FeedbackDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md" aria-describedby={undefined}>
+      <DialogContent mobileSheet className="max-w-md" aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 pl-0">
             <MessageSquare className="text-blue-600 dark:text-blue-400" size={20} />

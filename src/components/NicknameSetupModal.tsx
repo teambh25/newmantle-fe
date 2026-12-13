@@ -64,6 +64,7 @@ export default function NicknameSetupModal() {
   return (
     <Dialog open={isOpen}>
       <DialogContent
+        mobileSheet
         className="sm:max-w-md [&>button]:hidden"
         onEscapeKeyDown={(e) => e.preventDefault()}
         onInteractOutside={(e) => e.preventDefault()}
