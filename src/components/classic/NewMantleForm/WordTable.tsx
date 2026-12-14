@@ -20,7 +20,8 @@ export const VISIBLE_HISTORY_COUNT = 7;
 export const NUM_W = "w-12 sm:w-16";
 export const STAT_W = "w-20 sm:w-24";
 export const COL = {
-  num: `text-center py-2 px-1 ${NUM_W}`,
+  // 다크에서 번호가 단어만큼 밝으면 순위 색보다 먼저 눈에 띄어서 한 단계 낮춘다
+  num: `text-center py-2 px-1 dark:text-zinc-400 ${NUM_W}`,
   word: "text-center py-2 whitespace-nowrap overflow-hidden text-ellipsis",
   stat: `text-center py-2 px-1 ${STAT_W}`,
 };
