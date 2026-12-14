@@ -11,9 +11,6 @@ import { useUITheme, type UITheme } from "@/hooks/useUITheme";
 type SettingsProps = ComponentProps<typeof SettingsButton>;
 import { headerIconClass } from "@/components/headerIcon";
 
-// 다크 모드는 아직 다듬는 중이라 버튼만 숨겨 배포한다. 공개할 때 true로
-const SHOW_DARK_MODE_BUTTON = false;
-
 interface HeaderActionsProps {
   theme: UITheme;
   /** 메인 화면만: 설정 패널의 테마·보기 방식·공유 링크 줄과 설정 안내 말풍선 */
@@ -57,18 +54,16 @@ export default function HeaderActions({
         <BookOpen size={20} />
       </Link>
       <StatsLink hideTooltip={hideTooltip} current={current === "stats"} />
-      {SHOW_DARK_MODE_BUTTON && (
-        <button
-          type="button"
-          onClick={toggle}
-          className={headerIconClass(false)}
-          title="다크 모드"
-          aria-label="다크 모드"
-          aria-pressed={dark}
-        >
-          {dark ? <Sun size={20} /> : <Moon size={20} />}
-        </button>
-      )}
+      <button
+        type="button"
+        onClick={toggle}
+        className={headerIconClass(false)}
+        title="다크 모드"
+        aria-label="다크 모드"
+        aria-pressed={dark}
+      >
+        {dark ? <Sun size={20} /> : <Moon size={20} />}
+      </button>
       <SettingsButton
         theme={theme}
         onThemeChange={onThemeChange}
