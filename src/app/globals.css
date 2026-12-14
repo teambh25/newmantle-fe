@@ -43,13 +43,13 @@
   /* 다크: 푸른 기를 거의 뺀 Tailwind zinc 단계에 맞춘다. 페이지 바탕 #121215(완전 검정보다 한 단계 밝게), 기본 글씨 zinc-200, 떠 있는 면(카드·창·말풍선) #1d1d21(zinc-900은 바탕과 거의 같아 안 떠 보임), 선 zinc-800 (docs/specs/dark-mode Dec-22) */
   .dark {
     --background: 240 7.7% 7.6%;
-    --foreground: 240 5.9% 90%;
+    --foreground: 240 5.6% 85.9%;
 
     --card: 240 6.5% 12.2%;
-    --card-foreground: 240 5.9% 90%;
+    --card-foreground: 240 5.6% 85.9%;
 
     --popover: 240 6.5% 12.2%;
-    --popover-foreground: 240 5.9% 90%;
+    --popover-foreground: 240 5.6% 85.9%;
 
     --primary: 0 0% 98%;
     --primary-foreground: 240 5.9% 10%;

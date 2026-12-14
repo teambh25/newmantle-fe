@@ -164,13 +164,13 @@ export function SettingsButton({ theme, variant, onThemeChange, progressView, to
               회원 탈퇴 진입점도 이 계정 줄에 붙인다 */}
           {user && (
             <div className={`flex items-center justify-between gap-2 ${ROW_HEIGHT} pb-2 mb-2 box-content border-b ${isExcel ? "border-gray-200" : "border-gray-100 dark:border-zinc-800"}`}>
-              <div className={`flex items-center gap-2 min-w-0 text-sm font-bold ${isExcel ? "text-[#217346]" : "text-gray-900 dark:text-zinc-200"}`}>
+              <div className={`flex items-center gap-2 min-w-0 text-sm font-bold ${isExcel ? "text-[#217346]" : "text-gray-900 dark:text-zinc-250"}`}>
                 <User size={16} className="shrink-0" />
                 <span className="truncate">{displayName ? `${displayName}님` : "닉네임을 불러오지 못했어요"}</span>
               </div>
               <button
                 onClick={signOut}
-                className={`shrink-0 text-xs font-semibold hover:underline underline-offset-2 ${isExcel ? "text-gray-600 hover:text-[#217346]" : "text-gray-600 hover:text-gray-900 dark:text-zinc-400 dark:hover:text-zinc-200"}`}
+                className={`shrink-0 text-xs font-semibold hover:underline underline-offset-2 ${isExcel ? "text-gray-600 hover:text-[#217346]" : "text-gray-600 hover:text-gray-900 dark:text-zinc-400 dark:hover:text-zinc-250"}`}
               >
                 로그아웃
               </button>

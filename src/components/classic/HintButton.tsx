@@ -20,7 +20,7 @@ const HintButton: React.FC<HintButtonProps> = ({ onHintRequest, disabled }) => {
       variant="ghost"
       size="sm"
       // Tab 포커스는 입력창·기록 표와 같은 1.5px 선 (기본 2px 링은 입력창 안에서 너무 두껍다)
-      className="h-8 px-1.5 sm:px-2 gap-0.5 sm:gap-1 text-xs sm:text-sm text-gray-900 dark:text-zinc-200 focus-visible:ring-offset-0 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-gray-900 dark:focus-visible:ring-zinc-100"
+      className="h-8 px-1.5 sm:px-2 gap-0.5 sm:gap-1 text-xs sm:text-sm text-gray-900 dark:text-zinc-250 focus-visible:ring-offset-0 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-gray-900 dark:focus-visible:ring-zinc-250"
     >
       <Lightbulb className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
       힌트

@@ -152,7 +152,7 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range, a
             <div className="sticky left-0 z-10 bg-white dark:bg-card" />
             {weeks.map((week, i) => (
               <div key={`m-${week[0]}`} className="relative h-5">
-                <span className="absolute left-0 top-0 whitespace-nowrap text-xs leading-5 text-gray-700 dark:text-zinc-200 sm:text-sm">
+                <span className="absolute left-0 top-0 whitespace-nowrap text-xs leading-5 text-gray-700 dark:text-zinc-250 sm:text-sm">
                   {monthLabel(weeks, i)}
                 </span>
               </div>
@@ -163,7 +163,7 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range, a
               <React.Fragment key={`r-${row}`}>
                 {/* 글자가 칸보다 커서, 줄 높이를 늘리지 않게 칸 가운데에 겹쳐 띄운다 */}
                 <div className="sticky left-0 z-10 bg-white dark:bg-card">
-                  <span className="absolute right-1 top-1/2 -translate-y-1/2 text-xs leading-none text-gray-700 dark:text-zinc-200 sm:right-2 sm:text-sm">
+                  <span className="absolute right-1 top-1/2 -translate-y-1/2 text-xs leading-none text-gray-700 dark:text-zinc-250 sm:right-2 sm:text-sm">
                     {weekday}
                   </span>
                 </div>
@@ -199,7 +199,7 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range, a
                         <div ref={isToday ? todayRef : undefined} data-date={date}>
                           <Cell
                             level={shown}
-                            className={isToday && showBubble ? "ring-1 ring-gray-900 ring-offset-1 dark:ring-zinc-200 dark:ring-offset-zinc-900" : undefined}
+                            className={isToday && showBubble ? "ring-1 ring-gray-900 ring-offset-1 dark:ring-zinc-250 dark:ring-offset-zinc-900" : undefined}
                           />
                         </div>
                       </TooltipTrigger>

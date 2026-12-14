@@ -72,7 +72,7 @@ export default function RulePage() {
           <div className="w-full max-w-2xl divide-y divide-gray-200 dark:divide-zinc-800 border-y border-gray-200 dark:border-zinc-800 mb-10">
             {sections.map((section, index) => (
               <details key={section.question} open={index === 0} className="group py-3">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-2 text-lg font-semibold text-gray-800 dark:text-zinc-200 hover:text-brand">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-2 text-lg font-semibold text-gray-800 dark:text-zinc-250 hover:text-brand">
                   {section.question}
                   <span
                     aria-hidden
