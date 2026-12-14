@@ -257,17 +257,17 @@ const ProgressCard: React.FC<ProgressCardProps> = ({ latest, best, end, error = 
               style={{ left: pct(p), transform: `translateX(-${p * 100}%)` }}
             >
               <span
-                className="block whitespace-nowrap rounded border border-gray-300 dark:border-zinc-800 bg-white dark:bg-background px-1.5 text-[11px] leading-4 text-gray-900 dark:text-zinc-250"
+                className="block whitespace-nowrap rounded border border-gray-300 dark:border-zinc-600 bg-white dark:bg-card px-1.5 text-[11px] leading-4 text-gray-900 dark:text-zinc-250"
               >
                 {b.word}
               </span>
               {/* 꼬리: 회색 세모 위에 흰 세모를 1px 내려 겹쳐, 몸통 윗테두리만 덮고 글자는 안 가림 */}
               <span
-                className="absolute -top-[5px] h-0 w-0 -translate-x-1/2 border-x-[5px] border-b-[5px] border-x-transparent border-b-gray-300 dark:border-b-zinc-800"
+                className="absolute -top-[5px] h-0 w-0 -translate-x-1/2 border-x-[5px] border-b-[5px] border-x-transparent border-b-gray-300 dark:border-b-zinc-600"
                 style={{ left: `clamp(7px, ${p * 100}%, calc(100% - 7px))` }}
               />
               <span
-                className="absolute -top-[3px] h-0 w-0 -translate-x-1/2 border-x-[4px] border-b-[4px] border-x-transparent border-b-white dark:border-b-background"
+                className="absolute -top-[3px] h-0 w-0 -translate-x-1/2 border-x-[4px] border-b-[4px] border-x-transparent border-b-white dark:border-b-card"
                 style={{ left: `clamp(7px, ${p * 100}%, calc(100% - 7px))` }}
               />
             </div>
