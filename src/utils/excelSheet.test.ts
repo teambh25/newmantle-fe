@@ -16,7 +16,7 @@ describe("선택된 셀: 방금 입력한 단어의 기록 표 줄", () => {
   const history = [w("가", 10, 2), w("나", 101, 1)];
 
   it("방금 항목이 단어면 기록 표에서 그 줄 번호", () => {
-    const latest: LatestRow = { kind: "word", word: history[1], isRepeat: false, isRecord: false };
+    const latest: LatestRow = { kind: "word", word: history[1], isRepeat: false };
     expect(latestHistoryIndex(history, latest)).toBe(1);
   });
 
@@ -38,7 +38,7 @@ describe("선택된 셀: 모드별 (상단바 모드는 상단바 행, docs/spec
 
   it("상단바, 방금 항목이 단어 → 상단바 행", () => {
     const history = [w("나", 101, 1)];
-    const latest: LatestRow = { kind: "word", word: w("가", 10, 2), isRepeat: false, isRecord: false };
+    const latest: LatestRow = { kind: "word", word: w("가", 10, 2), isRepeat: false };
     expect(selectedCell(history, latest, "bar")).toEqual({ in: "bar" });
   });
 
