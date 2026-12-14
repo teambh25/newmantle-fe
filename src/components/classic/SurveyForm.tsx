@@ -5,7 +5,7 @@ import { DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/di
 import { FeedbackEntry, useFeedback } from "@/hooks/useFeedback";
 
 // 피드백 창 내용 (docs/archive/ui/feedback/plan.md). 투표 없이 바로 입력, KST 날짜당 1회.
-// 다른 창처럼 안내 문장이 곧 창 제목이고, 보낸 뒤에는 감사 문장이 제목이 된다
+// 보낸 뒤에는 감사 문장이 제목이 된다
 const SurveyForm: React.FC<{ entry: FeedbackEntry }> = ({ entry }) => {
   const { text, setText, sent, canSend, submit, maxLength } = useFeedback({
     entry,
@@ -23,8 +23,10 @@ const SurveyForm: React.FC<{ entry: FeedbackEntry }> = ({ entry }) => {
   return (
     <div className="grid gap-4">
       <DialogHeader>
-        <DialogTitle>불편한 점, 바라는 점 무엇이든 적어주세요.</DialogTitle>
-        <DialogDescription>보내주신 의견은 게임을 개선하는 데 큰 도움이 돼요.</DialogDescription>
+        <DialogTitle>피드백</DialogTitle>
+        <DialogDescription>
+          불편한 점, 바라는 점 무엇이든 적어주세요. 보내주신 의견은 게임을 개선하는 데 큰 도움이 돼요.
+        </DialogDescription>
       </DialogHeader>
       <div>
         <textarea
