@@ -12,8 +12,7 @@ interface GameResultProps {
   attempts: number;
   answer: AnswerData | null;
   onShare: () => void;
-  feedbackOpen: boolean;
-  onFeedbackToggle: () => void;
+  onFeedbackOpen: () => void;
 }
 
 /** 결과 블록이 차지하는 행 수 */
@@ -39,7 +38,7 @@ const LINK_CELL = "!p-0";
 const LINK =
   "w-full h-full min-h-[40px] flex items-center gap-1.5 px-3 text-left text-[13px] text-[#0563c1] underline underline-offset-2 hover:bg-[#e5f1fb]";
 
-export function GameResult({ startRow, givenUp, attempts, answer, onShare, feedbackOpen, onFeedbackToggle }: GameResultProps) {
+export function GameResult({ startRow, givenUp, attempts, answer, onShare, onFeedbackOpen }: GameResultProps) {
   let row = startRow;
   const explanation = [answer?.tag ? `[${answer.tag}]` : null, answer?.description].filter(Boolean).join(" ");
 
@@ -65,7 +64,7 @@ export function GameResult({ startRow, givenUp, attempts, answer, onShare, feedb
         </button>
       </Row>
       <Row row={row++} label="피드백" valueClass={LINK_CELL}>
-        <button type="button" onClick={onFeedbackToggle} aria-expanded={feedbackOpen} className={LINK}>
+        <button type="button" onClick={onFeedbackOpen} aria-haspopup="dialog" className={LINK}>
           <MessageSquare size={12} className="shrink-0" aria-hidden="true" />
           의견 보내기
         </button>

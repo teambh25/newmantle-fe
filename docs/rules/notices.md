@@ -1,6 +1,6 @@
 # 공지 규칙
 
-공지 데이터와 종류, 메인 띠·`/notices`에서 보이는 방식. 색은 `docs/tasks/ui/color.md`.
+공지 데이터와 종류, 메인 띠·`/notices`에서 보이는 방식. 색은 `docs/archive/ui/color.md`.
 
 ## 데이터
 
@@ -64,4 +64,4 @@
 
 - 마지막으로 본 공지 `id`를 저장(`newmantle_last_seen_notification_id`)하고, 최신 공지 `id`가 더 크면 안 읽음
 - 읽음 처리: `/notices` 방문, 띠 닫기(X). 메인 방문만으로는 읽음 처리하지 않는다
-- 저장값이 없을 때의 처리 등 자세한 내용: `docs/tasks/ui/notices.md` 3장
+- 저장값이 없을 때의 처리 등 자세한 내용: `docs/archive/ui/notices.md` 3장

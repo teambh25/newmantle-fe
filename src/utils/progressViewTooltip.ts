@@ -1,23 +1,25 @@
-// 보기 방식 말풍선: 게이지 스위치가 있다는 걸 알린다 (docs/specs/progress-view-toggle Dec-27~40)
-import { PROGRESS_VIEW_CONFIG, type ProgressViewTheme } from "@/utils/progressView";
+// 설정 안내 말풍선: 설정에서 보기 방식과 테마를 바꿀 수 있다고 알린다
+import type { ProgressViewTheme } from "@/utils/progressView";
 
-/** 테마별 "다 봤음" 저장 키 (Dec-30) */
+/**
+ * 테마별 "다 봤음" 저장 키.
+ * 표 머리줄 스위치를 가리키던 예전 말풍선(newmantle-progress-view-tooltip-done 등)을 끝낸 사람도
+ * 자리가 바뀐 걸 알아야 해서 키를 새로 둔다
+ */
 export const PROGRESS_VIEW_TOOLTIP_DONE_KEY: Record<ProgressViewTheme, string> = {
-  classic: "newmantle-progress-view-tooltip-done",
-  excel: "newmantle-excel-progress-view-tooltip-done",
+  classic: "newmantle-settings-tooltip-done",
+  excel: "newmantle-excel-settings-tooltip-done",
 };
 
 /**
- * 이 테마에서 말풍선을 띄울지.
- * 보기 방식은 스위치를 누를 때만 저장되므로, 저장값이 있으면 스위치를 아는 사람이다 (Dec-29).
- * 테마마다 따로 보고(Dec-30), 저장소를 못 읽으면 띄우지 않는다 (Dec-40)
+ * 이 테마에서 말풍선을 띄울지. 보기 방식 저장값과 상관없이 이 테마에서 끝낸 적이 없으면 띄운다.
+ * 저장소를 못 읽으면 끝낸 걸 기억할 수 없어 매번 뜨므로 띄우지 않는다
  */
 export function shouldShowProgressViewTooltip(
   theme: ProgressViewTheme,
   storage: Pick<Storage, "getItem">
 ): boolean {
   try {
-    if (storage.getItem(PROGRESS_VIEW_CONFIG[theme].storageKey) !== null) return false;
     return storage.getItem(PROGRESS_VIEW_TOOLTIP_DONE_KEY[theme]) === null;
   } catch {
     return false;

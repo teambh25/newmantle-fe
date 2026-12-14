@@ -21,8 +21,9 @@ export function selectedCell(history: SubmittedWord[], latest: LatestRow | null,
   return index >= 0 ? { in: "history", index } : null;
 }
 
-/** 낸 단어(힌트·정답 포함) 중 가장 높은 유사도. 유사도가 있는 단어가 없으면 null (Dec-80) */
-export function bestSimilarity(words: SubmittedWord[]): number | null {
+/** 상태 표시줄 확대 비율 자리에 보일 값: 낸 단어(힌트·정답 포함) 중 최고 유사도 (Dec-88).
+ *  정답만 100%가 되도록 반올림이 아닌 내림. 유사도는 0~100이지만 음수가 오면 0 */
+export function zoomPercent(words: SubmittedWord[]): number {
   const values = words.map((w) => w.similarity).filter((v): v is number => typeof v === "number");
-  return values.length > 0 ? Math.max(...values) : null;
+  return values.length > 0 ? Math.max(0, Math.floor(Math.max(...values))) : 0;
 }

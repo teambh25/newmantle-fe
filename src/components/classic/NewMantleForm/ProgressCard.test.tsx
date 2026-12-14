@@ -1,4 +1,4 @@
-// 화면 레벨: 진행 상황 카드 (말풍선, 제출 횟수, 정답 자리)
+// 화면 레벨: 진행 상황 카드 (말풍선, 정답 자리)
 // 게임 서버·Amplitude·축하 효과·Supabase만 mock하고 화면은 실제 컴포넌트를 렌더링한다. 도구는 src/test/formHarness.tsx
 import { describe, expect, it } from "vitest";
 import { waitFor, within } from "@testing-library/react";
@@ -27,25 +27,29 @@ describe("진행 상황 카드", () => {
   const END_PLAYING = /정답 자리/;
   const END_SOLVED = /^정답$/;
   const END_GIVEN_UP = /^포기$/;
-  /** 카드 왼쪽 위 제출 횟수 (숫자만 본다) */
-  const attemptCount = () => within(card()).queryByLabelText("제출 횟수")?.textContent?.match(/\d+/)?.[0];
 
-  it("처음 → 영역 있고 배너·제출 횟수 없음, 정답 자리는 진행 중", async () => {
+  it("처음 → 영역 있고 배너 없음, 정답 자리는 진행 중", async () => {
     await setup();
     expect(latestCard()).toBeInTheDocument();
     expect(latestItems()).toHaveLength(0);
-    expect(attemptCount()).toBeUndefined();
     expect(endIcon(END_PLAYING)).toBeInTheDocument();
   });
 
-  it("500위 제출 → 배너에 단어·500위, 제출 횟수 1, 미터 > 0, 기록 표에도 그 단어", async () => {
+  it("카드 모드, 단어 없음 → 카드는 있고 기록 표는 없다. 단어를 하나 내면 기록 표가 생긴다", async () => {
+    const { user } = await setup();
+    expect(latestCard()).toBeInTheDocument();
+    expect(historyTable()).not.toBeInTheDocument();
+    await submitWord(user, "사과", 500);
+    expect(rowsOf(historyTable())).toHaveLength(1);
+  });
+
+  it("500위 제출 → 배너에 단어·500위, 미터 > 0, 기록 표에도 그 단어", async () => {
     const { user } = await setup();
     await submitWord(user, "사과", 500);
     expect(bubble().textContent).toContain("사과");
     expect(bubble().textContent).toContain("500위");
     // 평소 단어에는 아이콘 없음 (힌트·다시 내기 등 예외만 아이콘)
     expect(within(bubble()).queryByRole("img")).not.toBeInTheDocument();
-    expect(attemptCount()).toBe("1");
     expect(meterValue()).toBeGreaterThan(0);
     expect(rowsOf(historyTable())).toHaveLength(1);
   });

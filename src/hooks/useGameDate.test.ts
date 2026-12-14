@@ -1,4 +1,4 @@
-// 로직 레벨: 퀴즈 날짜가 KST 기준으로 정해지고 모든 게임 요청에 그대로 쓰이는지 (docs/tasks/kst-date-fix/problem.md)
+// 로직 레벨: 퀴즈 날짜가 KST 기준으로 정해지고 모든 게임 요청에 그대로 쓰이는지 (docs/archive/kst-date-fix/problem.md)
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { useGameDate } from "@/hooks/useGameDate";

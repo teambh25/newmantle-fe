@@ -1,6 +1,6 @@
 # 결과창 축하감 보강 (향후 개편)
 
-결과창(`docs/tasks/ui/result-box/plan.md`)이 이전 입력창 위 결과 상자보다 심심하다는 피드백이 있었다. 원인과 개선 방향을 기록한다. 세부 디자인은 화면을 보며 정한다.
+결과창(`docs/archive/ui/result-box/plan.md`)이 이전 입력창 위 결과 상자보다 심심하다는 피드백이 있었다. 원인과 개선 방향을 기록한다. 세부 디자인은 화면을 보며 정한다.
 
 ## 현재 상태와 원인
 
@@ -33,7 +33,7 @@
 
 ## 정해야 할 것
 
-- 색 원칙: 결과창 축하 색을 허용할지 (`docs/tasks/ui/word-list/plan.md` 색 원칙과 함께 확인)
+- 색 원칙: 결과창 축하 색을 허용할지 (`docs/archive/ui/word-list/plan.md` 색 원칙과 함께 확인)
 - 정답 블록 강조 정도 (날짜 제목과의 역할 분담)
 - 맞힘과 포기의 시각 차이 크기
 - 계속 플레이 버튼의 존재감 (하루 한 번 게임이라는 안내와 충돌하지 않게)
@@ -41,7 +41,7 @@
 
 ## 같이 볼 항목
 
-- `docs/tasks/ui/result-box/plan.md` (결과창 요구사항, 디자인 가이드 7)
-- `docs/tasks/ui/result-box/decision.md` (상자 정리와 색 결정 이력)
+- `docs/archive/ui/result-box/plan.md` (결과창 요구사항, 디자인 가이드 7)
+- `docs/archive/ui/result-box/decision.md` (상자 정리와 색 결정 이력)
 - `docs/specs/share/` (자랑형 공유 카드가 결과창 디자인과 같은 그림을 쓸 수 있음)
 - `docs/todo/ranking.md` (결과창에 랭킹이 추가될 자리)

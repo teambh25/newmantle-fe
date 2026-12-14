@@ -2,8 +2,9 @@
 import { describe, expect, it } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import NewMantleForm from "./index";
 import { formatGameDate, getKSTDateString } from "@/utils/date";
+import { ClassicGameScreen } from "@/test/formHarness";
+import { amplitudeEvents, userProperties } from "@/test/gameHarness";
 import type { SubmittedWord } from "@/utils/api";
 
 function word(i: number, extra: Partial<SubmittedWord> = {}): SubmittedWord {
@@ -31,11 +32,11 @@ const consonant = (): SubmittedWord => ({ word: CONSONANT, similarity: null, ran
 const nWords = (n: number) => Array.from({ length: n }, (_, k) => word(n - k));
 
 async function renderForm() {
-  render(<NewMantleForm />);
+  render(<ClassicGameScreen />);
   await waitFor(() => expect(screen.getByRole("textbox")).toBeEnabled());
 }
 
-/** 방금 입력 칸 = 진행 상황 카드 (docs/tasks/ui/progress-card/plan.md 4) */
+/** 방금 입력 칸 = 진행 상황 카드 (docs/archive/ui/progress-card/plan.md 4) */
 const latestCard = () => screen.queryByRole("region", { name: "방금 입력" });
 const historyTable = () => screen.queryByRole("table", { name: "기록" });
 /** 표 안 머리줄을 뺀 줄 */
@@ -51,31 +52,77 @@ function latestItems(): HTMLElement[] {
 function wordRows() {
   return [...latestItems(), ...rowsOf(historyTable())];
 }
-const moreButton = () => screen.queryByRole("button", { name: "더보기" });
+const button = (name: "접기" | "더보기") => screen.queryByRole("button", { name });
 
 /** 기록 표 줄 (방금 단어도 들어 있음, word-list/plan.md 1) */
 const tableRows = () => rowsOf(historyTable());
 
 describe("보이는 개수", () => {
-  it("8개면 표 7줄 + 더보기", async () => {
+  it("8개면 표 8줄 전부 + 접기", async () => {
     storeWords(nWords(8));
     await renderForm();
-    expect(tableRows()).toHaveLength(7);
-    expect(moreButton()).toBeInTheDocument();
+    expect(tableRows()).toHaveLength(8);
+    expect(button("접기")).toBeInTheDocument();
   });
 
-  it("7개면 표 7줄, 더보기 없음", async () => {
+  it("7개면 표 7줄, 접기·더보기 없음", async () => {
     storeWords(nWords(7));
     await renderForm();
     expect(tableRows()).toHaveLength(7);
-    expect(moreButton()).not.toBeInTheDocument();
+    expect(button("접기")).not.toBeInTheDocument();
+    expect(button("더보기")).not.toBeInTheDocument();
   });
 
-  it("더보기를 누르면 전부", async () => {
+  it("접기를 누르면 7줄 + 더보기", async () => {
     storeWords(nWords(8));
     await renderForm();
-    await userEvent.setup({ pointerEventsCheck: 0 }).click(moreButton()!);
-    expect(tableRows()).toHaveLength(8);
+    await userEvent.setup({ pointerEventsCheck: 0 }).click(screen.getByRole("button", { name: "접기" }));
+    expect(tableRows()).toHaveLength(7);
+    expect(button("더보기")).toBeInTheDocument();
+  });
+
+  it("접기를 누르고 새로고침 → 7줄 + 더보기", async () => {
+    storeWords(nWords(8));
+    const { unmount } = render(<ClassicGameScreen />);
+    await waitFor(() => expect(screen.getByRole("textbox")).toBeEnabled());
+    await userEvent.setup({ pointerEventsCheck: 0 }).click(screen.getByRole("button", { name: "접기" }));
+    unmount();
+
+    await renderForm();
+    expect(tableRows()).toHaveLength(7);
+    expect(button("더보기")).toBeInTheDocument();
+  });
+});
+
+describe("기록 표 접힘 사용자 속성", () => {
+  it("화면을 열면 펼침, 직접 바꾼 적 없음을 보낸다", async () => {
+    storeWords(nWords(8));
+    await renderForm();
+    expect(userProperties()).toContainEqual({ classic_history_table: "expanded", classic_history_table_chosen: false });
+  });
+
+  it("접기를 누르면 접힘, 직접 바꾼 적 있음을 보낸다", async () => {
+    storeWords(nWords(8));
+    await renderForm();
+    await userEvent.setup({ pointerEventsCheck: 0 }).click(screen.getByRole("button", { name: "접기" }));
+    expect(userProperties().at(-1)).toEqual({ classic_history_table: "collapsed", classic_history_table_chosen: true });
+  });
+});
+
+// 배포 후 일주일만 보내는 이벤트. 이벤트 코드를 지울 때 이 describe도 지운다
+describe("기록 표 토글 이벤트", () => {
+  it("낸 단어 8개 + 힌트 단어 1개에서 접기 → 접힘·입력 수 8·표 줄 수 9 이벤트, 다시 더보기 → 펼침 이벤트 하나 더", async () => {
+    storeWords([word(8), { word: "힌트단어", similarity: 40, rank: 50, attempt: -1, correct: false }, ...nWords(7)]);
+    await renderForm();
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+
+    await user.click(screen.getByRole("button", { name: "접기" }));
+    expect(amplitudeEvents("History Table Toggled")).toEqual([
+      { quiz_date: getKSTDateString(), state: "collapsed", attempts: 8, history_rows: 9 },
+    ]);
+
+    await user.click(screen.getByRole("button", { name: "더보기" }));
+    expect(amplitudeEvents("History Table Toggled").map((e) => e.state)).toEqual(["collapsed", "expanded"]);
   });
 });
 

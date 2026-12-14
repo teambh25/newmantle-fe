@@ -39,6 +39,9 @@ repopack-output.txt
 # Sentry Config File
 .env.sentry-build-plugin
 
+# 화면 비교 리포트 (scripts/visual)
+/.visual/
+
 # monitoring
 *.png
 docs/specs/db-perf/metrics/*

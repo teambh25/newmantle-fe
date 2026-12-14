@@ -13,11 +13,6 @@ export const LOGIN_RECHECK_MS = 30_000;
 /** retry: 회원으로 다시 확인, guest: 기록 없이 게스트로 계속, cancel: 고르지 않고 창을 닫음(이번 요청은 실패) */
 export type StallChoice = "retry" | "guest" | "cancel";
 
-/** 이 브라우저에 로그인 세션이 저장돼 있는지. Supabase 브라우저 클라이언트는 세션을 sb-<프로젝트>-auth-token 쿠키(길면 .0, .1로 나눔)에 둔다 */
-export function hasStoredSession(cookie: string = document.cookie): boolean {
-  return cookie.split(";").some((c) => /^sb-.+-auth-token(\.\d+)?=./.test(c.trim()));
-}
-
 /** promise가 ms 안에 끝나면(성공·실패 모두) true */
 export async function settlesWithin(promise: Promise<unknown>, ms: number): Promise<boolean> {
   let timer: ReturnType<typeof setTimeout> | undefined;

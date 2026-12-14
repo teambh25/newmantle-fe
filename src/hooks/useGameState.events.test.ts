@@ -4,6 +4,7 @@ import { renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useGameState } from "@/hooks/useGameState";
 import { amplitudeEvents, GAME_DATE, renderGame } from "@/test/gameHarness";
+import { setClock } from "@/test/clock";
 import { gameServer } from "@/test/fakeGameServer";
 import { getKSTDateString } from "@/utils/date";
 
@@ -124,12 +125,9 @@ describe("끝난 뒤 제출", () => {
 
 // ---- #11 플레이 시간 ----
 
-// 현재 시각에서 Date만 멈춘다. setup.ts가 interval만 가짜로 설치해 둬서 Date까지 포함해 다시 설치한다
+// 게임 날짜의 한낮에 시계를 멈춘다. 실제 시각에서 멈추면 자정 직전에 돌릴 때 새로고침 사이에 날짜가 바뀌어 기록이 초기화된다
 function freezeClock() {
-  const now = Date.now();
-  vi.useRealTimers();
-  vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
-  vi.setSystemTime(now);
+  setClock("Asia/Seoul", `${GAME_DATE}T12:00:00+09:00`);
 }
 
 const passSeconds = (sec: number) => vi.setSystemTime(Date.now() + sec * 1000);

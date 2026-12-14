@@ -42,18 +42,20 @@ beforeEach(() => {
 });
 
 /** excel 메인을 렌더링하고, 게임 입력창과 헤더 계정 영역이 준비될 때까지 기다린다 */
-// 피드백 행을 펼치기 전에는 입력창이 게임 입력창 하나뿐
+// 피드백 창을 열기 전에는 입력창이 게임 입력창 하나뿐
 const gameInput = () => screen.getByRole("textbox");
 
 async function renderExcelHome() {
   const user = userEvent.setup({ pointerEventsCheck: 0 });
   const view = render(<Home />);
   await waitFor(() => expect(gameInput()).toBeEnabled());
+  // 로그인 확인 전에도 로그인 링크가 보이므로, 로그인한 상태면 닉네임 버튼이 나올 때까지 기다린다
   await waitFor(() =>
     expect(
-      screen.queryAllByRole("link", { name: "로그인" }).length +
-        screen.queryAllByText(new RegExp(NICKNAME)).length
-    ).toBeGreaterThan(0)
+      auth.user
+        ? screen.getByRole("button", { name: new RegExp(NICKNAME) })
+        : screen.getByRole("link", { name: "로그인" })
+    ).toBeInTheDocument()
   );
   return { user, ...view };
 }
@@ -66,11 +68,13 @@ describe("첫 방문 안내 모달", () => {
 });
 
 describe("로그아웃 위치", () => {
-  it("로그인하면 설정 메뉴에 로그아웃이 있음", async () => {
+  // 로그인하면 닉네임 버튼이 설정 메뉴를 겸한다
+  it("로그인하면 닉네임 버튼 메뉴에 로그아웃이 있고 설정 버튼은 따로 없음", async () => {
     auth.user = { id: "user-1", email: "tester@example.com" };
     const { user } = await renderExcelHome();
     expect(screen.queryByRole("button", { name: "로그아웃" })).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "설정" }));
+    expect(screen.queryByRole("button", { name: "설정" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: new RegExp(NICKNAME) }));
     expect(await screen.findByRole("button", { name: "로그아웃" })).toBeInTheDocument();
   });
 });
@@ -78,20 +82,23 @@ describe("로그아웃 위치", () => {
 describe("새 공지 알림 / 공지 읽음", () => {
   const latestId = getLatestNotification(notifications)!.id;
   const olderId = String(Number(latestId) - 1);
-  // 설정 메뉴의 공지사항 링크는 메뉴를 열어야 보이므로, 닫힌 화면의 /notices 링크는 상태 표시줄 알림뿐이다
+  // 설정 메뉴의 공지사항 링크는 메뉴를 열어야 보이므로, 닫힌 화면의 /notices 링크는 공지 띠뿐이다 (상태 표시줄에 겹쳐 나오면 2개)
   const noticeLinks = () =>
     screen.queryAllByRole("link").filter((a) => a.getAttribute("href") === "/notices");
+  const closeNotice = () => screen.queryByRole("button", { name: "공지 닫기" });
 
-  it("안 읽은 최신 공지가 있으면 /notices로 가는 알림이 보임", async () => {
+  it("안 읽은 최신 공지가 있으면 /notices로 가는 공지 띠가 한 곳에만 보이고 닫을 수 있음", async () => {
     localStorage.setItem(LAST_SEEN_KEY, olderId);
     await renderExcelHome();
     expect(noticeLinks()).toHaveLength(1);
+    expect(closeNotice()).toBeInTheDocument();
   });
 
   it("최신 공지를 읽었으면 알림이 없음", async () => {
     localStorage.setItem(LAST_SEEN_KEY, latestId);
     await renderExcelHome();
     expect(noticeLinks()).toHaveLength(0);
+    expect(closeNotice()).not.toBeInTheDocument();
   });
 
   it("메인에 들어오기만 해서는 읽음 저장값(새 키·기존 키)이 바뀌지 않음", async () => {
@@ -111,8 +118,8 @@ describe("새 공지 알림 / 공지 읽음", () => {
   });
 });
 
-describe("게임 결과와 피드백 행", () => {
-  it("정답 제출 → 창 없이 시트에 공유·피드백 링크가 보이고, 의견 보내기로 피드백 칸이 펼쳐지며 포커스가 가고 다시 누르면 접힘", async () => {
+describe("게임 결과와 피드백", () => {
+  it("정답 제출 → 결과의 의견 보내기 → 시트에 행이 펼쳐지지 않고 피드백 창이 열림", async () => {
     const { user } = await renderExcelHome();
     await user.type(gameInput(), `${ANSWER.word}{Enter}`);
 
@@ -121,10 +128,9 @@ describe("게임 결과와 피드백 행", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
     await user.click(feedbackButton);
-    // 펼쳐진 피드백 칸에 바로 쓸 수 있게 포커스가 간다
-    expect(screen.getByRole("textbox", { name: "피드백 내용" })).toHaveFocus();
-    await user.click(feedbackButton);
-    expect(screen.queryByRole("textbox", { name: "피드백 내용" })).not.toBeInTheDocument();
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByRole("textbox", { name: "피드백 내용" })).toBeInTheDocument();
+    expect(screen.getAllByRole("textbox", { name: "피드백 내용" })).toHaveLength(1);
   });
 });
 
@@ -159,7 +165,7 @@ describe("결과·그래프 전환", () => {
     expect(screen.queryByRole("tab")).not.toBeInTheDocument();
   });
 
-  it("정답 후 결과가 먼저 보이고, 그래프 탭으로 바꾸면 그래프만, 결과 탭으로 돌아오면 결과. 그래프로 바꾸면 피드백 칸은 접힘", async () => {
+  it("정답 후 결과가 먼저 보이고, 그래프 탭으로 바꾸면 그래프만, 결과 탭으로 돌아오면 결과", async () => {
     const { user } = await renderExcelHome();
     await user.type(gameInput(), `${ANSWER.word}{Enter}`);
 
@@ -167,11 +173,9 @@ describe("결과·그래프 전환", () => {
     expect(shareButton()).toBeInTheDocument();
     expect(chart()).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /의견 보내기/ }));
     await user.click(screen.getByRole("tab", { name: "그래프" }));
     expect(chart()).toBeInTheDocument();
     expect(shareButton()).not.toBeInTheDocument();
-    expect(screen.queryByRole("textbox", { name: "피드백 내용" })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("tab", { name: "결과" }));
     expect(shareButton()).toBeInTheDocument();
@@ -209,5 +213,42 @@ describe("실패 안내", () => {
     gameServer.failNext("hint");
     await user.click(screen.getByRole("button", { name: "힌트" }));
     expect(await screen.findByRole("alert")).toBeInTheDocument();
+  });
+});
+
+describe("힌트·포기 뒤 입력창 커서", () => {
+  it("입력창에 커서가 없는 상태 → 힌트 버튼 → 힌트를 받은 뒤 커서가 입력창에 있다", async () => {
+    const { user } = await renderExcelHome();
+    expect(gameInput()).not.toHaveFocus();
+    await user.click(screen.getByRole("button", { name: "힌트" }));
+    await waitFor(() => expect(gameServer.count("hint")).toBe(1));
+    await waitFor(() => expect(screen.getByRole("button", { name: "힌트" })).toBeEnabled());
+    expect(gameInput()).toHaveFocus();
+  });
+
+  it("포기 확인 창 → 취소 → 창이 닫히고 커서가 입력창에 있다", async () => {
+    const { user } = await renderExcelHome();
+    await user.click(screen.getByRole("button", { name: "포기" }));
+    await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "취소" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(gameInput()).toHaveFocus();
+  });
+});
+
+describe("Esc로 입력창에", () => {
+  it("입력창 밖(페이지)에 커서 → Esc → 커서가 입력창에 있다", async () => {
+    const { user } = await renderExcelHome();
+    (document.activeElement as HTMLElement | null)?.blur();
+    expect(gameInput()).not.toHaveFocus();
+    await user.keyboard("{Escape}");
+    expect(gameInput()).toHaveFocus();
+  });
+
+  it("입력창에 글자가 있음 → Esc → 입력창이 비고 커서는 입력창에 그대로", async () => {
+    const { user } = await renderExcelHome();
+    await user.type(gameInput(), "하늘");
+    await user.keyboard("{Escape}");
+    expect(gameInput()).toHaveValue("");
+    expect(gameInput()).toHaveFocus();
   });
 });

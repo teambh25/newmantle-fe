@@ -15,7 +15,7 @@
 | 문의처 | teambh25@gmail.com (푸터 "문의하기"도 이 주소로) |
 | 시행일 | 배포일 (소급하지 않음) |
 | 테마 | 이번엔 classic만. excel은 나중에 하단 탭에 "개인정보처리방침" 탭 추가 |
-| 회원 탈퇴 | 별도 작업으로 먼저 구현 (`docs/tasks/withdrawal/plan.md`) |
+| 회원 탈퇴 | 별도 작업으로 먼저 구현 (`docs/archive/withdrawal/plan.md`) |
 
 ---
 
@@ -108,7 +108,7 @@
 | excel | 진입점 없음 | 나중에 하단 탭 |
 | `/stats`, `/login` | 푸터 없음 | 공통 푸터 여부 |
 
-- 푸터의 `© 2026 뉴맨틀` 줄은 삭제함 (`feat/notification`, `docs/tasks/ui/footer.md`) → 연도 자동화는 필요 없음
+- 푸터의 `© 2026 뉴맨틀` 줄은 삭제함 (`feat/notification`, `docs/archive/ui/footer.md`) → 연도 자동화는 필요 없음
 
 ## 5. 검증 후보
 

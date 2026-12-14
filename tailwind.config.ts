@@ -32,6 +32,11 @@ const config = {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
         },
+        brand: {
+          DEFAULT: "hsl(var(--brand))",
+          solid: "hsl(var(--brand-solid))",
+          "solid-hover": "hsl(var(--brand-solid-hover))",
+        },
         secondary: {
           DEFAULT: "hsl(var(--secondary))",
           foreground: "hsl(var(--secondary-foreground))",
@@ -55,6 +60,14 @@ const config = {
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
+        },
+        // 다크 글자 3단계(본문 zinc-250 / 보조 zinc-400 / 흐린 zinc-450).
+        // 본문: zinc-200은 바탕 대비 14.7로 눈부시고 zinc-300은 보조와 가까워 그 사이. 흐린: zinc-500은 카드 위 대비가 4.5에 못 미친다
+        zinc: {
+          250: "#d9d9dd",
+          450: "#85858e",
+          // 지난 기록 말풍선 테두리: zinc-600은 zinc-700 면에서 거의 안 보이고 zinc-500은 튀어 그 사이
+          550: "#62626a",
         },
         game: {
           bg: "#F6F1E9",

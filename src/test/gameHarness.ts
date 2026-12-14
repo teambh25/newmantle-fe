@@ -130,6 +130,13 @@ export function amplitudeEvents(name: string): Record<string, unknown>[] {
     .map(([, props]) => (props ?? {}) as Record<string, unknown>);
 }
 
+/** identify로 보낸 사용자 속성. 호출마다 하나씩, 보낸 순서대로 */
+export function userProperties(): Record<string, unknown>[] {
+  return vi
+    .mocked(amplitude.identify)
+    .mock.calls.map(([identify]) => (identify as unknown as { properties: Record<string, unknown> }).properties);
+}
+
 /** 축하 효과가 실행됐는지 (효과는 일정 간격으로 그려지므로 그 간격만큼 시간을 진행한다) */
 export function confettiFired(): boolean {
   act(() => {

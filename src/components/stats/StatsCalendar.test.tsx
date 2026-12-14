@@ -1,8 +1,9 @@
 // 화면 레벨: 서버 캘린더에 오늘 기록이 있는지에 따라 오늘 칸 말풍선을 띄우고, PC는 6개월·모바일은 3개월씩 넘겨 본다
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { setClock } from "@/test/clock";
+import { asMobileWidth } from "@/test/device";
 import { calendarRange } from "@/utils/statsCalendar";
 import { StatsCalendar } from "./StatsCalendar";
 
@@ -33,6 +34,7 @@ describe("통계 캘린더 오늘 말풍선", () => {
 
   it("모바일, 서버 캘린더에 오늘 기록이 없음 → 3개월씩 넘겨 1년 전까지 가면 이전 버튼을 누를 수 없고, 다음으로 돌아오면 말풍선이 다시 보임", async () => {
     setClock("Asia/Seoul", "2026-12-08T05:00:00Z");
+    asMobileWidth();
     const user = userEvent.setup();
     render(<StatsCalendar calendar={[]} range={calendarRange()} />);
     expect(screen.getByRole("button", { name: "다음 기간" })).toBeDisabled();
@@ -52,12 +54,6 @@ describe("통계 캘린더 오늘 말풍선", () => {
 
   it("PC, 서버 캘린더에 오늘 기록이 없음 → 6개월씩이라 이전을 한 번 누르면 이전 버튼을 더 누를 수 없음", async () => {
     setClock("Asia/Seoul", "2026-12-08T05:00:00Z");
-    vi.stubGlobal("matchMedia", (query: string) => ({
-      matches: query === "(min-width: 640px)",
-      media: query,
-      addEventListener() {},
-      removeEventListener() {},
-    }));
     const user = userEvent.setup();
     render(<StatsCalendar calendar={[]} range={calendarRange()} />);
 

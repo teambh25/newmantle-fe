@@ -1,4 +1,4 @@
-// 화면 레벨: 결과창 공유하기 → 터치 기기는 공유 시트, PC는 클립보드로 공유 텍스트 하나, 링크 포함 설정, 예전 대결 링크 안내
+// 화면 레벨: 결과창 공유하기 → 터치 기기는 공유 시트, PC는 클립보드로 공유 텍스트 하나, 예전 대결 링크 안내. 링크 포함 설정은 src/app/shareLinkSetting.test.tsx
 // 텍스트 내용(헤드라인·스파크라인 등)은 src/utils/shareText.test.ts에서 본다. 여기서는 전달 경로·연결·이벤트만
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, renderHook, screen, waitFor, within } from "@testing-library/react";
@@ -114,19 +114,6 @@ describe("공유하기", () => {
 
     await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
     expect(writeText.mock.calls[0][0]).toBe(share.mock.calls[0][0].text);
-  });
-
-  it("링크 포함 설정이 꺼져 있음 → 공유하기 → 링크 없는 텍스트가 넘어가고 Result Shared에 링크 포함 여부가 실림", async () => {
-    // 설정창 개편 전이라 끄는 화면이 없다. 설정창이 생기면 그 화면에서 끄는 흐름으로 바꾼다
-    localStorage.setItem("newmantle_share_include_link", "0");
-    asTouchDevice();
-    const share = vi.fn().mockResolvedValue(undefined);
-    const { user, result } = await solve(() => stubNavigator("share", share));
-    await user.click(shareButton(result));
-
-    await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
-    expect(share.mock.calls[0][0].text).not.toContain("http");
-    await waitFor(() => expect(amplitudeEvents("Result Shared")).toEqual([expect.objectContaining({ link_included: false })]));
   });
 });
 

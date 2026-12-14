@@ -16,6 +16,11 @@
     --primary: 240 5.9% 10%;
     --primary-foreground: 0 0% 98%;
 
+    /* 주 색(브랜드 파랑). 글자와 면을 나눈다: 다크는 글자를 밝게, 흰 글자가 얹히는 면을 어둡게 둔다 */
+    --brand: 221.2 83.2% 53.3%; /* blue-600 */
+    --brand-solid: 221.2 83.2% 53.3%; /* blue-600 */
+    --brand-solid-hover: 224.3 76.3% 48%; /* blue-700 */
+
     --secondary: 240 4.8% 95.9%;
     --secondary-foreground: 240 5.9% 10%;
 
@@ -35,18 +40,23 @@
     --radius: 0.5rem;
   }
 
+  /* 다크: 푸른 기를 거의 뺀 Tailwind zinc 단계에 맞춘다. 페이지 바탕 #121215(완전 검정보다 한 단계 밝게), 기본 글씨 zinc-200, 떠 있는 면(카드·창·말풍선) #1d1d21(zinc-900은 바탕과 거의 같아 안 떠 보임), 선 zinc-800 (docs/specs/dark-mode Dec-22) */
   .dark {
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 98%;
+    --background: 240 7.7% 7.6%;
+    --foreground: 240 5.6% 85.9%;
 
-    --card: 240 10% 3.9%;
-    --card-foreground: 0 0% 98%;
+    --card: 240 6.5% 12.2%;
+    --card-foreground: 240 5.6% 85.9%;
 
-    --popover: 240 10% 3.9%;
-    --popover-foreground: 0 0% 98%;
+    --popover: 240 6.5% 12.2%;
+    --popover-foreground: 240 5.6% 85.9%;
 
     --primary: 0 0% 98%;
     --primary-foreground: 240 5.9% 10%;
+
+    --brand: 217.2 91.2% 59.8%; /* blue-500: 면 blue-700과 색상 각도·채도가 가까워 같은 파랑의 톤으로 읽힌다 */
+    --brand-solid: 224.3 76.3% 48%; /* blue-700 */
+    --brand-solid-hover: 225.9 70.7% 40.2%; /* blue-800 */
 
     --secondary: 240 3.7% 15.9%;
     --secondary-foreground: 0 0% 98%;
@@ -226,4 +236,11 @@
     outline: 2px solid #217346;
     border-color: transparent;
   }
+}
+
+/* 로그인 확인 전 상단바: 로그인 쿠키가 있으면(첫 그림 전 스크립트) ⚙·로그인 버튼을 숨기고 닉네임 자리만,
+   없으면 ⚙·로그인 버튼을 바로 보인다 */
+html[data-auth="in"] .guest-only,
+html:not([data-auth="in"]) .member-only {
+  display: none;
 }

@@ -1,4 +1,4 @@
-// 날짜 유틸: 기기 타임존과 무관하게 KST 달력 날짜를 다루는지 (docs/tasks/kst-date-fix/problem.md)
+// 날짜 유틸: 기기 타임존과 무관하게 KST 달력 날짜를 다루는지 (docs/archive/kst-date-fix/problem.md)
 import { describe, expect, it } from "vitest";
 import { format, subDays } from "date-fns";
 import { KST_AFTERNOON, KST_BEFORE_MIDNIGHT, KST_MIDNIGHT, setClock } from "@/test/clock";

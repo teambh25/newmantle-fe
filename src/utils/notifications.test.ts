@@ -1,4 +1,4 @@
-// 로직 레벨: 최신 공지 안 읽음 판단 (docs/tasks/ui/notices/plan.md 3)
+// 로직 레벨: 최신 공지 안 읽음 판단 (docs/archive/ui/notices/plan.md 3)
 import { describe, expect, it } from "vitest";
 import type { Notification } from "@/static/notifications";
 import { isLatestUnread } from "./notifications";

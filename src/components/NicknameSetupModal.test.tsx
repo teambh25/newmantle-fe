@@ -30,6 +30,7 @@ vi.mock("@/utils/supabase/client", () => {
   const client = {
     auth: {
       getUser: async () => ({ data: { user: { id: "user-1" } } }),
+      onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
     },
     from: () => ({
       select: () => ({

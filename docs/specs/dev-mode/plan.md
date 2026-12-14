@@ -22,7 +22,7 @@
   - 게스트 id 생성: `ensureGuestId()` (`src/utils/guestId.ts`). 처음 만들 때 Amplitude 사용자 속성 `guest_id`도 보낸다 (`docs/specs/feedback-migration` Dec-8)
   - Amplitude 초기화: `initAmplitude()` (`src/utils/amplitude.ts`). 키가 없으면 초기화하지 않는다
   - Sentry 초기화: `src/instrumentation-client.ts`(브라우저), `sentry.server.config.ts`, `sentry.edge.config.ts` (`src/instrumentation.ts`가 불러옴). 세 파일 내용이 같다
-  - 개발 전용 코드: `/dev` 페이지, `*.dev.tsx` (`docs/tasks/ui/dev-page/plan.md`)
+  - 개발 전용 코드: `/dev` 페이지, `*.dev.tsx` (`docs/archive/ui/dev-page/plan.md`)
 
 ## 2. Scope
 - In

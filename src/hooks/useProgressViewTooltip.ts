@@ -5,8 +5,8 @@ import { PROGRESS_VIEW_TOOLTIP_DONE_KEY, shouldShowProgressViewTooltip } from "@
 type TooltipState = "unknown" | "show" | "done";
 
 /**
- * 보기 방식 말풍선 표시 여부 (docs/specs/progress-view-toggle Dec-27~40).
- * 끝나기 전(`done`이 아님)에는 뒤 순서의 헤더·로그인 말풍선이 기다린다 (Dec-32, Dec-34)
+ * 설정 안내 말풍선 표시 여부.
+ * 끝나기 전(`done`이 아님)에는 뒤 순서의 헤더·로그인 말풍선이 기다린다
  */
 export function useProgressViewTooltip(theme: ProgressViewTheme) {
   const [state, setState] = useState<TooltipState>("unknown");
@@ -16,7 +16,7 @@ export function useProgressViewTooltip(theme: ProgressViewTheme) {
     try {
       show = shouldShowProgressViewTooltip(theme, localStorage);
     } catch {
-      // localStorage 접근 자체가 막히면 띄우지 않는다 (Dec-40)
+      // localStorage 접근 자체가 막히면 띄우지 않는다
     }
     setState(show ? "show" : "done");
   }, [theme]);

@@ -17,8 +17,11 @@ vi.mock("@amplitude/analytics-browser", () => ({
   identify: vi.fn(),
   setUserId: vi.fn(),
   reset: vi.fn(),
+  // 사용자 속성은 identify 호출의 인자에 남는다 (userProperties() in gameHarness.ts)
   Identify: class {
-    set() {
+    properties: Record<string, unknown> = {};
+    set(name: string, value: unknown) {
+      this.properties[name] = value;
       return this;
     }
   },
@@ -90,10 +93,10 @@ beforeEach(() => {
 
 afterEach(async () => {
   cleanup();
-  // 세션 확인이 멈춰 묻던 질문과 임시 게스트 (모듈 상태라 테스트 사이에 남는다).
-  // 여기서 먼저 불러오면 이 모듈이 테스트 파일의 Supabase mock 대신 위 기본 mock을 쓰게 되어 늦게 불러온다
-  const { resetSessionCheck } = await import("@/utils/sessionCheck");
-  resetSessionCheck();
+  // useAuthUser가 기억한 로그인 정보, 세션 확인이 멈춰 묻던 질문과 임시 게스트는 모듈 상태라 테스트 사이에 남는다.
+  // 맨 위에서 불러오면 테스트 파일의 Supabase mock보다 먼저 이 파일의 mock에 묶이므로 여기서 불러온다
+  (await import("@/hooks/useAuthUser")).clearAuthCache();
+  (await import("@/utils/sessionCheck")).resetSessionCheck();
   vi.clearAllTimers();
   vi.useRealTimers();
   localStorage.clear();
