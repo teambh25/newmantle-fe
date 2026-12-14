@@ -39,6 +39,7 @@
   - `Post Game Word Submitted` 추가: 게임이 끝난 뒤 그날 첫 제출 (Dec-43)
   - 제출로 세는 범위를 서버가 단어를 판정한 것(없는 단어 포함)으로 정함 (Dec-44)
   - `Stats Page Visited` 추가: 통계 페이지 방문 하루 1회 (Dec-48)
+  - `Notices Page Visited` 추가: 공지사항 페이지 방문 하루 1회 (Dec-49)
     - `Hint Requested`: 그날 첫 일반 힌트만 (Dec-4, Dec-31)
   - 이벤트 속성을 `docs/rules/amplitude.md` 2장대로 바꿈
     - 모든 이벤트에서 `theme` 제거 (Dec-29)
@@ -117,6 +118,8 @@
   - 입력 0개에서 포기한 뒤 → 단어를 제출하면 → `Post Game Word Submitted` 1회, `Word Submitted` 0회
 - 통계 페이지 방문 (Dec-48)
   - 오늘 보낸 기록이 없을 때 → 통계 페이지를 열고, 닫았다 다시 열면 → `Stats Page Visited` 1회. 하루 1회 판단 규칙은 방문과 같은 순수 함수로 본다
+- 공지사항 페이지 방문 (Dec-49)
+  - 오늘 보낸 기록이 없을 때 → 공지사항 페이지를 열고, 닫았다 다시 열면 → `Notices Page Visited` 1회. 하루 1회 판단 규칙은 방문과 같은 순수 함수로 본다
 - 시간 (Dec-33)
   - 단어 제출 → 60초 → 새로고침 → 30초 → 포기하면 → `time_to_give_up` 90
   - 기존 `Game Completed` 플레이 시간 테스트는 `time_to_solve`를 보도록 이름만 바꾼다. 첫 행동 시각 규칙의 유일한 검증이다

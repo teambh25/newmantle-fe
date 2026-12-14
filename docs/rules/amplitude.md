@@ -33,6 +33,7 @@ Amplitude에 무엇을, 언제, 어떤 이름으로 보내는지 정한다. 이�
 | `Result Shared` | 공유에 성공할 때마다 | `quiz_date`, `method`, `link_included` |
 | `Feedback Submitted` | 피드백 제출 | `quiz_date`, `entry` |
 | `Stats Page Visited` | 통계 페이지에 들어올 때, 하루(KST 날짜) 1회 | 없음 |
+| `Notices Page Visited` | 공지사항 페이지에 들어올 때, 하루(KST 날짜) 1회 (Dec-49) | 없음 |
 | `History Table Toggled` | classic 기록 표의 접기·더보기를 누를 때마다. 배포 후 일주일만 보내고 지운다 (docs/specs/history-table-state Dec-4) | `quiz_date`, `state`, `attempts`, `history_rows` |
 | `Temp Guest Started` | 로그인 확인이 멈춰 묻는 창에서 "게스트로 계속"을 고를 때, 페이지(새로고침 전)당 1회. 장애 영향 회원 수를 세는 데 쓴다 (`docs/rules/auth-outage.md`) | `temp_guest_id` |
 
@@ -119,6 +120,7 @@ identify로 보낸다. 월 이벤트 한도에 들어가지 않는다. Amplitude
 | 공유 | `Result Shared` (공유하는 쪽), `initial_utm_medium = share` (들어온 쪽) |
 | 피드백 | `Feedback Submitted`의 `entry` |
 | 통계 페이지 사용 | `Stats Page Visited` 고유 사용자 |
+| 공지사항 방문 | `Notices Page Visited` 고유 사용자 |
 
 위 지표를 테마·보기 설정·유입 경로별로 나눌 때는 사용자 속성 필터를 쓴다.
 
