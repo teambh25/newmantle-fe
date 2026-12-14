@@ -14,7 +14,7 @@ function measuredBubbleWidth(word: string): number {
   measureCtx.font = `11px ${getComputedStyle(document.body).fontFamily}`;
   return Math.ceil(measureCtx.measureText(word).width) + 14;
 }
-import { TIER_TEXT } from "./tierColors";
+import { TIER_FILL, TIER_TEXT } from "./tierColors";
 
 interface ProgressCardProps {
   /** 방금 항목. 아직 아무것도 안 했으면 null */
@@ -153,6 +153,8 @@ const ProgressCard: React.FC<ProgressCardProps> = ({ latest, best, end, error = 
   const pos = latestPosition(latest);
   const solved = end === "solved";
   const fill = gaugeFill(best, end);
+  // 맞히면 끝까지 차므로 1단계 색
+  const fillTone = TIER_FILL[solved ? 1 : getRankTier(best ?? -1)];
   const atEnd = pos === TRACK_END_POSITION;
   // 말풍선 겹침 판단에 카드 안쪽 폭이 필요하다
   const innerRef = useRef<HTMLDivElement>(null);
@@ -200,14 +202,14 @@ const ProgressCard: React.FC<ProgressCardProps> = ({ latest, best, end, error = 
           className="absolute top-1/2 left-0 h-2 -translate-y-1/2 overflow-hidden rounded-full bg-gray-200 dark:bg-zinc-800"
           style={{ width: pct(BAR_END) }}
         >
-          {/* 채움: 최고 순위까지 파랑 한 색 */}
-          <div className="absolute inset-y-0 left-0 bg-brand-solid" style={{ width: pct(fill / BAR_END) }} />
-          {/* 단계 경계 금 */}
+          {/* 채움: 최고 순위까지, 최고 순위 단계 색 한 가지 */}
+          <div className={`absolute inset-y-0 left-0 ${fillTone}`} style={{ width: pct(fill / BAR_END) }} />
+          {/* 단계 경계 금. 다크는 바탕색 금이면 채움이 뚝뚝 끊겨 보여서 반투명 검정 */}
           {BOUNDARIES.map((t) => (
             <div
               key={t}
               aria-hidden="true"
-              className="absolute inset-y-0 w-px bg-white dark:bg-background"
+              className="absolute inset-y-0 w-px bg-white dark:bg-black/30"
               style={{ left: pct(trackCellBottom(t) / BAR_END) }}
             />
           ))}
