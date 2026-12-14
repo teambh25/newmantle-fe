@@ -89,7 +89,7 @@ export const StatsSummaryCards: React.FC<StatsSummaryCardsProps> = ({ summary })
               {card.icon}
             </CardHeader>
             <CardContent className="p-3 sm:p-4 pt-1 sm:pt-0">
-              <div className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-zinc-200">{card.value}</div>
+              <div className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-zinc-250">{card.value}</div>
             </CardContent>
           </Card>
         </motion.div>

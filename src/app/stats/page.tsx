@@ -92,7 +92,7 @@ export default function StatsPage() {
             <div
               className={`w-full max-w-sm mx-auto p-4 rounded-md text-center border ${
                 needsLogin
-                  ? "bg-gray-50 text-gray-700 border-gray-200 dark:bg-zinc-800/60 dark:text-zinc-200 dark:border-zinc-800"
+                  ? "bg-gray-50 text-gray-700 border-gray-200 dark:bg-zinc-800/60 dark:text-zinc-250 dark:border-zinc-800"
                   : "bg-red-50 text-red-700 border-red-100 dark:bg-red-950/40 dark:text-red-300 dark:border-red-900"
               }`}
             >
@@ -101,7 +101,7 @@ export default function StatsPage() {
           ) : overview ? (
             <SubpageContent className="space-y-10">
               <section className="space-y-4">
-                <h2 className="flex items-center gap-1.5 text-lg sm:text-xl font-bold text-gray-800 dark:text-zinc-200 border-b pb-2">
+                <h2 className="flex items-center gap-1.5 text-lg sm:text-xl font-bold text-gray-800 dark:text-zinc-250 border-b pb-2">
                   요약
                   <StatsSummaryHelp />
                 </h2>
@@ -110,7 +110,7 @@ export default function StatsPage() {
               
               <section className="space-y-4">
                 <div className="flex items-center justify-between gap-3 border-b pb-2">
-                  <h2 className="text-lg sm:text-xl font-bold text-gray-800 dark:text-zinc-200">최근 활동 기록</h2>
+                  <h2 className="text-lg sm:text-xl font-bold text-gray-800 dark:text-zinc-250">최근 활동 기록</h2>
                   <ChoiceGroup
                     label="캘린더 보기"
                     value={answersOnly ? "answers" : "all"}

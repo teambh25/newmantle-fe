@@ -111,7 +111,7 @@ export const GameForm: React.FC<GameFormProps> = ({
   // 포커스 굵기 1.5px = 1px 테두리 + 바깥 0.5px 링. 크롬은 소수 px 테두리·outline을 1px로 내려 그려서 링(그림자)으로 보탠다
   const inputStyle = submitFailure
     ? "border-red-500 ring-[0.5px] ring-red-500 placeholder:text-gray-400 dark:placeholder:text-zinc-450"
-    : "border-slate-300 shadow-[0_1px_3px_rgba(0,0,0,0.06)] dark:border-input dark:shadow-none focus-visible:border-gray-900 dark:focus-visible:border-zinc-200 focus-visible:ring-[0.5px] focus-visible:ring-gray-900 dark:focus-visible:ring-zinc-200 placeholder:text-gray-400 dark:placeholder:text-zinc-450";
+    : "border-slate-300 shadow-[0_1px_3px_rgba(0,0,0,0.06)] dark:border-input dark:shadow-none focus-visible:border-gray-900 dark:focus-visible:border-zinc-250 focus-visible:ring-[0.5px] focus-visible:ring-gray-900 dark:focus-visible:ring-zinc-250 placeholder:text-gray-400 dark:placeholder:text-zinc-450";
 
   return (
     <form
@@ -124,7 +124,7 @@ export const GameForm: React.FC<GameFormProps> = ({
       {/* 날짜 제목. 타일이 생기거나 날짜를 불러오기 전에도 높이가 그대로이도록 줄마다 높이 고정 */}
       <h2 className="mt-4 sm:mt-6 mb-3 text-center">
         <span className="block h-5 sm:h-6 text-sm sm:text-base leading-5 sm:leading-6 font-medium text-gray-500 dark:text-zinc-400 tracking-wide">{displayDate}</span>
-        <span className="mt-0.5 flex h-8 sm:h-9 items-center justify-center gap-1.5 text-xl sm:text-2xl font-bold text-gray-900 dark:text-zinc-200">
+        <span className="mt-0.5 flex h-8 sm:h-9 items-center justify-center gap-1.5 text-xl sm:text-2xl font-bold text-gray-900 dark:text-zinc-250">
           {reveal ? (
             <>
               오늘의 정답
@@ -200,7 +200,7 @@ export const GameForm: React.FC<GameFormProps> = ({
             type="button"
             aria-label="입력 안내"
             onClick={() => inputRef.current?.focus()}
-            className="absolute top-full left-3 mt-2 bg-white dark:bg-card text-gray-700 dark:text-zinc-200 text-xs rounded-md px-2 py-1.5 whitespace-nowrap leading-tight shadow-md border border-gray-200 dark:border-zinc-800 z-10"
+            className="absolute top-full left-3 mt-2 bg-white dark:bg-card text-gray-700 dark:text-zinc-250 text-xs rounded-md px-2 py-1.5 whitespace-nowrap leading-tight shadow-md border border-gray-200 dark:border-zinc-800 z-10"
           >
             아무 단어나 입력해보세요 ✍️
             <span className="absolute -top-1 left-4 w-2 h-2 bg-white dark:bg-card border-l border-t border-gray-200 dark:border-zinc-800 rotate-45" />

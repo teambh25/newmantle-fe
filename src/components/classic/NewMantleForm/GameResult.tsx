@@ -20,7 +20,7 @@ interface ResultDialogProps {
 // 정답은 흰 배경 + 메인 색(파랑) 포인트, 포기는 축하 색 없이 회색 (요구사항 7)
 const TONE = {
   solved: { title: "text-blue-700 dark:text-blue-300", badge: "bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300" },
-  givenUp: { title: "text-gray-700 dark:text-zinc-200", badge: "bg-gray-200 dark:bg-zinc-700 text-gray-600 dark:text-zinc-400" },
+  givenUp: { title: "text-gray-700 dark:text-zinc-250", badge: "bg-gray-200 dark:bg-zinc-700 text-gray-600 dark:text-zinc-400" },
 };
 
 // 넘치면 안에서 스크롤
@@ -45,7 +45,7 @@ export function ResultDialog({ open, onOpenChange, givenUp, attempts, answer, on
         {/* 1. 축하(포기 안내) + 시도 횟수 */}
         <div className="pt-2 text-center">
           <p className={`text-xl font-bold ${tone.title}`}>{givenUp ? "게임을 포기했어요." : "🎉 정답을 맞혔어요!"}</p>
-          <p className="mt-1 text-gray-700 dark:text-zinc-200">
+          <p className="mt-1 text-gray-700 dark:text-zinc-250">
             {givenUp ? (
               <>
                 아쉽지만 정답을 찾지 못했어요. {/* 좁은 화면에서 괄호 묶음이 두 줄로 갈라지지 않게 */}
@@ -64,7 +64,7 @@ export function ResultDialog({ open, onOpenChange, givenUp, attempts, answer, on
               {answer.tag && (
                 <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${tone.badge}`}>{answer.tag}</span>
               )}
-              <span className="font-semibold text-gray-900 dark:text-zinc-200">{answer.word}</span>
+              <span className="font-semibold text-gray-900 dark:text-zinc-250">{answer.word}</span>
             </p>
             {answer.description && <p className="mt-1.5 text-gray-600 dark:text-zinc-400">{answer.description}</p>}
           </div>
@@ -72,11 +72,11 @@ export function ResultDialog({ open, onOpenChange, givenUp, attempts, answer, on
 
         {/* 3. 공유·피드백: 가운데 정렬한 작은 버튼 한 쌍 */}
         <div className="flex justify-center gap-2">
-          <Button variant="outline" size="sm" onClick={onShare} className="text-gray-700 dark:text-zinc-200">
+          <Button variant="outline" size="sm" onClick={onShare} className="text-gray-700 dark:text-zinc-250">
             <Share2 className="mr-1.5 h-3.5 w-3.5" />
             공유하기
           </Button>
-          <Button variant="outline" size="sm" onClick={onFeedback} className="text-gray-700 dark:text-zinc-200">
+          <Button variant="outline" size="sm" onClick={onFeedback} className="text-gray-700 dark:text-zinc-250">
             <MessageSquare className="mr-1.5 h-3.5 w-3.5" />
             피드백 보내기
           </Button>
@@ -90,7 +90,7 @@ export function ResultDialog({ open, onOpenChange, givenUp, attempts, answer, on
           <button
             type="button"
             onClick={() => onOpenChange(false)}
-            className="text-xs sm:text-sm text-gray-500 dark:text-zinc-400 underline underline-offset-4 decoration-gray-300 dark:decoration-zinc-600 hover:text-gray-700 dark:hover:text-zinc-200"
+            className="text-xs sm:text-sm text-gray-500 dark:text-zinc-400 underline underline-offset-4 decoration-gray-300 dark:decoration-zinc-600 hover:text-gray-700 dark:hover:text-zinc-250"
           >
             그때까지 순위권 단어 찾아보기
           </button>
@@ -114,11 +114,11 @@ export function ResultStrip({ givenUp, attempts, onReopen }: ResultStripProps) {
       onClick={onReopen}
       className="group mx-auto mb-3 flex w-fit items-center gap-1.5 text-sm sm:text-base"
     >
-      <span className="text-gray-700 dark:text-zinc-200">
+      <span className="text-gray-700 dark:text-zinc-250">
         {givenUp ? `${attempts}번 시도 후 포기했어요` : `${attempts}번째 시도에 정답을 맞혔어요`}
       </span>
       <span aria-hidden="true" className="text-gray-300 dark:text-zinc-450">·</span>
-      <span className="flex items-center text-gray-500 dark:text-zinc-400 group-hover:text-gray-700 dark:group-hover:text-zinc-200">
+      <span className="flex items-center text-gray-500 dark:text-zinc-400 group-hover:text-gray-700 dark:group-hover:text-zinc-250">
         결과창 보기
         <ChevronRight className="h-4 w-4" aria-hidden="true" />
       </span>
