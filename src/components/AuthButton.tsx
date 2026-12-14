@@ -81,7 +81,7 @@ export default function AuthButton({ hideTooltip = false, tooltipAlign = 'center
             )}
             {tooltipVisible && (
                 <div
-                    className={`absolute top-full mt-1.5 ${tooltipAlign === 'end' ? 'right-0' : ''} bg-white dark:bg-card text-gray-700 dark:text-zinc-200 text-xs rounded-md px-2 py-1.5 whitespace-nowrap leading-tight text-center shadow-md border border-gray-200 dark:border-zinc-700/50 z-40 cursor-pointer`}
+                    className={`absolute top-full mt-1.5 ${tooltipAlign === 'end' ? 'right-0' : ''} bg-white dark:bg-card text-gray-700 dark:text-zinc-200 text-xs rounded-md px-2 py-1.5 whitespace-nowrap leading-tight text-center shadow-md border border-gray-200 dark:border-zinc-800 z-40 cursor-pointer`}
                     onClick={dismissTooltip}
                 >
                     <button
@@ -92,7 +92,7 @@ export default function AuthButton({ hideTooltip = false, tooltipAlign = 'center
                         <X size={10} />
                     </button>
                     비로그인은<br />기록이 날아가요 😲
-                    <div className={`absolute -top-1 ${tooltipAlign === 'end' ? 'right-6' : 'left-1/2 -translate-x-1/2'} w-2 h-2 bg-white dark:bg-card border-l border-t border-gray-200 dark:border-zinc-700/50 rotate-45`} />
+                    <div className={`absolute -top-1 ${tooltipAlign === 'end' ? 'right-6' : 'left-1/2 -translate-x-1/2'} w-2 h-2 bg-white dark:bg-card border-l border-t border-gray-200 dark:border-zinc-800 rotate-45`} />
                 </div>
             )}
         </div>
