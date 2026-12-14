@@ -3,7 +3,7 @@ import { X } from "lucide-react";
 import { useAutoDismiss } from "@/hooks/useAutoDismiss";
 
 const BODY_STYLE = {
-  classic: "rounded-md border border-gray-200 dark:border-zinc-700/50 bg-white dark:bg-card text-gray-700 dark:text-zinc-200 shadow-md",
+  classic: "rounded-md border border-gray-200 dark:border-zinc-800 bg-white dark:bg-card text-gray-700 dark:text-zinc-200 shadow-md",
   excel: "rounded-sm border border-[#d4d4d4] bg-white text-[#333] shadow-md",
 } as const;
 
@@ -46,7 +46,7 @@ export default function SettingsTooltip({
       <div
         aria-hidden="true"
         className={`absolute -top-1 right-3 w-2 h-2 rotate-45 bg-white dark:bg-card border-l border-t ${
-          variant === "excel" ? "border-[#d4d4d4]" : "border-gray-200 dark:border-zinc-700/50"
+          variant === "excel" ? "border-[#d4d4d4]" : "border-gray-200 dark:border-zinc-800"
         }`}
       />
     </div>
