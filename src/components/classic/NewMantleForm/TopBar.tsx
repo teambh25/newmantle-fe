@@ -3,7 +3,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { CircleAlert, Flag, Lightbulb, Loader2, Repeat } from "lucide-react";
 import { getRankTier } from "@/utils/rankTier";
 import type { LatestRow } from "@/utils/board";
-import { TIER_TEXT } from "./tierColors";
+import { TIER_TEXT, tierWeight } from "./tierColors";
 import { COL, NUM_W, STAT_W } from "./WordTable";
 
 /** # 칸 아이콘 */
@@ -70,7 +70,9 @@ function LatestRowView({ row }: { row: LatestRow }) {
     );
   }
   const w = row.word;
-  const tone = TIER_TEXT[getRankTier(w.rank)];
+  // 기록 표와 같은 모양: 다음 입력 때 이 줄이 표로 내려가도 바뀌지 않게
+  const tier = getRankTier(w.rank);
+  const tone = `${TIER_TEXT[tier]} ${tierWeight(tier)}`;
   return (
     <TableRow className={ROW}>
       <TableCell className={COL.num}>
