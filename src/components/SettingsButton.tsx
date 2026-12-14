@@ -5,17 +5,11 @@ import { Settings, X, Palette, Megaphone, User, LayoutPanelTop, MessageSquare, L
 import { useAuthUser } from "@/hooks/useAuthUser";
 import { UITheme } from "@/hooks/useUITheme";
 import { ChoiceGroup, type ChoiceOption } from "@/components/ChoiceGroup";
-import ClassicSurveyForm from "@/components/classic/SurveyForm";
+import ClassicFeedbackDialog from "@/components/classic/FeedbackDialog";
 import ExcelFeedbackDialog from "@/components/excel/FeedbackDialog";
 import SettingsTooltip from "@/components/SettingsTooltip";
 import type { ExcelProgressView, ProgressView } from "@/utils/progressView";
 import { readIncludeLink, writeIncludeLink } from "@/utils/shareLinkSetting";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 
 type Option<T extends string> = ChoiceOption<T>;
 
@@ -245,21 +239,7 @@ export function SettingsButton({ theme, variant, onThemeChange, progressView, to
       {isExcel ? (
         <ExcelFeedbackDialog open={showSurvey} onOpenChange={setShowSurvey} entry="settings" />
       ) : (
-        <Dialog open={showSurvey} onOpenChange={setShowSurvey}>
-          <DialogContent mobileSheet className="max-w-md" aria-describedby={undefined}>
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <MessageSquare className="text-brand" size={20} />
-                피드백
-              </DialogTitle>
-            </DialogHeader>
-            <div className="w-full p-2">
-              <div className="bg-gray-50/50 dark:bg-zinc-800/50 p-6 rounded-lg border border-gray-100 dark:border-zinc-800">
-                <ClassicSurveyForm entry="settings" />
-              </div>
-            </div>
-          </DialogContent>
-        </Dialog>
+        <ClassicFeedbackDialog open={showSurvey} onOpenChange={setShowSurvey} entry="settings" />
       )}
 
       {/* 패널 열렸을 때 바깥 클릭 닫기 */}
