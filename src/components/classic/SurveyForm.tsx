@@ -50,7 +50,7 @@ const SurveyForm: React.FC<{ entry: FeedbackEntry }> = ({ entry }) => {
       <Button
         onClick={submit}
         disabled={!canSend}
-        className="w-full bg-brand-solid text-white hover:bg-brand-solid-hover border border-input dark:border-transparent"
+        className="w-full sm:w-auto sm:justify-self-end bg-brand-solid text-white hover:bg-brand-solid-hover border border-input dark:border-transparent"
       >
         보내기
       </Button>
