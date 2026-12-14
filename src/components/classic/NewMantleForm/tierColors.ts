@@ -14,6 +14,6 @@ export const TIER_TEXT: Record<RankTier, string> = {
   1: "text-blue-900 dark:text-blue-500",
 };
 
-// 기록 표 굵기: 1~19위는 20~49위와 색 차이가 작아서(대비 1.19) 굵기로 구분한다.
-// 카드 제목·상단바는 이걸 쓰지 않는다: 카드 제목은 늘 굵고, 상단바는 바로 아래 표의 1~19위 줄과 굵은 줄이 연달아 생겨 어색하다
+// 기록 표·상단바 굵기: 1~19위는 20~49위와 색 차이가 작아서(대비 1.19) 굵기로 구분한다.
+// 카드 제목은 이걸 쓰지 않고 늘 굵다 (화면에서 가장 눈에 띄는 순위)
 export const tierWeight = (tier: RankTier) => (tier === 1 ? "font-semibold" : "");
