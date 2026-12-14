@@ -7,7 +7,8 @@ import TopBar from "./TopBar";
 import type { useProgressView } from "@/hooks/useProgressView";
 import { GameForm } from "./GameForm";
 import { focusGameInput } from "@/utils/gameFocus";
-import { FeedbackDialog, ResultDialog, ResultStrip } from "./GameResult";
+import { ResultDialog, ResultStrip } from "./GameResult";
+import FeedbackDialog from "@/components/classic/FeedbackDialog";
 import { REQUEST_ERROR_MESSAGES, useGameScreen } from "@/hooks/useGameScreen";
 import { useShareLink } from "@/hooks/useShareLink";
 import { useHistoryTableState } from "@/hooks/useHistoryTableState";
@@ -113,7 +114,7 @@ export default function NewMantleForm({
             onFeedback={openFeedback}
           />
         )}
-        <FeedbackDialog open={feedbackOpen} onOpenChange={handleFeedbackOpenChange} />
+        <FeedbackDialog open={feedbackOpen} onOpenChange={handleFeedbackOpenChange} entry="result" />
         <SessionStallDialog />
 
         <GameForm

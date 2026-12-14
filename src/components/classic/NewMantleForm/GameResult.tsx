@@ -2,7 +2,6 @@
 import { ChevronRight, MessageSquare, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import SurveyForm from "@/components/classic/SurveyForm";
 import type { AnswerData } from "@/utils/api";
 import { SPOTLIGHT_ATTR } from "@/components/AuthButton";
 
@@ -124,26 +123,5 @@ export function ResultStrip({ givenUp, attempts, onReopen }: ResultStripProps) {
         <ChevronRight className="h-4 w-4" aria-hidden="true" />
       </span>
     </button>
-  );
-}
-
-/** 설정 메뉴 "피드백 남기기"와 같은 창 (요구사항 3) */
-export function FeedbackDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent mobileSheet className="max-w-md" aria-describedby={undefined}>
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <MessageSquare className="text-blue-600 dark:text-blue-400" size={20} />
-            피드백
-          </DialogTitle>
-        </DialogHeader>
-        <div className="w-full p-2">
-          <div className="bg-gray-50/50 dark:bg-zinc-800/50 p-6 rounded-lg border border-gray-100 dark:border-zinc-800">
-            <SurveyForm entry="result" />
-          </div>
-        </div>
-      </DialogContent>
-    </Dialog>
   );
 }
