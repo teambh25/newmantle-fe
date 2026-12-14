@@ -145,7 +145,7 @@ export function SettingsButton({ theme, variant, onThemeChange, progressView, to
           aria-label="설정"
           className={`${isLoading ? "guest-only " : ""}flex items-center justify-center transition-all ${isExcel
             ? "w-8 h-8 border border-gray-300 bg-[#f3f2f1] text-[#217346] hover:bg-[#e1dfdd] rounded-sm"
-            : "w-8 h-8 text-gray-400 hover:text-brand hover:bg-blue-50 rounded-full dark:text-zinc-450 dark:hover:bg-blue-950"
+            : "w-8 h-8 text-gray-400 hover:text-brand hover:bg-gray-100 rounded-full dark:text-zinc-450 dark:hover:bg-zinc-800"
             }`}
         >
           {open ? <X size={20} /> : <Settings size={20} />}
