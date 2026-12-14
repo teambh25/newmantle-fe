@@ -315,27 +315,3 @@ describe("excel 초성 행 (초성 포함: 모드와 상관없이 초성을 기�
     expect(historyWords(b)).not.toContain(ANSWER);
   });
 });
-
-describe("방금 입력이 새 최고인지 (카드 제목·상단바 굵기)", () => {
-  const isRecord = (b: ReturnType<typeof board>) => b.latest?.kind === "word" && b.latest.isRecord;
-
-  it("첫 순위 단어 → 새 최고", () => {
-    expect(isRecord(board(history([["사과", 500]])))).toBe(true);
-  });
-  it("500위 뒤 100위 → 새 최고", () => {
-    expect(isRecord(board(history([["바나나", 500], ["사과", 100]])))).toBe(true);
-  });
-  it("100위 뒤 300위 → 새 최고 아님", () => {
-    expect(isRecord(board(history([["사과", 100], ["포도", 300]])))).toBe(false);
-  });
-  it("순위 밖 → 새 최고 아님", () => {
-    expect(isRecord(board(history([["기차", -1]])))).toBe(false);
-  });
-  it("100위 뒤 힌트(75위) → 새 최고", () => {
-    expect(isRecord(board(history([["사과", 100], { hint: ["배", 75] }])))).toBe(true);
-  });
-  it("지금 최고인 단어를 다시 냄 → 새 최고 아님", () => {
-    const words = resubmit(history([["사과", 100], ["바나나", 500]]), "사과");
-    expect(isRecord(board(words, { repeatedWord: "사과" }))).toBe(false);
-  });
-});

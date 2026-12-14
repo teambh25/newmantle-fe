@@ -3,7 +3,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { CircleAlert, Flag, Lightbulb, Loader2, Repeat } from "lucide-react";
 import { getRankTier } from "@/utils/rankTier";
 import type { LatestRow } from "@/utils/board";
-import { recordWeight, TIER_TEXT } from "./tierColors";
+import { TIER_TEXT } from "./tierColors";
 import { COL, NUM_W, STAT_W } from "./WordTable";
 
 /** # 칸 아이콘 */
@@ -16,7 +16,7 @@ function Mark({ label, children }: { label: string; children: React.ReactNode })
 }
 
 const icon = "h-4 w-4";
-const ANSWER_TEXT = "text-blue-600 dark:text-blue-400 font-semibold";
+const ANSWER_TEXT = "text-blue-600 dark:text-blue-400";
 /** 방금 줄 배경: 옅은 회색으로 기록 표 줄과 구분. 다크는 기록 판 카드 바탕과 겹치지 않게 한 단계 밝게 (hover로 바뀌지 않게 고정) */
 const ROW = "bg-muted hover:bg-muted dark:bg-zinc-700/50 dark:hover:bg-zinc-700/50";
 
@@ -70,7 +70,7 @@ function LatestRowView({ row }: { row: LatestRow }) {
     );
   }
   const w = row.word;
-  const tone = `${TIER_TEXT[getRankTier(w.rank)]} ${recordWeight(row.isRecord)}`;
+  const tone = TIER_TEXT[getRankTier(w.rank)];
   return (
     <TableRow className={ROW}>
       <TableCell className={COL.num}>
