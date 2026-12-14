@@ -15,7 +15,7 @@ function measuredBubbleWidth(word: string): number {
   measureCtx.font = `11px ${getComputedStyle(document.body).fontFamily}`;
   return Math.ceil(measureCtx.measureText(word).width) + 14;
 }
-import { TIER_TEXT } from "./tierColors";
+import { recordWeight, TIER_TEXT } from "./tierColors";
 
 interface ProgressCardProps {
   /** 방금 항목. 아직 아무것도 안 했으면 null */
@@ -141,8 +141,7 @@ function BannerContent({ latest }: { latest: LatestRow }) {
     <Mark label="힌트로 받은 단어"><Lightbulb className={icon} aria-hidden="true" /></Mark>
   ) : null;
   // 순위권 안팎 모두 순위 자리 + 끝에 작은 유사도. 순위권 밖만 점수로 보이면 순위 단어와 모양이 너무 달라서.
-  // 카드 제목이 화면에서 가장 눈에 띄는 순위라 표보다 한 단계 굵게(500), 1~19위는 표와 같이 600
-  const stat = <span className={cn("font-medium", tone)}>{w.rank === -1 ? "순위 밖" : `${w.rank}위`}</span>;
+  const stat = <span className={cn(tone, recordWeight(latest.isRecord))}>{w.rank === -1 ? "순위 밖" : `${w.rank}위`}</span>;
   return <BannerRow mark={mark} word={w.word} stat={stat} sub={`(${similarity})`} />;
 }
 

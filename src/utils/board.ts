@@ -3,12 +3,14 @@
 import type { SubmittedWord } from "@/utils/api";
 import { compareByRank, getTopRank } from "@/utils/gameRules";
 import { trackCellBottom, trackCellSize, trackPosition } from "@/utils/rankTrack";
+import { recordBubbles } from "@/utils/progressMarks";
 
 export type TopRowTone = "unknown" | "failed" | "consonant" | "answer" | "givenUp";
 
 /** 방금 입력 칸에 올 수 있는 것 (docs/archive/ui/progress-card/plan.md 3, input/plan.md 3) */
 export type LatestRow =
-  | { kind: "word"; word: SubmittedWord; isRepeat: boolean }
+  /** isRecord: 최고 순위를 새로 찍었는지 (게이지 채움·지난 기록 말풍선과 같은 기준). 다시 낸 단어는 새로 찍은 게 아님 */
+  | { kind: "word"; word: SubmittedWord; isRepeat: boolean; isRecord: boolean }
   /** 기록 표에 안 들어가는 항목: 없는 단어·제출 실패(저장 안 함), 초성, 정답 */
   | { kind: "notice"; word: string; tone: TopRowTone; attempt?: number; message?: string }
   /** 제출 중 (0.3초 넘게 걸릴 때) */
@@ -53,6 +55,11 @@ export interface Board {
 
 const isConsonant = (w: SubmittedWord) => w.attempt === -1 && w.rank === 0;
 
+function wordRow(words: SubmittedWord[], last: SubmittedWord, isRepeat: boolean): LatestRow {
+  const record = recordBubbles(words).at(-1);
+  return { kind: "word", word: last, isRepeat, isRecord: !isRepeat && record?.word === last.word };
+}
+
 export function buildBoard({
   words,
   gameCompleted,
@@ -88,7 +95,7 @@ export function buildBoard({
     : notInTable
       ? notInTable
       : last
-        ? { kind: "word", word: last, isRepeat: repeatedWord !== null && last.word === repeatedWord }
+        ? wordRow(words, last, repeatedWord !== null && last.word === repeatedWord)
         : null;
 
   // 초성·정답은 제목에 보이므로 기록 표에서 뺀다. excel은 초성을 기록 표에 넣는다 (Dec-21)
