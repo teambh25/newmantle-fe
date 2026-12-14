@@ -54,7 +54,7 @@
     --primary: 0 0% 98%;
     --primary-foreground: 240 5.9% 10%;
 
-    --brand: 213.1 93.9% 67.8%; /* blue-400 */
+    --brand: 217.2 91.2% 59.8%; /* blue-500: 면 blue-700과 색상 각도·채도가 가까워 같은 파랑의 톤으로 읽힌다 */
     --brand-solid: 224.3 76.3% 48%; /* blue-700 */
     --brand-solid-hover: 225.9 70.7% 40.2%; /* blue-800 */
 
