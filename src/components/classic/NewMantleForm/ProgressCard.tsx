@@ -254,14 +254,14 @@ const ProgressCard: React.FC<ProgressCardProps> = ({ latest, best, end, error = 
             )}
           </span>
         )}
-        {/* 정답 자리: 진행 중·맞힘 모두 여러 색 폭죽, 포기 회색 ✕ */}
+        {/* 정답 자리: 여러 색 폭죽. 진행 중은 흐리게, 맞히면 또렷하게 바뀌어 맞힌 게 보인다. 포기는 회색 ✕ */}
         <span
           role="img"
           aria-label={end === "solved" ? "정답" : end === "givenUp" ? "포기" : "정답 자리"}
           className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 text-gray-400 dark:text-zinc-450"
           style={{ left: pct(TRACK_END_POSITION) }}
         >
-          {end === "givenUp" ? <X className="h-5 w-5" aria-hidden="true" /> : <ColorfulPartyPopper className="h-5 w-5" />}
+          {end === "givenUp" ? <X className="h-5 w-5" aria-hidden="true" /> : <ColorfulPartyPopper className={`h-5 w-5 ${end === "solved" ? "" : "opacity-40"}`} />}
         </span>
       </div>
 
