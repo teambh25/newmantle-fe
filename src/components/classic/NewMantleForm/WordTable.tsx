@@ -75,7 +75,7 @@ const WordTable: React.FC<WordTableProps> = ({ history, showAll, underTopBar = f
           키보드로 왔을 때만 얇은 안쪽 테두리로 표에 와 있음을 보인다 (감싸는 div가 overflow-auto라 바깥 테두리는 잘린다).
           표 자체의 inset 링은 줄 구분선 밑에 그려져 끊겨 보이므로, 위에 덮는 ::after에 그린다 */}
       <Table
-        className="relative table-fixed outline-none focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:ring-[1.5px] focus-visible:after:ring-inset focus-visible:after:ring-gray-900 dark:focus-visible:after:ring-zinc-100"
+        className="relative table-fixed outline-none focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:ring-[1.5px] focus-visible:after:ring-inset focus-visible:after:ring-gray-900 dark:focus-visible:after:ring-zinc-200"
         aria-label="기록"
         id={HISTORY_TABLE_ID}
         tabIndex={0}

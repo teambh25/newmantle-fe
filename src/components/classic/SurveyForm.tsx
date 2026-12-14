@@ -41,7 +41,7 @@ const SurveyForm: React.FC<{ entry: FeedbackEntry }> = ({ entry }) => {
           rows={4}
           aria-label="피드백 내용"
           placeholder={"예) 오늘 정답 단어 재밌었어요\n유사도 순위가 이상해요\n이런 기능이 있으면 좋겠어요\n버그를 발견했어요"}
-          className="w-full resize-none rounded-md border border-slate-300 shadow-[0_1px_3px_rgba(0,0,0,0.06)] dark:border-input dark:shadow-none bg-white dark:bg-background px-3 py-2 text-base sm:text-sm placeholder:text-sm placeholder:text-gray-400 dark:placeholder:text-zinc-450 focus-visible:outline-none focus-visible:border-gray-900 dark:focus-visible:border-zinc-100 focus-visible:ring-[0.5px] focus-visible:ring-gray-900 dark:focus-visible:ring-zinc-100"
+          className="w-full resize-none rounded-md border border-slate-300 shadow-[0_1px_3px_rgba(0,0,0,0.06)] dark:border-input dark:shadow-none bg-white dark:bg-background px-3 py-2 text-base sm:text-sm placeholder:text-sm placeholder:text-gray-400 dark:placeholder:text-zinc-450 focus-visible:outline-none focus-visible:border-gray-900 dark:focus-visible:border-zinc-200 focus-visible:ring-[0.5px] focus-visible:ring-gray-900 dark:focus-visible:ring-zinc-200"
         />
         <p className="text-right text-xs text-gray-400 dark:text-zinc-450">
           {text.length}/{maxLength}

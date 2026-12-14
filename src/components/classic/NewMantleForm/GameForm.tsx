@@ -111,7 +111,7 @@ export const GameForm: React.FC<GameFormProps> = ({
   // 포커스 굵기 1.5px = 1px 테두리 + 바깥 0.5px 링. 크롬은 소수 px 테두리·outline을 1px로 내려 그려서 링(그림자)으로 보탠다
   const inputStyle = submitFailure
     ? "border-red-500 ring-[0.5px] ring-red-500 placeholder:text-gray-400 dark:placeholder:text-zinc-450"
-    : "border-slate-300 shadow-[0_1px_3px_rgba(0,0,0,0.06)] dark:border-input dark:shadow-none focus-visible:border-gray-900 dark:focus-visible:border-zinc-100 focus-visible:ring-[0.5px] focus-visible:ring-gray-900 dark:focus-visible:ring-zinc-100 placeholder:text-gray-400 dark:placeholder:text-zinc-450";
+    : "border-slate-300 shadow-[0_1px_3px_rgba(0,0,0,0.06)] dark:border-input dark:shadow-none focus-visible:border-gray-900 dark:focus-visible:border-zinc-200 focus-visible:ring-[0.5px] focus-visible:ring-gray-900 dark:focus-visible:ring-zinc-200 placeholder:text-gray-400 dark:placeholder:text-zinc-450";
 
   return (
     <form

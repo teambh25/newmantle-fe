@@ -216,12 +216,12 @@ const ProgressCard: React.FC<ProgressCardProps> = ({ latest, best, end, error = 
         {pos !== null && (
           <span aria-hidden="true" className="absolute inset-y-0 -translate-x-1/2" style={{ left: pct(pos) }}>
             <span
-              className={`absolute left-1/2 h-0 w-0 -translate-x-1/2 border-x-[6px] border-t-[8px] border-x-transparent border-t-gray-900 dark:border-t-zinc-100 ${
+              className={`absolute left-1/2 h-0 w-0 -translate-x-1/2 border-x-[6px] border-t-[8px] border-x-transparent border-t-gray-900 dark:border-t-zinc-200 ${
                 atEnd ? "-top-3.5" : "-top-1.5"
               }`}
             />
             {!atEnd && (
-              <span className="absolute left-1/2 top-1 h-4 w-0.5 -translate-x-1/2 rounded-full bg-gray-900 dark:bg-zinc-100 shadow-[0_0_0_1px_white] dark:shadow-[0_0_0_1px_hsl(var(--background))]" />
+              <span className="absolute left-1/2 top-1 h-4 w-0.5 -translate-x-1/2 rounded-full bg-gray-900 dark:bg-zinc-200 shadow-[0_0_0_1px_white] dark:shadow-[0_0_0_1px_hsl(var(--background))]" />
             )}
           </span>
         )}
