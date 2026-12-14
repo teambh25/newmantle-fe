@@ -34,7 +34,7 @@ async function chooseTheme(user: ReturnType<typeof userEvent.setup>, name: strin
 }
 
 describe("다크 모드 버튼", () => {
-  // 다크 모드를 공개하기 전까지 건너뛴다 (DARK_MODE_RELEASED)
+  // 다크 모드 버튼을 숨긴 동안 건너뛴다. 버튼을 공개할 때 되살린다
   it.skip("classic 메인에서 라이트 → 버튼을 누르면 dark가 붙고 다크로 저장, 다시 누르면 빠지고 라이트로 저장", async () => {
     const user = await renderHome();
     expect(html()).not.toHaveClass("dark");
@@ -61,7 +61,7 @@ describe("다크 모드 버튼", () => {
     await waitFor(() => expect(html()).toHaveClass("dark"));
   });
 
-  // 다크 모드를 공개하기 전까지 건너뛴다 (DARK_MODE_RELEASED)
+  // 다크 모드 버튼을 숨긴 동안 건너뛴다. 버튼을 공개할 때 되살린다
   it.skip("규칙 페이지에서 라이트 → 버튼을 누르면 dark가 붙고 다크로 저장", async () => {
     const user = userEvent.setup();
     render(<RulePage />);
@@ -86,21 +86,14 @@ describe("오른쪽 상단바", () => {
 });
 
 describe("다크 모드 사용자 속성", () => {
-  it("다크 모드를 공개하기 전에는 페이지를 열어도 다크 모드 속성을 보내지 않는다", async () => {
-    await renderHome();
-    expect(userProperties().some((p) => "dark_mode" in p || "dark_mode_chosen" in p)).toBe(false);
-  });
-
-
-  // 다크 모드를 공개하기 전까지 건너뛴다 (DARK_MODE_RELEASED)
-  it.skip("페이지를 열면 다크 모드 값과 고른 적 있는지를 보낸다", async () => {
+  it("페이지를 열면 다크 모드 값과 고른 적 있는지를 보낸다", async () => {
     await renderHome();
     expect(userProperties()).toContainEqual(
       expect.objectContaining({ dark_mode: "light", dark_mode_chosen: false })
     );
   });
 
-  // 다크 모드를 공개하기 전까지 건너뛴다 (DARK_MODE_RELEASED)
+  // 다크 모드 버튼을 숨긴 동안 건너뛴다. 버튼을 공개할 때 되살린다
   it.skip("다크 모드 버튼을 누르면 바뀐 값과 고른 적 있음을 보내고 이벤트는 보내지 않는다", async () => {
     const user = await renderHome();
     const tracked = vi.mocked(amplitude.track).mock.calls.length;

@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import { setUserProperties } from "@/utils/amplitude";
 import { parseDarkModeSetting, parseThemeSetting } from "@/utils/analytics";
-import { DARK_MODE_RELEASED, DARK_MODE_STORAGE_KEY, UI_THEME_STORAGE_KEY } from "@/utils/darkMode";
+import { DARK_MODE_STORAGE_KEY, UI_THEME_STORAGE_KEY } from "@/utils/darkMode";
 
 export type UITheme = "classic" | "excel";
 
@@ -27,11 +27,7 @@ export function useUITheme() {
     setTheme(value);
     // 게임 화면(Game Page Visited)보다 먼저 보낸다. 게임 화면은 mounted 이후에 그려진다 (Dec-29)
     // 다크 모드도 같은 때 보낸다 (docs/specs/dark-mode Dec-8)
-    setUserProperties({
-      theme: value,
-      theme_chosen: chosen,
-      ...(DARK_MODE_RELEASED ? { dark_mode: dark.value, dark_mode_chosen: dark.chosen } : {}),
-    });
+    setUserProperties({ theme: value, theme_chosen: chosen, dark_mode: dark.value, dark_mode_chosen: dark.chosen });
     setMounted(true);
   }, []);
 

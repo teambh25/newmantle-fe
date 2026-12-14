@@ -6,11 +6,13 @@ import StatsLink from "@/components/StatsLink";
 import { SettingsButton } from "@/components/SettingsButton";
 import type { ComponentProps } from "react";
 import { useDarkMode } from "@/hooks/useDarkMode";
-import { DARK_MODE_RELEASED } from "@/utils/darkMode";
 import { useUITheme, type UITheme } from "@/hooks/useUITheme";
 
 type SettingsProps = ComponentProps<typeof SettingsButton>;
 import { headerIconClass } from "@/components/headerIcon";
+
+// 다크 모드는 아직 다듬는 중이라 버튼만 숨겨 배포한다. 공개할 때 true로
+const SHOW_DARK_MODE_BUTTON = false;
 
 interface HeaderActionsProps {
   theme: UITheme;
@@ -55,7 +57,7 @@ export default function HeaderActions({
         <BookOpen size={20} />
       </Link>
       <StatsLink hideTooltip={hideTooltip} current={current === "stats"} />
-      {DARK_MODE_RELEASED && (
+      {SHOW_DARK_MODE_BUTTON && (
         <button
           type="button"
           onClick={toggle}
