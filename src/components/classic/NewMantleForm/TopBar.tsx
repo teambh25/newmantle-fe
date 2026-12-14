@@ -16,7 +16,8 @@ function Mark({ label, children }: { label: string; children: React.ReactNode })
 }
 
 const icon = "h-4 w-4";
-const ANSWER_TEXT = "text-blue-600 dark:text-blue-400";
+// 정답은 카드 제목처럼 굵게: 1~19위(굵게)보다 가까운 결과
+const ANSWER_TEXT = "text-blue-600 dark:text-blue-400 font-semibold";
 /** 방금 줄 배경: 옅은 회색으로 기록 표 줄과 구분. 다크는 기록 판 카드 바탕과 겹치지 않게 한 단계 밝게 (hover로 바뀌지 않게 고정) */
 const ROW = "bg-muted hover:bg-muted dark:bg-zinc-700/50 dark:hover:bg-zinc-700/50";
 
@@ -60,7 +61,7 @@ function LatestRowView({ row }: { row: LatestRow }) {
       row.tone === "unknown" ? <span className="text-gray-500 dark:text-zinc-400">미등록 단어</span>
       : row.tone === "consonant" ? <><span className={ANSWER_TEXT}>정답</span> <span className="text-xs text-gray-500 dark:text-zinc-400">(초성)</span></>
       : row.tone === "answer" ? <span className={ANSWER_TEXT}>정답</span>
-      : <span className="text-gray-500 dark:text-zinc-400">정답</span>;
+      : <span className="text-gray-500 dark:text-zinc-400 font-semibold">정답</span>;
     return (
       <TableRow className={ROW}>
         <TableCell className={COL.num}>{marker}</TableCell>
