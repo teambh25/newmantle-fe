@@ -206,7 +206,7 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range, a
                       {/* 스크롤 영역에 잘리거나 위치 기준이 바뀌지 않게 body로 뺀다 */}
                       <TooltipPortal>
                         <TooltipContent
-                          className="pointer-events-none !animate-none px-2 py-1 text-[13px]"
+                          className="pointer-events-none !animate-none px-2 py-1 text-[13px] dark:border-zinc-250 dark:bg-zinc-250 dark:text-zinc-900"
                           // 자기 칸을 누른 것은 바깥 누름으로 닫지 않는다. 열고 닫기는 칸의 클릭이 정한다
                           onPointerDownOutside={(e) => {
                             if ((e.target as Element).closest?.("[data-date]")?.getAttribute("data-date") === date) e.preventDefault();
