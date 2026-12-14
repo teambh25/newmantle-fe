@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { CircleAlert, Lightbulb, Loader2, Repeat, X } from "lucide-react";
+import { CircleAlert, Lightbulb, Loader2, PartyPopper, Repeat, X } from "lucide-react";
 import type { SubmittedWord } from "@/utils/api";
 import { getRankTier, type RankTier } from "@/utils/rankTier";
 import { TRACK_END_POSITION, trackCellBottom, trackPosition } from "@/utils/rankTrack";
@@ -14,7 +14,7 @@ function measuredBubbleWidth(word: string): number {
   measureCtx.font = `11px ${getComputedStyle(document.body).fontFamily}`;
   return Math.ceil(measureCtx.measureText(word).width) + 14;
 }
-import { TIER_FILL, TIER_TEXT } from "./tierColors";
+import { TIER_TEXT } from "./tierColors";
 
 interface ProgressCardProps {
   /** 방금 항목. 아직 아무것도 안 했으면 null */
@@ -145,33 +145,6 @@ function BannerContent({ latest }: { latest: LatestRow }) {
   return <BannerRow mark={mark} word={w.word} stat={stat} sub={`(${similarity})`} />;
 }
 
-/** 폭죽 아이콘(lucide PartyPopper와 같은 모양)을 🎉 이모지처럼 여러 색으로: 노란 고깔, 분홍·하늘·초록 리본, 색 조각 */
-function ColorfulPartyPopper({ className }: { className?: string }) {
-  const p = (d: string, color: string) => <path d={d} className={color} />;
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
-      fill="none"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden="true"
-    >
-      {p("M5.8 11.3 2 22l10.7-3.79", "stroke-amber-500 dark:stroke-amber-400")}
-      {p("M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z", "stroke-amber-500 dark:stroke-amber-400")}
-      {p("m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10", "stroke-pink-500 dark:stroke-pink-400")}
-      {p("m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11c-.11.7-.72 1.22-1.43 1.22H17", "stroke-sky-500 dark:stroke-sky-400")}
-      {p("m11 2 .33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7", "stroke-green-500 dark:stroke-green-400")}
-      {p("M4 3h.01", "stroke-red-500 dark:stroke-red-400")}
-      {p("M22 8h.01", "stroke-violet-500 dark:stroke-violet-400")}
-      {p("M15 2h.01", "stroke-sky-500 dark:stroke-sky-400")}
-      {p("M22 20h.01", "stroke-red-500 dark:stroke-red-400")}
-    </svg>
-  );
-}
-
 /**
  * 진행 상황 카드 (docs/archive/ui/progress-card/plan.md). 방금 입력 칸을 대체한다.
  * 위 줄은 배너(이번 항목, 가운데 고정), 아래 줄은 게이지(왼쪽 순위 밖 → 오른쪽 정답 자리). 1단계: 연출 없음
@@ -180,8 +153,6 @@ const ProgressCard: React.FC<ProgressCardProps> = ({ latest, best, end, error = 
   const pos = latestPosition(latest);
   const solved = end === "solved";
   const fill = gaugeFill(best, end);
-  // 맞히면 끝까지 차므로 1단계 색
-  const fillTone = TIER_FILL[solved ? 1 : getRankTier(best ?? -1)];
   const atEnd = pos === TRACK_END_POSITION;
   // 말풍선 겹침 판단에 카드 안쪽 폭이 필요하다
   const innerRef = useRef<HTMLDivElement>(null);
@@ -229,8 +200,8 @@ const ProgressCard: React.FC<ProgressCardProps> = ({ latest, best, end, error = 
           className="absolute top-1/2 left-0 h-2 -translate-y-1/2 overflow-hidden rounded-full bg-gray-200 dark:bg-zinc-800"
           style={{ width: pct(BAR_END) }}
         >
-          {/* 채움: 최고 순위까지, 최고 순위 단계 색 한 가지 */}
-          <div className={`absolute inset-y-0 left-0 ${fillTone}`} style={{ width: pct(fill / BAR_END) }} />
+          {/* 채움: 최고 순위까지 로고 색 한 가지 (정답 폭죽과 같은 색) */}
+          <div className="absolute inset-y-0 left-0 bg-brand" style={{ width: pct(fill / BAR_END) }} />
           {/* 단계 경계 금. 다크는 바탕색 금이면 채움이 뚝뚝 끊겨 보여서 반투명 검정 */}
           {BOUNDARIES.map((t) => (
             <div
@@ -254,14 +225,14 @@ const ProgressCard: React.FC<ProgressCardProps> = ({ latest, best, end, error = 
             )}
           </span>
         )}
-        {/* 정답 자리: 여러 색 폭죽. 진행 중은 흐리게, 맞히면 또렷하게 바뀌어 맞힌 게 보인다. 포기는 회색 ✕ */}
+        {/* 정답 자리: 진행 중 회색 폭죽, 맞힘 진한 폭죽, 포기 회색 ✕ */}
         <span
           role="img"
           aria-label={end === "solved" ? "정답" : end === "givenUp" ? "포기" : "정답 자리"}
-          className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 text-gray-400 dark:text-zinc-450"
+          className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 ${end === "solved" ? "text-brand" : "text-gray-400 dark:text-zinc-450"}`}
           style={{ left: pct(TRACK_END_POSITION) }}
         >
-          {end === "givenUp" ? <X className="h-5 w-5" aria-hidden="true" /> : <ColorfulPartyPopper className={`h-5 w-5 ${end === "solved" ? "" : "opacity-40"}`} />}
+          {end === "givenUp" ? <X className="h-5 w-5" aria-hidden="true" /> : <PartyPopper className="h-5 w-5" aria-hidden="true" />}
         </span>
       </div>
 
