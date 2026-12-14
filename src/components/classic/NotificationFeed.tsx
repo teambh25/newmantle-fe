@@ -18,8 +18,8 @@ export default function NotificationFeed() {
             </span>
             <span className="text-sm text-gray-500 dark:text-zinc-400">{notification.date}</span>
           </div>
-          <h2 className="text-base font-semibold text-gray-900 dark:text-zinc-250 mb-2">{notification.title}</h2>
-          <p className="text-sm text-gray-700 dark:text-zinc-400 whitespace-pre-line leading-relaxed">
+          <h2 className="text-base font-semibold text-gray-900 dark:text-zinc-250 mb-2 break-keep">{notification.title}</h2>
+          <p className="text-sm text-gray-700 dark:text-zinc-400 whitespace-pre-line leading-relaxed break-keep">
             {notification.content}
           </p>
         </article>
