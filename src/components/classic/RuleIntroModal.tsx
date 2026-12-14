@@ -44,7 +44,7 @@ const RuleIntroModal: React.FC<RuleIntroModalProps> = ({ open, onClose, onStart 
         }}
       >
         <DialogHeader>
-          <DialogTitle className="text-blue-600 dark:text-blue-400">오늘의 정답 단어를 맞혀보세요!</DialogTitle>
+          <DialogTitle className="text-brand">오늘의 정답 단어를 맞혀보세요!</DialogTitle>
           <DialogDescription className="text-sm text-gray-600 dark:text-zinc-400 leading-relaxed pt-2">
             단어를 입력하면 정답과 얼마나 비슷한지 알려드려요. 유사도를 참고해 매일 바뀌는 정답을 찾아보세요!
             {/* 보조 정보라 작고 연하게 */}
@@ -61,7 +61,7 @@ const RuleIntroModal: React.FC<RuleIntroModalProps> = ({ open, onClose, onStart 
             </Link>
           </Button>
           <DialogClose asChild>
-            <Button className="bg-blue-600 text-white hover:bg-blue-700 border border-input dark:border-transparent" onClick={handleStart}>
+            <Button className="bg-brand-solid text-white hover:bg-brand-solid-hover border border-input dark:border-transparent" onClick={handleStart}>
               시작하기
             </Button>
           </DialogClose>

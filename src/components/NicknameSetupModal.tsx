@@ -147,7 +147,7 @@ export default function NicknameSetupModal({ variant = 'classic' }: { variant?: 
           <Button
             onClick={handleSubmit}
             disabled={!canSubmit}
-            className="w-full bg-blue-600 hover:bg-blue-700 font-semibold border border-input dark:border-transparent"
+            className="w-full bg-brand-solid hover:bg-brand-solid-hover font-semibold border border-input dark:border-transparent"
           >
             {buttonLabel}
           </Button>

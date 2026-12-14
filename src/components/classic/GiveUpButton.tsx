@@ -110,7 +110,7 @@ const GiveUpButton: React.FC<GiveUpButtonProps> = ({
                 <Button variant="outline" onClick={handleGiveUp}>
                   포기하고 정답 보기
                 </Button>
-                <Button ref={continueButtonRef} onClick={handleInitialConsonantHint} className="bg-blue-600 text-white hover:bg-blue-700 border border-input dark:border-transparent">
+                <Button ref={continueButtonRef} onClick={handleInitialConsonantHint} className="bg-brand-solid text-white hover:bg-brand-solid-hover border border-input dark:border-transparent">
                   초성 힌트 받기
                 </Button>
               </>
@@ -119,7 +119,7 @@ const GiveUpButton: React.FC<GiveUpButtonProps> = ({
                 <Button variant="outline" onClick={handleGiveUp}>
                   포기하기
                 </Button>
-                <Button ref={continueButtonRef} onClick={closeAndReturn} className="bg-blue-600 text-white hover:bg-blue-700 border border-input dark:border-transparent">
+                <Button ref={continueButtonRef} onClick={closeAndReturn} className="bg-brand-solid text-white hover:bg-brand-solid-hover border border-input dark:border-transparent">
                   계속 도전하기
                 </Button>
               </>

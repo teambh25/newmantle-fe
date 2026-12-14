@@ -44,7 +44,7 @@ const articles: Article[] = [
           href={OPENDICT_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-blue-600 dark:text-blue-400 hover:underline"
+          className="text-brand hover:underline"
         >
           우리말샘
         </a>
@@ -56,7 +56,7 @@ const articles: Article[] = [
           href={CC_LICENSE_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-blue-600 dark:text-blue-400 hover:underline"
+          className="text-brand hover:underline"
         >
           크리에이티브 커먼즈 저작자표시-동일조건변경허락 2.0 대한민국 라이선스
         </a>
@@ -92,7 +92,7 @@ export default function TermsPage() {
             ))}
           </div>
 
-          <Link href="/" className="mt-10 mb-16 text-base font-semibold text-blue-600 dark:text-blue-400 hover:underline">
+          <Link href="/" className="mt-10 mb-16 text-base font-semibold text-brand hover:underline">
             게임하러 가기
           </Link>
         </SubpageContent>

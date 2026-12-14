@@ -24,7 +24,7 @@ export default function NoticesPage() {
             <NotificationFeed />
           </div>
 
-          <Link href="/" className="text-sm text-gray-500 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 hover:underline">
+          <Link href="/" className="text-sm text-gray-500 dark:text-zinc-400 hover:text-brand hover:underline">
             게임하러 가기
           </Link>
         </SubpageContent>

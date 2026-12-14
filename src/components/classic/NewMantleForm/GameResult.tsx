@@ -134,7 +134,7 @@ export function FeedbackDialog({ open, onOpenChange }: { open: boolean; onOpenCh
       <DialogContent mobileSheet className="max-w-md" aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <MessageSquare className="text-blue-600 dark:text-blue-400" size={20} />
+            <MessageSquare className="text-brand" size={20} />
             피드백
           </DialogTitle>
         </DialogHeader>

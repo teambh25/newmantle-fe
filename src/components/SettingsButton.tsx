@@ -139,7 +139,7 @@ export function SettingsButton({ theme, variant, onThemeChange, progressView, to
           title={displayName ?? undefined}
           className={`w-8 h-8 flex items-center justify-center text-sm font-bold rounded-full transition-colors ${isExcel
             ? "!rounded-full bg-white text-[#217346] hover:bg-[#e1dfdd]"
-            : "bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600"
+            : "bg-brand-solid text-white hover:bg-brand-solid-hover"
             }`}
         >
           {initial}
@@ -151,7 +151,7 @@ export function SettingsButton({ theme, variant, onThemeChange, progressView, to
           aria-label="설정"
           className={`${isLoading ? "guest-only " : ""}flex items-center justify-center transition-all ${isExcel
             ? "w-8 h-8 border border-gray-300 bg-[#f3f2f1] text-[#217346] hover:bg-[#e1dfdd] rounded-sm"
-            : "w-8 h-8 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-full dark:text-zinc-450 dark:hover:text-blue-400 dark:hover:bg-blue-950"
+            : "w-8 h-8 text-gray-400 hover:text-brand hover:bg-blue-50 rounded-full dark:text-zinc-450 dark:hover:bg-blue-950"
             }`}
         >
           {open ? <X size={20} /> : <Settings size={20} />}
@@ -249,7 +249,7 @@ export function SettingsButton({ theme, variant, onThemeChange, progressView, to
           <DialogContent mobileSheet className="max-w-md" aria-describedby={undefined}>
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
-                <MessageSquare className="text-blue-600 dark:text-blue-400" size={20} />
+                <MessageSquare className="text-brand" size={20} />
                 피드백
               </DialogTitle>
             </DialogHeader>

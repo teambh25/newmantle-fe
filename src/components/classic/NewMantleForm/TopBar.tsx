@@ -17,7 +17,7 @@ function Mark({ label, children }: { label: string; children: React.ReactNode })
 
 const icon = "h-4 w-4";
 // 정답은 카드 제목처럼 굵게: 1~19위(굵게)보다 가까운 결과
-const ANSWER_TEXT = "text-blue-600 dark:text-blue-400 font-semibold";
+const ANSWER_TEXT = "text-brand font-semibold";
 /** 방금 줄 배경: 옅은 회색으로 기록 표 줄과 구분. 다크는 기록 판 카드 바탕과 겹치지 않게 한 단계 밝게 (hover로 바뀌지 않게 고정) */
 const ROW = "bg-muted hover:bg-muted dark:bg-zinc-700/50 dark:hover:bg-zinc-700/50";
 

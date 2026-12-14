@@ -93,7 +93,7 @@ function BannerFailure({ text }: { text: string }) {
 }
 
 /** 정답 글자 색: 맞힘·초성(사실상 정답)은 맞힘 폭죽·채움과 같은 파랑, 포기는 회색 */
-const ANSWER_TEXT = "text-blue-600 dark:text-blue-400";
+const ANSWER_TEXT = "text-brand";
 
 /** 배너 내용 (plan.md 3 표). 아이콘 단어 순위 (유사도), 순위권 밖은 순위 자리에 "순위 밖". 제출 횟수는 입력창 안내 문구가 맡는다 */
 function BannerContent({ latest }: { latest: LatestRow }) {
@@ -201,7 +201,7 @@ const ProgressCard: React.FC<ProgressCardProps> = ({ latest, best, end, error = 
           style={{ width: pct(BAR_END) }}
         >
           {/* 채움: 최고 순위까지 파랑 한 색 */}
-          <div className="absolute inset-y-0 left-0 bg-blue-600" style={{ width: pct(fill / BAR_END) }} />
+          <div className="absolute inset-y-0 left-0 bg-brand-solid" style={{ width: pct(fill / BAR_END) }} />
           {/* 단계 경계 금 */}
           {BOUNDARIES.map((t) => (
             <div
@@ -229,7 +229,7 @@ const ProgressCard: React.FC<ProgressCardProps> = ({ latest, best, end, error = 
         <span
           role="img"
           aria-label={end === "solved" ? "정답" : end === "givenUp" ? "포기" : "정답 자리"}
-          className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 ${end === "solved" ? "text-blue-600 dark:text-blue-400" : "text-gray-400 dark:text-zinc-450"}`}
+          className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 ${end === "solved" ? "text-brand" : "text-gray-400 dark:text-zinc-450"}`}
           style={{ left: pct(TRACK_END_POSITION) }}
         >
           {end === "givenUp" ? <X className="h-5 w-5" aria-hidden="true" /> : <PartyPopper className="h-5 w-5" aria-hidden="true" />}

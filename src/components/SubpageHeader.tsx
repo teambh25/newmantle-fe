@@ -27,12 +27,12 @@ export default function SubpageHeader({ title, icon, current }: SubpageHeaderPro
         <Link
           href="/"
           aria-label="메인으로"
-          className="-ml-2 w-10 h-10 shrink-0 flex items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 hover:text-blue-600 transition-colors dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-blue-400"
+          className="-ml-2 w-10 h-10 shrink-0 flex items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 hover:text-brand transition-colors dark:text-zinc-400 dark:hover:bg-zinc-800"
         >
           <ChevronLeft className="w-6 h-6" />
         </Link>
-        {icon && <span className="hidden sm:block text-blue-600 dark:text-blue-400">{icon}</span>}
-        <h1 className="text-lg sm:text-2xl font-bold text-blue-600 dark:text-blue-400 leading-none whitespace-nowrap">
+        {icon && <span className="hidden sm:block text-brand">{icon}</span>}
+        <h1 className="text-lg sm:text-2xl font-bold text-brand leading-none whitespace-nowrap">
           {title}
         </h1>
       </div>
