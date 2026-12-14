@@ -104,11 +104,11 @@ const GiveUpButton: React.FC<GiveUpButtonProps> = ({
             </DialogDescription>
           </DialogHeader>
           {/* 계속 도전(유도)을 마지막에: DialogFooter가 PC에선 오른쪽, 모바일에선 맨 위로 보낸다 (docs/archive/ui/giveup-dialog/plan.md 2) */}
-          {/* 다크에서 포기 버튼 테두리를 옅게: 권하는 쪽(초성 힌트·계속 도전)보다 뒤로 물러나 보이게 */}
+          {/* 다크에서 포기 버튼은 테두리는 다른 버튼과 같게 두고 글자만 흐리게: 권하는 쪽(초성 힌트·계속 도전)보다 뒤로 물러나 보이게 */}
           <DialogFooter>
             {!initialConsonantHintUsed ? (
               <>
-                <Button variant="outline" onClick={handleGiveUp} className="dark:border-zinc-800">
+                <Button variant="outline" onClick={handleGiveUp} className="dark:text-zinc-400">
                   포기하고 정답 보기
                 </Button>
                 <Button ref={continueButtonRef} onClick={handleInitialConsonantHint} className="bg-brand-solid text-white hover:bg-brand-solid-hover border border-input dark:border-transparent">
@@ -117,7 +117,7 @@ const GiveUpButton: React.FC<GiveUpButtonProps> = ({
               </>
             ) : (
               <>
-                <Button variant="outline" onClick={handleGiveUp} className="dark:border-zinc-800">
+                <Button variant="outline" onClick={handleGiveUp} className="dark:text-zinc-400">
                   포기하기
                 </Button>
                 <Button ref={continueButtonRef} onClick={closeAndReturn} className="bg-brand-solid text-white hover:bg-brand-solid-hover border border-input dark:border-transparent">
