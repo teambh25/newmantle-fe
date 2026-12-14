@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import { MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { FeedbackEntry, useFeedback } from "@/hooks/useFeedback";
@@ -23,7 +24,10 @@ const SurveyForm: React.FC<{ entry: FeedbackEntry }> = ({ entry }) => {
   return (
     <div className="grid gap-4">
       <DialogHeader>
-        <DialogTitle>피드백</DialogTitle>
+        <DialogTitle className="flex items-center gap-2">
+          <MessageSquare className="text-brand" size={20} aria-hidden="true" />
+          피드백
+        </DialogTitle>
         <DialogDescription>
           불편한 점, 바라는 점 무엇이든 적어주세요. 보내주신 의견은 게임을 개선하는 데 큰 도움이 돼요.
         </DialogDescription>
@@ -42,7 +46,11 @@ const SurveyForm: React.FC<{ entry: FeedbackEntry }> = ({ entry }) => {
           {text.length}/{maxLength}
         </p>
       </div>
-      <Button onClick={submit} disabled={!canSend} className="w-full">
+      <Button
+        onClick={submit}
+        disabled={!canSend}
+        className="w-full bg-brand-solid text-white hover:bg-brand-solid-hover border border-input dark:border-transparent"
+      >
         보내기
       </Button>
     </div>
