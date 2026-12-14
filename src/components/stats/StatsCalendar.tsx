@@ -226,7 +226,7 @@ export const StatsCalendar: React.FC<StatsCalendarProps> = ({ calendar, range, a
 
       {showBubble && anchor && (
         <div
-          className="absolute z-20 -translate-y-full rounded-md bg-gray-900 text-[13px] font-medium text-white shadow-md after:absolute after:right-[6px] after:top-full after:border-4 after:border-transparent after:border-t-gray-900 dark:bg-zinc-200 dark:text-zinc-900 dark:after:border-t-zinc-200"
+          className="absolute z-20 -translate-y-full rounded-md bg-gray-900 text-[13px] font-medium text-white shadow-md after:absolute after:right-[6px] after:top-full after:border-4 after:border-transparent after:border-t-gray-900 dark:bg-zinc-250 dark:text-zinc-900 dark:after:border-t-zinc-250"
           style={{ top: anchor.top - 6, right: anchor.right - 4 }}
         >
           <Link href="/" className="block whitespace-nowrap px-2.5 py-1 hover:underline">
