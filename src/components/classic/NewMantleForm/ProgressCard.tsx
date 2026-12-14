@@ -5,7 +5,6 @@ import { getRankTier, type RankTier } from "@/utils/rankTier";
 import { TRACK_END_POSITION, trackCellBottom, trackPosition } from "@/utils/rankTrack";
 import { recordBubbles, visibleBubbles } from "@/utils/progressMarks";
 import { GAUGE_BAR_END as BAR_END, gaugeFill, type GameEnd, type LatestRow } from "@/utils/board";
-import { cn } from "@/lib/utils";
 
 /** 말풍선 글자(11px)의 실제 폭 + 좌우 여백·테두리 14px. 겹침 판단용 */
 let measureCtx: CanvasRenderingContext2D | null = null;
@@ -75,7 +74,7 @@ function BannerRow({ mark, word, stat, sub }: { mark?: React.ReactNode; word: st
       <span className="shrink-0 font-medium text-gray-900 dark:text-zinc-200">{word}</span>
       {(stat || sub) && (
         <span className="inline-flex shrink-0 items-baseline gap-1.5 tabular-nums">
-          {stat}
+          {stat && <span className="font-semibold">{stat}</span>}
           {sub && <span className="text-sm text-gray-500 dark:text-zinc-400">{sub}</span>}
         </span>
       )}
@@ -93,8 +92,8 @@ function BannerFailure({ text }: { text: string }) {
   );
 }
 
-/** 정답 글자 색: 맞힘·초성(사실상 정답)은 맞힘 폭죽·채움과 같은 파랑, 포기는 회색. 1~19위보다 가까우니 굵기도 1~19위와 같게 */
-const ANSWER_TEXT = "text-blue-600 dark:text-blue-400 font-semibold";
+/** 정답 글자 색: 맞힘·초성(사실상 정답)은 맞힘 폭죽·채움과 같은 파랑, 포기는 회색 */
+const ANSWER_TEXT = "text-blue-600 dark:text-blue-400";
 
 /** 배너 내용 (plan.md 3 표). 아이콘 단어 순위 (유사도), 순위권 밖은 순위 자리에 "순위 밖". 제출 횟수는 입력창 안내 문구가 맡는다 */
 function BannerContent({ latest }: { latest: LatestRow }) {
@@ -141,8 +140,8 @@ function BannerContent({ latest }: { latest: LatestRow }) {
     <Mark label="힌트로 받은 단어"><Lightbulb className={icon} aria-hidden="true" /></Mark>
   ) : null;
   // 순위권 안팎 모두 순위 자리 + 끝에 작은 유사도. 순위권 밖만 점수로 보이면 순위 단어와 모양이 너무 달라서.
-  // 카드 제목이 화면에서 가장 눈에 띄는 순위라 표보다 한 단계 굵게(500), 1~19위는 표와 같이 600
-  const stat = <span className={cn("font-medium", tone)}>{w.rank === -1 ? "순위 밖" : `${w.rank}위`}</span>;
+  // "순위 밖"은 굵지 않게: 굵으면 순위 단어보다 더 눈에 띈다
+  const stat = w.rank === -1 ? <span className={`${tone} font-normal`}>순위 밖</span> : <span className={tone}>{w.rank}위</span>;
   return <BannerRow mark={mark} word={w.word} stat={stat} sub={`(${similarity})`} />;
 }
 

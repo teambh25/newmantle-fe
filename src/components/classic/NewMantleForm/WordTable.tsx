@@ -10,7 +10,7 @@ import {
 import { SubmittedWord } from "@/utils/api";
 import { Lightbulb } from "lucide-react";
 import { getRankTier } from "@/utils/rankTier";
-import { TIER_TEXT } from "./tierColors";
+import { TIER_TEXT, tierWeight } from "./tierColors";
 import { HISTORY_TABLE_ID, onHistoryKeyDown } from "@/utils/gameFocus";
 
 /** 기록 표를 접었을 때 보이는 줄 수. 넘으면 "접기"·"더보기" 버튼이 생긴다 */
@@ -29,7 +29,8 @@ export const COL = {
 function WordRow({ word }: { word: SubmittedWord }) {
   const isHint = word.attempt === -1;
   // 순위·유사도 글씨 색만 단계로: 정렬된 표에서도 높은 순위 단어가 먼저 눈에 들어오게 (word-list/plan.md 2)
-  const tone = TIER_TEXT[getRankTier(word.rank)];
+  const tier = getRankTier(word.rank);
+  const tone = `${TIER_TEXT[tier]} ${tierWeight(tier)}`;
   return (
     <TableRow>
       <TableCell className={COL.num}>

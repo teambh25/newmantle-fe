@@ -7,16 +7,24 @@ import { fakeTimeouts } from "@/test/clock";
 
 const USER = { id: "user-1", email: "someone@example.com" };
 
+type AuthListener = (event: string, session: { user: { id: string } } | null) => void;
+
 const supa = vi.hoisted(() => ({
   getUser: vi.fn(),
   profile: vi.fn(),
+  signOut: vi.fn(async (_options?: unknown) => ({ error: null })),
+  authListeners: new Set<AuthListener>(),
 }));
 
 vi.mock("@/utils/supabase/client", () => {
   const client = {
     auth: {
       getUser: supa.getUser,
-      signOut: async () => ({ error: null }),
+      signOut: supa.signOut,
+      onAuthStateChange: (listener: AuthListener) => {
+        supa.authListeners.add(listener);
+        return { data: { subscription: { unsubscribe: () => supa.authListeners.delete(listener) } } };
+      },
     },
     from: () => ({ select: () => ({ eq: () => ({ single: supa.profile }) }) }),
   };
@@ -29,6 +37,11 @@ beforeEach(() => {
   supa.getUser.mockResolvedValue({ data: { user: USER } });
   supa.profile.mockResolvedValue({ data: { nickname: "닉" }, error: null });
 });
+
+/** Supabase가 같은 브라우저 다른 탭의 변화를 이 탭에 알린다 */
+function authEvent(event: string, userId: string | null) {
+  act(() => supa.authListeners.forEach((listener) => listener(event, userId ? { user: { id: userId } } : null)));
+}
 
 /** 페이지에 들어가 로그인 정보가 준비될 때까지 기다린 뒤 떠난다 */
 async function visitPage() {
@@ -114,4 +127,43 @@ it("세션 쿠키가 있고 로그인 정보 조회가 끝나지 않는 상태 �
   finish({ data: { user: USER } });
   await waitFor(() => expect(result.current.displayName).toBe("닉"));
   expect(result.current.signedOutUnknown).toBe(false);
+});
+
+describe("다른 탭에서 세션이 바뀔 때 로그인 정보", () => {
+  it("로그인 정보를 기억한 상태 → 다른 탭에서 로그아웃함 → 상단바가 로그아웃으로 바뀌고, 다른 페이지로 이동해도 로그아웃이다", async () => {
+    await visitPage();
+    const { result, unmount } = renderHook(() => useAuthUser());
+
+    supa.getUser.mockResolvedValue({ data: { user: null } });
+    authEvent("SIGNED_OUT", null);
+
+    await waitFor(() => expect(result.current.user).toBeNull());
+    expect(result.current.signedOutUnknown).toBe(false);
+    unmount();
+    const next = renderHook(() => useAuthUser());
+    expect(next.result.current.isLoading).toBe(false);
+    expect(next.result.current.user).toBeNull();
+  });
+
+  it("계정 A로 기억한 상태 → 다른 탭에서 계정 B로 로그인한 뒤 이 탭으로 돌아옴 → 상단바가 B의 닉네임으로 바뀐다", async () => {
+    await visitPage();
+    const { result } = renderHook(() => useAuthUser());
+
+    supa.getUser.mockResolvedValue({ data: { user: { id: "user-2", email: "other@example.com" } } });
+    supa.profile.mockResolvedValue({ data: { nickname: "B닉" }, error: null });
+    authEvent("SIGNED_IN", "user-2");
+
+    await waitFor(() => expect(result.current.displayName).toBe("B닉"));
+  });
+});
+
+it("로그인한 상태 → 로그아웃함 → 이 기기 세션만 끝내도록 요청한다", async () => {
+  // 로그아웃 뒤 페이지를 새로 불러오는 것은 jsdom에 없어 막는다
+  vi.spyOn(window, "location", "get").mockReturnValue({ ...window.location, reload: () => {} });
+  const { result } = renderHook(() => useAuthUser());
+  await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+  await act(() => result.current.signOut());
+
+  expect(supa.signOut).toHaveBeenCalledWith({ scope: "local" });
 });
