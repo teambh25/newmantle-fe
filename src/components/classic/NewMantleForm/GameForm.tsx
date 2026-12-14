@@ -169,7 +169,7 @@ export const GameForm: React.FC<GameFormProps> = ({
           }}
           // 처음엔 제출 방법, 한 번 낸 뒤엔 다음이 몇 번째인지. 힌트·다시 내기에도 늘 보이고 연한 회색이라 덜 띈다
           placeholder={attempts > 0 ? `${attempts + 1}번째 단어` : "단어 입력 후 엔터"}
-          className={`w-full pr-[128px] sm:pr-[152px] ${inputStyle}`}
+          className={`w-full pr-[128px] sm:pr-[152px] dark:bg-card ${inputStyle}`}
           disabled={isLoading || inputLocked}
           ref={inputRef}
           id={GAME_INPUT_ID}
