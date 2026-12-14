@@ -6,8 +6,6 @@ import { SubpageHeaderActions } from "@/components/HeaderActions";
 
 interface SubpageHeaderProps {
   title: string;
-  /** 제목 앞 아이콘. 작은 화면에서는 숨긴다 */
-  icon?: React.ReactNode;
   current?: "rule" | "stats";
 }
 
@@ -16,7 +14,7 @@ interface SubpageHeaderProps {
  * ‹는 이전 페이지가 아니라 메인으로 간다. 375px에서 한 줄에 들어가게 제목을 줄인다
  * 열릴 때 위에서 내려온다. 본문은 SubpageContent로 아래에서 올라온다
  */
-export default function SubpageHeader({ title, icon, current }: SubpageHeaderProps) {
+export default function SubpageHeader({ title, current }: SubpageHeaderProps) {
   return (
     <motion.div
       initial={{ opacity: 0, y: -20 }}
@@ -31,7 +29,6 @@ export default function SubpageHeader({ title, icon, current }: SubpageHeaderPro
         >
           <ChevronLeft className="w-6 h-6" />
         </Link>
-        {icon && <span className="hidden sm:block text-brand">{icon}</span>}
         <h1 className="text-lg sm:text-2xl font-bold text-brand leading-none whitespace-nowrap">
           {title}
         </h1>

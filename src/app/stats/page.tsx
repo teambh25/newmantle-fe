@@ -12,7 +12,6 @@ import { useQuery } from "@tanstack/react-query";
 import { StatsSummaryHelp } from "@/components/stats/StatsSummaryHelp";
 import { StatsSummaryCards } from "@/components/stats/StatsSummaryCards";
 import { StatsCalendar } from "@/components/stats/StatsCalendar";
-import { BarChart3 } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 import { markStatsTooltipDismissed } from "@/components/StatsLink";
 import SubpageHeader from "@/components/SubpageHeader";
@@ -80,7 +79,7 @@ export default function StatsPage() {
     <div className="flex flex-col min-h-screen font-sans bg-background text-foreground">
       <main className="flex-grow flex flex-col items-center justify-start p-4 sm:p-6 md:p-8">
         
-        <SubpageHeader title="개인 통계" icon={<BarChart3 className="w-7 h-7" />} current="stats" />
+        <SubpageHeader title="개인 통계" current="stats" />
 
         <div className="w-full max-w-2xl space-y-8 flex-grow flex flex-col pb-16">
           {isLoading ? (
