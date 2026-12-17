@@ -212,8 +212,16 @@ async function deploy(opts) {
       try {
         run("git", ["merge", "--no-edit", "origin/main"]);
       } catch (e) {
-        run("git", ["merge", "--abort"]);
-        throw new Stop(`dev merge가 충돌해 취소했습니다. 손으로 합쳐 주세요\n${e.stderr ?? ""}`.trim());
+        const reason = String(e.stderr ?? e.message ?? "");
+        // merge가 시작도 못 했으면(작업 트리 변경 등) 되돌릴 것이 없고, abort 실패가 원래 이유를 가린다
+        let merging = true;
+        try {
+          run("git", ["rev-parse", "-q", "--verify", "MERGE_HEAD"]);
+        } catch {
+          merging = false;
+        }
+        if (merging) run("git", ["merge", "--abort"]);
+        throw new Stop(`dev merge에 실패했습니다${merging ? "(충돌로 취소함)" : ""}. 손으로 합쳐 주세요\n${reason}`.trim());
       }
       return "dev는 push하지 않았습니다";
     });

@@ -1,4 +1,4 @@
-// 화면 레벨: 공지 편집 페이지 (docs/specs/notice-editor)
+// 화면 레벨: 공지 편집 페이지
 // 개발 서버의 공지 API(main 목록 불러오기, 배포)는 외부 경계라 이 파일에서 fetch를 가짜로 바꾼다
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
