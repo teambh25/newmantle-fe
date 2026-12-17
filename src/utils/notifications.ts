@@ -24,7 +24,7 @@ export function getTypeLabel(type: Notification["type"]): string {
     case "update":
       return "업데이트";
     case "etc":
-      return "기타";
+      return "공지";
     case "incident":
       return "오류";
     default:
