@@ -1,6 +1,6 @@
 ---
 name: notice
-description: 공지(src/static/notifications.ts)를 추가·수정해 main에 바로 반영하고 dev에 합친다. main 기준 별도 worktree에서 공지 파일만 고치고, PR 생성 → 검사 → squash merge → 배포 확인 → dev merge까지 한 번에 한다. "공지 올려줘", "공지 추가", "공지 수정", "점검 공지", "장애 공지", "/notice" 등 공지를 사이트에 반영하려 할 때 사용.
+description: 공지(src/static/notifications.ts)를 추가·수정해 main에 바로 반영하고 dev에 합친다. main 기준 별도 worktree에서 공지 파일만 고치고, PR 생성 → 검사 → 미리보기 확인 → squash merge → 배포 확인 → dev merge까지 한 번에 한다. "공지 올려줘", "공지 추가", "공지 수정", "점검 공지", "장애 공지", "/notice" 등 공지를 사이트에 반영하려 할 때 사용.
 ---
 
 # 공지 반영
@@ -30,7 +30,8 @@ ln -s "$REPO/node_modules" "$WT/node_modules"         # /node_modules는 gitigno
 - `$WT/docs/rules/notices.md`를 읽고 `$WT/src/static/notifications.ts`를 고친다
 - 새 공지의 `id`는 기존 최댓값 + 1이고, `date`는 `TZ=Asia/Seoul date +%F`로 정한다(사용자가 날짜를 정했으면 그 날짜)
 - 사용자가 문구를 주면 그대로 쓴다. 규칙에 어긋나는 부분이 있으면 고치지 말고 알려만 준다
-- **PR을 만들기 전에 사용자 확인을 받는다.** 확인받을 내용은 `type`, `date`, `title`, `content`이고, 수정이면 바뀌기 전과 후를 함께 보여 준다. 공지는 바로 모든 사용자에게 보이기 때문이다. 기존 공지를 삭제하는 경우에는 따로 한 번 더 확인한다
+- 작성한 `type`, `date`, `title`, `content`를 보여 준다. 수정이면 바뀌기 전과 후를 함께 보여 준다. PR과 미리보기는 사용자에게 공개되지 않으므로 여기서 기다리지 않고 진행한다. 최종 확인은 5단계 미리보기에서 받는다
+- 기존 공지를 삭제하는 경우에는 PR을 만들기 전에 따로 확인받는다
 
 ## 3. 커밋 전 검사 (모두 `$WT`에서)
 
@@ -60,14 +61,30 @@ git push -u origin "$BRANCH"
 gh pr create --base main --head "$BRANCH" --title "chore: 공지 추가 - <제목>" --body "<공지 요약>"
 ```
 
-PR을 검사한다. 기준은 base가 `main`, 파일 1개(`src/static/notifications.ts`), 커밋 1개다.
+PR을 검사한다. 기준은 base가 `main`이고 파일이 1개(`src/static/notifications.ts`)인 것이다. 커밋은 5단계에서 수정하면 여러 개가 될 수 있지만, squash merge라 main에는 하나로 들어간다.
 
 ```bash
 gh pr view <N> --json baseRefName,files,commits,headRefOid \
   --jq '{base: .baseRefName, files: [.files[].path], commits: (.commits|length), head: .headRefOid}'
 ```
 
-## 5. merge 와 main 검사
+## 5. 미리보기 확인 (merge 전 필수)
+
+Vercel이 PR 브랜치의 Preview 배포를 만든다. 로그인 없이 열린다.
+
+```bash
+HEAD=$(git -C "$WT" rev-parse HEAD)
+gh api "repos/{owner}/{repo}/deployments?sha=$HEAD&environment=Preview" --jq '.[0].id'
+gh api "repos/{owner}/{repo}/deployments/<id>/statuses" --jq '.[0] | {state, environment_url}'   # success 될 때까지 30초 간격, 최대 10분
+```
+
+- 사용자에게 `<environment_url>/notices`와 `<environment_url>/`(메인 맨 위 띠)를 알려 주고, **OK를 받은 뒤에만 merge한다**
+  - 미리보기 주소는 도메인이 달라 읽음 기록이 없으므로, 최신 공지라면 띠가 보인다
+  - 날짜가 지난 기록용 공지처럼 최신이 아닌 공지는 띠에 나오지 않는다
+- 수정 요청이 오면 `$WT`에서 고치고 3단계 검사를 다시 한 뒤 커밋하고 push한다. 새 HEAD의 미리보기로 다시 확인받는다
+- 취소하면 PR을 닫고(`gh pr close <N> --delete-branch`) worktree를 지운다
+
+## 6. merge 와 main 검사
 
 worktree를 먼저 지운 다음 `$REPO`에서 merge한다. worktree에 브랜치가 체크아웃돼 있으면 `--delete-branch`가 실패하기 때문이다.
 
@@ -82,7 +99,7 @@ git diff --name-only "$MAIN_BEFORE" origin/main      # src/static/notifications.
 
 - 개수가 1이 아니거나 다른 파일이 섞여 있으면 그 사이에 main이 따로 바뀐 것이다. 멈추고 사용자에게 어떤 커밋과 파일이 들어갔는지 보고한다
 
-## 6. 배포 확인
+## 7. 배포 확인
 
 main에 push되면 Vercel이 Production 배포를 만들고 GitHub deployment로 상태를 알린다.
 
@@ -95,7 +112,7 @@ curl -s https://newmantle.kr/notices | grep -c "<제목>"                       
 
 10분이 지나도 `success`가 아니면 상태를 그대로 보고한다.
 
-## 7. dev에 합치기
+## 8. dev에 합치기
 
 `$REPO`에서 한다. 현재 브랜치가 `dev`가 아니거나 `src/static/notifications.ts`에 커밋하지 않은 변경이 있으면 merge하지 않고 보고한다.
 
