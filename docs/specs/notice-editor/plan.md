@@ -71,7 +71,7 @@
 ### Phase 6 — 첫 배포와 정리
 - 범위: 이 작업을 main에 내보낸 뒤 실제 공지 하나를 편집 페이지로 배포, skill·`docs/rules/notices.md` 정리 (Dec-6, Dec-12)
 - 완료 기준: 실제 공지가 편집 페이지 배포로 사이트에 반영되고, 모든 검사가 통과했으며, dev에 합쳐졌다
-- 진행상황: [ ] 대기
+- 진행상황: [~] 진행 중 (2026-12-17, skill·`docs/rules/notices.md` 정리 완료. 이 작업의 main 반영과 첫 배포 대기)
 
 ## 4. Verification
 - 테스트 방식은 CLAUDE.md의 Testing 규칙을 따른다
