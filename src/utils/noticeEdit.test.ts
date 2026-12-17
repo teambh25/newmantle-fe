@@ -1,4 +1,4 @@
-// 로직 레벨: 편집 페이지에서 쓴 공지를 공지 목록에 반영 (docs/specs/notice-editor)
+// 로직 레벨: 편집 페이지에서 쓴 공지를 공지 목록에 반영
 import { describe, expect, it } from "vitest";
 import type { Notification } from "@/static/notifications";
 import { applyDraft, newDraft } from "./noticeEdit";

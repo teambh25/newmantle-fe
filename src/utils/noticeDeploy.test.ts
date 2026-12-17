@@ -1,4 +1,4 @@
-// 로직 레벨: 공지 배포 스크립트가 단계마다 멈출지 판정 (docs/specs/notice-editor)
+// 로직 레벨: 공지 배포 스크립트가 단계마다 멈출지 판정
 import { describe, expect, it } from "vitest";
 import {
   NOTICE_DATA_PATH,

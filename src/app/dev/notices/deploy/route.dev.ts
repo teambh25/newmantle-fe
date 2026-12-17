@@ -18,16 +18,24 @@ export async function POST(request: Request) {
 
   const child = spawn(process.execPath, ["--no-warnings", "scripts/notice/deploy.mjs", "deploy", "--input", input], {
     cwd: process.cwd(),
-    stdio: ["ignore", "pipe", "pipe"],
+    // 오류 출력은 개발 서버 터미널로 보낸다. 읽지 않는 pipe로 두면 버퍼가 찼을 때 스크립트가 멈춘다
+    stdio: ["ignore", "pipe", "inherit"],
   });
 
+  // 페이지를 닫으면 스트림은 끊기지만 스크립트 출력은 계속 읽어 버린다
+  let pageOpen = true;
   const stream = new ReadableStream({
     start(controller) {
-      child.stdout.on("data", (chunk) => controller.enqueue(chunk));
+      child.stdout.on("data", (chunk) => {
+        if (pageOpen) controller.enqueue(chunk);
+      });
       child.on("close", () => {
         fs.rmSync(path.dirname(input), { recursive: true, force: true });
-        controller.close();
+        if (pageOpen) controller.close();
       });
+    },
+    cancel() {
+      pageOpen = false;
     },
   });
   // 페이지를 닫아도 배포는 끝까지 간다 (중간에 끊으면 PR만 남는 등 어정쩡한 상태가 된다)
