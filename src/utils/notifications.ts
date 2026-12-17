@@ -26,13 +26,13 @@ export function getTypeLabel(type: Notification["type"]): string {
     case "etc":
       return "기타";
     case "incident":
-      return "장애";
+      return "오류";
     default:
       return "알림";
   }
 }
 
-/** 메인 띠 라벨: 장애는 띠에서만 부드럽게 "안내" (빨간 띠가 이미 알려줌) */
+/** 메인 띠 라벨: 장애·오류 공지는 띠에서만 부드럽게 "안내" (빨간 띠가 이미 알려줌) */
 export function getBannerLabel(type: Notification["type"]): string {
   return isIncident(type) ? "안내" : getTypeLabel(type);
 }
