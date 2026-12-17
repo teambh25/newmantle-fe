@@ -71,7 +71,7 @@
 ### Phase 6 — 첫 배포와 정리
 - 범위: 이 작업을 main에 내보낸 뒤 실제 공지 하나를 편집 페이지로 배포, skill·`docs/rules/notices.md` 정리 (Dec-6, Dec-12)
 - 완료 기준: 실제 공지가 편집 페이지 배포로 사이트에 반영되고, 모든 검사가 통과했으며, dev에 합쳐졌다
-- 진행상황: [~] 진행 중 (2026-12-17, skill·`docs/rules/notices.md` 정리 완료. 이 작업의 main 반영과 첫 배포 대기)
+- 진행상황: [~] 진행 중 (2026-12-17, skill·`docs/rules/notices.md` 정리 완료, 이 작업 main 반영(PR #50)·dev 합치기 완료. 첫 배포 대기)
 
 ## 4. Verification
 - 테스트 방식은 CLAUDE.md의 Testing 규칙을 따른다
@@ -119,7 +119,7 @@
 
 ## 5. Prerequisites
 - `gh` 로그인, main에 PR을 만들고 merge할 권한
-- ruleset "protect main"이 Active (2026-12-17 확인 시 disabled. 사용자가 켜기로 함)
+- ruleset "protect main"이 Active (2026-12-17 active 확인)
 - 개발 서버는 저장소 루트(dev 브랜치)에서 실행 중이어야 한다
 - Phase 6 전에 Phase 2(데이터 JSON 분리)가 main에 있어야 한다. 배포 스크립트는 main의 JSON 파일을 고치기 때문이다 (Dec-6)
 
