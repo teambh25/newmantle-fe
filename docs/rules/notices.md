@@ -4,7 +4,8 @@
 
 ## 데이터
 
-- 위치: `src/static/notifications.ts` (정적, 배포해야 반영)
+- 위치: `src/static/notifications.json` (정적, 배포해야 반영). 타입은 `src/static/notifications.ts`
+- 반영: 개발 서버(`npm run dev`)의 `/dev/notices`에서 쓰고 배포 버튼으로 main에 내보낸다. main에는 이 파일 하나만 바뀌어야 한다 (`docs/specs/notice-editor`)
 - 필드
 
 | 필드 | 규칙 |
@@ -30,7 +31,7 @@
 
 ## 작성 규칙
 
-지금까지 올린 공지(`src/static/notifications.ts`)를 바탕으로 정리.
+지금까지 올린 공지(`src/static/notifications.json`)를 바탕으로 정리.
 
 공통
 - 인사말("안녕하세요, 운영자입니다")은 쓰지 않고 첫 문장부터 본론

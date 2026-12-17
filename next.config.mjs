@@ -59,14 +59,14 @@ const sentryOptions = {
   },
 };
 
-// 개발 서버에서만 *.dev.tsx를 페이지로 인식한다 (예: src/app/dev/page.dev.tsx).
+// 개발 서버에서만 *.dev.tsx·*.dev.ts를 페이지·route로 인식한다 (예: src/app/dev/page.dev.tsx).
 // 빌드·배포에서는 무시되어 경로 자체가 생기지 않는다 (docs/archive/ui/dev-page.md)
 const DEFAULT_PAGE_EXTENSIONS = ['tsx', 'ts', 'jsx', 'js'];
 
 export default function config(phase, ctx) {
   const pageExtensions =
     phase === PHASE_DEVELOPMENT_SERVER
-      ? ['dev.tsx', ...DEFAULT_PAGE_EXTENSIONS]
+      ? ['dev.tsx', 'dev.ts', ...DEFAULT_PAGE_EXTENSIONS]
       : DEFAULT_PAGE_EXTENSIONS;
   const wrapped = withSentryConfig({ ...nextConfig, pageExtensions }, sentryOptions);
   return typeof wrapped === 'function' ? wrapped(phase, ctx) : wrapped;
