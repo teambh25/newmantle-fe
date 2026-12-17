@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { ChevronRight, X } from "lucide-react";
-import { notifications } from "@/static/notifications";
+import { notifications, type Notification } from "@/static/notifications";
 import { useLastSeenNotice } from "@/hooks/useLastSeenNotice";
 import { getBannerLabel, getLatestNotification, isIncident } from "@/utils/notifications";
 
@@ -28,11 +28,15 @@ const STYLES = {
   },
 };
 
-export default function NoticeBanner() {
-  const { unread, markSeen } = useLastSeenNotice();
-  const latest = getLatestNotification(notifications);
+// preview: 편집 페이지 미리보기. 읽음 여부와 상관없이 보이고, 닫아도 읽음으로 저장하지 않는다
+export default function NoticeBanner({
+  notices = notifications,
+  preview = false,
+}: { notices?: Notification[]; preview?: boolean }) {
+  const seen = useLastSeenNotice(notices);
+  const latest = getLatestNotification(notices);
 
-  if (!unread || !latest) return null;
+  if (!(preview || seen.unread) || !latest) return null;
 
   const s = isIncident(latest.type) ? STYLES.incident : STYLES.normal;
 
@@ -52,7 +56,7 @@ export default function NoticeBanner() {
         </Link>
         <button
           type="button"
-          onClick={markSeen}
+          onClick={preview ? undefined : seen.markSeen}
           aria-label="공지 닫기"
           className={`shrink-0 w-7 h-7 flex items-center justify-center rounded-full transition-colors ${s.close}`}
         >
