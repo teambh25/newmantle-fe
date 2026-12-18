@@ -2,7 +2,7 @@
 // 저장된 기록과 화면 상태만 받아 계산하는 순수 함수 (docs/archive/ui/word-list/plan.md 1·4, input/plan.md 3, progress-card/plan.md 2·3)
 import type { SubmittedWord } from "@/utils/api";
 import type { HistorySort } from "@/utils/analytics";
-import type { ShareFlowEntry } from "@/hooks/useGameState";
+import type { LatestEntry, ShareFlowEntry } from "@/hooks/useGameState";
 import { chronological, compareByRank, getTopRank } from "@/utils/gameRules";
 import { trackCellBottom, trackCellSize, trackPosition } from "@/utils/rankTrack";
 
@@ -31,8 +31,8 @@ export interface BoardInput {
   notice: SubmitNotice | null;
   /** 응답이 늦은 제출 중 단어 */
   pendingWord: string | null;
-  /** 방금 다시 낸 이미 제출한 단어 */
-  repeatedWord: string | null;
+  /** 저장된 방금 입력 칸. 없으면 목록 맨 앞 항목 */
+  latest: LatestEntry | null;
   /** 방금 입력 자리 모양. 기본은 카드 (docs/specs/progress-view-toggle Dec-7) */
   view?: "card" | "bar";
   /** 힌트·초성 힌트·포기 실패 안내. 상단바는 방금 입력 줄에 보여 준다 (카드는 배너가 따로 받음, Dec-8) */
@@ -66,7 +66,7 @@ export function buildBoard({
   attempts,
   notice,
   pendingWord,
-  repeatedWord,
+  latest: storedLatest,
   view = "card",
   requestError = null,
   consonantInHistory = false,
@@ -78,9 +78,9 @@ export function buildBoard({
   const consonantWord = words.find(isConsonant)?.word;
   const reveal = (gameOver ? answerWord : consonantWord) ?? null;
 
-  // 방금 입력 칸은 방금 다시 낸 단어, 없으면 가장 최근 항목. 기록 표에 없는 것(임시 줄, 초성, 정답)은 방금 칸에만 둔다
-  const repeated = repeatedWord === null ? undefined : words.find((w) => w.word.toLowerCase() === repeatedWord.toLowerCase());
-  const last = repeated ?? words[0];
+  // 방금 입력 칸은 저장된 단어, 없으면 가장 최근 항목. 기록 표에 없는 것(임시 줄, 초성, 정답)은 방금 칸에만 둔다
+  const stored = storedLatest ? words.find((w) => w.word === storedLatest.word) : undefined;
+  const last = stored ?? words[0];
   // 상단바는 요청 실패도 방금 입력 줄에 (카드는 배너가 error로 따로 받는다)
   const failure: SubmitNotice | null =
     view === "bar" && requestError ? { word: "", tone: "failed", message: requestError } : null;
@@ -97,7 +97,7 @@ export function buildBoard({
     : notInTable
       ? notInTable
       : last
-        ? { kind: "word", word: last, isRepeat: last === repeated }
+        ? { kind: "word", word: last, isRepeat: stored !== undefined && storedLatest?.repeat === true }
         : null;
 
   // 초성·정답은 제목에 보이므로 기록 표에서 뺀다. excel은 초성을 기록 표에 넣는다 (Dec-21)

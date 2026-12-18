@@ -34,7 +34,7 @@ function board(words: SubmittedWord[], extra: Partial<BoardInput> = {}) {
     attempts: words.filter((w) => w.attempt > 0).length,
     notice: null,
     pendingWord: null,
-    repeatedWord: null,
+    latest: null,
     ...extra,
   });
 }
@@ -78,7 +78,7 @@ describe("방금 입력 칸과 기록 표", () => {
   });
 
   it("100위 단어를 다시 내도 기록에 100위·500위 그대로", () => {
-    const b = board(resubmit(TWO, "사과"), { repeatedWord: "사과" });
+    const b = board(TWO, { latest: { word: "사과", repeat: true } });
     expect(historyWords(b)).toEqual(["사과", "바나나"]);
   });
 
@@ -132,10 +132,16 @@ describe("없는 단어 임시 줄", () => {
 });
 
 describe("이미 제출한 단어", () => {
-  it("다시 낸 단어가 저장 맨 앞이 아님 → 방금 입력이 그 단어이고 반복 표시", () => {
-    const b = board(TWO, { repeatedWord: "사과" });
+  it("저장된 방금 입력 단어가 저장 맨 앞이 아니고 다시 낸 것 → 방금 입력이 그 단어이고 반복 표시", () => {
+    const b = board(TWO, { latest: { word: "사과", repeat: true } });
     expect(b.latest).toMatchObject({ kind: "word", isRepeat: true });
     expect(latestWord(b)).toBe("사과");
+  });
+
+  it("저장된 방금 입력 단어가 목록에 없음 → 방금 입력은 맨 앞 항목", () => {
+    const b = board(TWO, { latest: { word: "없음", repeat: true } });
+    expect(b.latest).toMatchObject({ kind: "word", isRepeat: false });
+    expect(latestWord(b)).toBe("바나나");
   });
 });
 
@@ -249,7 +255,7 @@ describe("모드별 방금 입력과 기록 표 (상단바는 방금 단어를 �
   });
 
   it("상단바, 100위·500위 뒤 100위 단어를 다시 냄 → 방금 입력은 100위(반복), 기록은 500위만", () => {
-    const b = bar(TWO, { repeatedWord: "사과" });
+    const b = bar(TWO, { latest: { word: "사과", repeat: true } });
     expect(b.latest).toMatchObject({ kind: "word", isRepeat: true });
     expect(latestWord(b)).toBe("사과");
     expect(historyWords(b)).toEqual(["바나나"]);
@@ -307,7 +313,7 @@ describe("기록순 (최근에 낸 것이 위, 처음 낸 순서 기준)", () =>
   });
 
   it("이미 낸 단어를 다시 냄, 기록순 → 그 단어는 처음 낸 자리에 있다", () => {
-    const b = recent(resubmit(history([["사과", 100], ["바나나", 500], ["포도", 300]]), "사과"), { repeatedWord: "사과" });
+    const b = recent(resubmit(history([["사과", 100], ["바나나", 500], ["포도", 300]]), "사과"), { latest: { word: "사과", repeat: true } });
     expect(historyWords(b)).toEqual(["포도", "바나나", "사과"]);
   });
 
@@ -318,7 +324,7 @@ describe("기록순 (최근에 낸 것이 위, 처음 낸 순서 기준)", () =>
       { word: "바나나", similarity: 10, rank: 500, attempt: 2, correct: false },
       { word: "감", similarity: 40, rank: 50, attempt: -1, correct: false },
     ];
-    const b = recent(words, { repeatedWord: "사과", flow: [100, { hint: 50 }, 500] });
+    const b = recent(words, { latest: { word: "사과", repeat: true }, flow: [100, { hint: 50 }, 500] });
     expect(historyWords(b)).toEqual(["바나나", "감", "사과"]);
   });
 
