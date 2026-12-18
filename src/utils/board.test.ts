@@ -315,3 +315,28 @@ describe("excel 초성 행 (초성 포함: 모드와 상관없이 초성을 기�
     expect(historyWords(b)).not.toContain(ANSWER);
   });
 });
+
+describe("기록순 (최근에 낸 것이 위, 처음 낸 순서 기준)", () => {
+  const recent = (words: SubmittedWord[], extra: Partial<BoardInput> = {}) => board(words, { historySort: "recent", ...extra });
+
+  it("낸 단어와 힌트 단어가 섞인 기록, 기록순 → 최근에 낸 것부터, 힌트 단어는 받은 자리에", () => {
+    const b = recent(history([["사과", 100], { hint: ["감", 50] }, ["바나나", 500], ["포도", 300]]));
+    expect(historyWords(b)).toEqual(["포도", "바나나", "감", "사과"]);
+  });
+
+  it("이미 낸 단어를 다시 냄, 기록순 → 그 단어는 처음 낸 자리에 있다", () => {
+    const b = recent(resubmit(history([["사과", 100], ["바나나", 500], ["포도", 300]]), "사과"), { repeatedWord: "사과" });
+    expect(historyWords(b)).toEqual(["포도", "바나나", "사과"]);
+  });
+
+  it("초성을 기록 표에 넣는 excel, 기록순 → 초성은 받은 자리에", () => {
+    const b = recent(history([["사과", 100], "consonant", ["바나나", 500]]), { consonantInHistory: true });
+    expect(historyWords(b)).toEqual(["바나나", CONSONANT, "사과"]);
+  });
+
+  it("상단바 모드, 기록순 → 방금 입력 줄의 단어는 기록 표에 없고, 나머지는 기록순", () => {
+    const b = recent(history([["사과", 100], { hint: ["감", 150] }, ["바나나", 500]]), { view: "bar" });
+    expect(latestWord(b)).toBe("바나나");
+    expect(historyWords(b)).toEqual(["감", "사과"]);
+  });
+});

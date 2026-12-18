@@ -1,22 +1,10 @@
 // 진행 상황 카드: 바 아래 지난 기록 말풍선 (docs/archive/ui/progress-card/plan.md 2)
 import type { SubmittedWord } from "@/utils/api";
+import { chronological } from "@/utils/gameRules";
 import { trackPosition } from "@/utils/rankTrack";
 
 /** 최고 기록을 깬 단어 하나 */
 export type RecordBubble = { word: string; rank: number };
-
-/**
- * 저장 순서(최근 것이 앞)를 시간 순으로. 이미 낸 단어를 다시 내면 저장에서 맨 앞으로 옮겨지므로(useGameState moveWordToTop)
- * 입력 단어는 시도 번호로 줄 세운다. 힌트는 번호가 없어서, 저장에서 바로 앞(더 오래된 쪽)에 있던 입력 번호 뒤에 둔다
- */
-function chronological(words: SubmittedWord[]): SubmittedWord[] {
-  let lastAttempt = 0;
-  const keyed = [...words].reverse().map((w, i) => {
-    if (w.attempt >= 1) lastAttempt = Math.max(lastAttempt, w.attempt);
-    return { w, key: w.attempt >= 1 ? w.attempt : lastAttempt + 0.5, i };
-  });
-  return keyed.sort((a, b) => a.key - b.key || a.i - b.i).map((k) => k.w);
-}
 
 /**
  * 최고 기록을 깬 단어들, 시간 순 (먼저 한 것이 앞).

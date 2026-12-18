@@ -39,3 +39,16 @@ export function compareByRank(a: SubmittedWord, b: SubmittedWord): number {
   if (b.rank === -1) return -1;
   return a.rank - b.rank;
 }
+
+/**
+ * 저장 순서(최근 것이 앞)를 시간 순으로. 이미 낸 단어를 다시 내면 저장에서 맨 앞으로 옮겨지므로(useGameState moveWordToTop)
+ * 입력 단어는 시도 번호로 줄 세운다. 힌트는 번호가 없어서, 저장에서 바로 앞(더 오래된 쪽)에 있던 입력 번호 뒤에 둔다
+ */
+export function chronological(words: SubmittedWord[]): SubmittedWord[] {
+  let lastAttempt = 0;
+  const keyed = [...words].reverse().map((w, i) => {
+    if (w.attempt >= 1) lastAttempt = Math.max(lastAttempt, w.attempt);
+    return { w, key: w.attempt >= 1 ? w.attempt : lastAttempt + 0.5, i };
+  });
+  return keyed.sort((a, b) => a.key - b.key || a.i - b.i).map((k) => k.w);
+}
