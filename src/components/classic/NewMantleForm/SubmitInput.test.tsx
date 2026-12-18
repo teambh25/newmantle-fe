@@ -131,6 +131,17 @@ describe("이미 제출한 단어", () => {
     expect(within(bodyRows()[0]).getByRole("img", { name: "이미 입력한 단어" })).toBeInTheDocument();
   });
 
+  it("이미 낸 단어를 다시 냄 → 힌트를 받음 → 첫 줄은 힌트 단어이고 반복 아이콘 없음", async () => {
+    const { user } = await setup();
+    await submitWord(user, "사과", 300);
+    await submitWord(user, "바나나", 500);
+    await resubmit(user, "사과");
+    await waitFor(() => expect(firstRowText()).toContain("사과"));
+    await user.click(hintButton());
+    await waitFor(() => expect(firstRowText()).toContain("힌트"));
+    expect(within(bodyRows()[0]).queryByRole("img", { name: "이미 입력한 단어" })).toBeNull();
+  });
+
   /** 입력창 안내 문구의 번호 (숫자만 본다) */
   const nextNo = () => input().getAttribute("placeholder")?.match(/\d+/)?.[0];
 

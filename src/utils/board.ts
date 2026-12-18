@@ -78,8 +78,9 @@ export function buildBoard({
   const consonantWord = words.find(isConsonant)?.word;
   const reveal = (gameOver ? answerWord : consonantWord) ?? null;
 
-  // 방금 입력 칸은 늘 가장 최근 항목. 기록 표에 없는 것(임시 줄, 초성, 정답)은 방금 칸에만 둔다
-  const last = words[0];
+  // 방금 입력 칸은 방금 다시 낸 단어, 없으면 가장 최근 항목. 기록 표에 없는 것(임시 줄, 초성, 정답)은 방금 칸에만 둔다
+  const repeated = repeatedWord === null ? undefined : words.find((w) => w.word.toLowerCase() === repeatedWord.toLowerCase());
+  const last = repeated ?? words[0];
   // 상단바는 요청 실패도 방금 입력 줄에 (카드는 배너가 error로 따로 받는다)
   const failure: SubmitNotice | null =
     view === "bar" && requestError ? { word: "", tone: "failed", message: requestError } : null;
@@ -96,7 +97,7 @@ export function buildBoard({
     : notInTable
       ? notInTable
       : last
-        ? { kind: "word", word: last, isRepeat: repeatedWord !== null && last.word === repeatedWord }
+        ? { kind: "word", word: last, isRepeat: last === repeated }
         : null;
 
   // 초성·정답은 제목에 보이므로 기록 표에서 뺀다. excel은 초성을 기록 표에 넣는다 (Dec-21)

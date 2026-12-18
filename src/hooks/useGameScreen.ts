@@ -48,13 +48,16 @@ export function useGameScreen(
   const [pendingWord, setPendingWord] = useState<string | null>(null);
   // 없는 단어·제출 실패를 목록 맨 위에 잠깐 보여 준다. 저장하지 않는다 (docs/archive/ui/input/plan.md 3)
   const [submitNotice, setSubmitNotice] = useState<Omit<SubmitNotice, "message"> | null>(null);
-  // 방금 다시 낸 이미 제출한 단어. 맨 위 줄이 이 단어일 때만 반복 아이콘 (docs/archive/ui/input/plan.md 3)
-  const [repeatedWord, setRepeatedWord] = useState<string | null>(null);
+  // 방금 다시 낸 이미 제출한 단어와 그때의 최근 항목. 그 뒤 다른 항목(힌트·초성 등)이 오면 방금 입력 칸은 그 항목으로 돌아간다
+  const [repeated, setRepeated] = useState<{ word: string; top: string } | null>(null);
+  const topWord = game.submittedWords[0];
+  const topKey = topWord ? `${topWord.attempt}:${topWord.word}` : "";
+  const repeatedWord = repeated && repeated.top === topKey ? repeated.word : null;
 
   /** 단어 제출. 결과는 useGameState의 제출 결과 그대로 돌려준다 */
   const submit = async (word: string) => {
     setRequestError(null);
-    setRepeatedWord(null);
+    setRepeated(null);
     let isDone = false;
     const timer = setTimeout(() => {
       if (!isDone) setPendingWord(word);
@@ -65,7 +68,7 @@ export function useGameScreen(
     setPendingWord(null);
     // 임시 줄은 응답과 함께 바꾼다. 요청 전에 지우면 직전 단어가 방금 입력 칸으로 잠깐 돌아온다
     setSubmitNotice(null);
-    if (res.reason === "duplicate") setRepeatedWord(word);
+    if (res.reason === "duplicate") setRepeated({ word, top: topKey });
     if (res.reason === "unknownWord") {
       setSubmitNotice({ word, tone: "unknown" });
       return res;
@@ -85,10 +88,8 @@ export function useGameScreen(
     request();
   };
 
-  // 목록 맨 위에 다른 줄이 올라오면(제출 결과, 이미 낸 단어, 힌트·초성·포기) 임시 줄을 내리고 연속 실패 수를 0으로.
+  // 목록 맨 위에 다른 줄이 올라오면(제출 결과, 힌트·초성·포기) 임시 줄을 내리고 연속 실패 수를 0으로.
   // 입력창에 글자를 칠 때는 남긴다
-  const topWord = game.sortedWords[0];
-  const topKey = topWord ? `${topWord.attempt}:${topWord.word}` : "";
   useEffect(() => {
     setSubmitNotice(null);
     failuresRef.current = 0;

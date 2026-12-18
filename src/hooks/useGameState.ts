@@ -29,10 +29,6 @@ function findWordIndex(words: SubmittedWord[], word: string): number {
   return words.findIndex((w) => w.word.toLowerCase() === target);
 }
 
-function moveWordToTop(words: SubmittedWord[], index: number): SubmittedWord[] {
-  return [words[index], ...words.filter((_, i) => i !== index)];
-}
-
 /** 공유 흐름 한 칸: 새 단어 제출의 순위(순위 밖 -1), 정답 제출, 일반 힌트 순위, 초성 힌트 */
 export type ShareFlowEntry = number | "answer" | { hint: number } | "consonant";
 
@@ -217,16 +213,8 @@ export function useGameState(gameDate: string, { onRequestError }: GameStateOpti
     word: string
   ): Promise<{ error?: string; reason?: "duplicate" | "unknownWord" | "failed"; solved?: boolean }> => {
     try {
+      // 저장 순서는 옮기지 않는다. 저장 순서가 곧 시간 순서라서, 방금 입력 칸은 다시 낸 단어를 따로 받는다
       if (findWordIndex(gameState.submittedWords, word) !== -1) {
-        setGameState((prev) => {
-          // 인덱스는 최신 상태(prev) 기준으로 다시 계산한다.
-          const index = findWordIndex(prev.submittedWords, word);
-          if (index === -1) return prev;
-          return {
-            ...prev,
-            submittedWords: moveWordToTop(prev.submittedWords, index),
-          };
-        });
         return { error: "이미 제출한 단어입니다", reason: "duplicate" };
       }
 

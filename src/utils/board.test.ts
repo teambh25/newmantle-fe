@@ -19,7 +19,7 @@ function history(steps: Step[]): SubmittedWord[] {
   return words.reverse();
 }
 
-/** 다시 낸 단어: 저장 순서에서 맨 앞으로 옮겨진다 (useGameState) */
+/** 예전 방식으로 다시 낸 단어: 저장 순서에서 맨 앞으로 옮겨졌다. 그렇게 저장된 게임용이라, 배포 이틀 뒤(그 게임을 더 열 수 없음) 이 도우미를 쓰는 테스트는 지워도 된다 */
 function resubmit(words: SubmittedWord[], word: string): SubmittedWord[] {
   const i = words.findIndex((w) => w.word === word);
   return [words[i], ...words.slice(0, i), ...words.slice(i + 1)];
@@ -132,28 +132,10 @@ describe("없는 단어 임시 줄", () => {
 });
 
 describe("이미 제출한 단어", () => {
-  it("이미 낸 단어를 다시 → 방금 입력이 그 단어이고 반복 표시", () => {
-    const b = board(resubmit(TWO, "사과"), { repeatedWord: "사과" });
+  it("다시 낸 단어가 저장 맨 앞이 아님 → 방금 입력이 그 단어이고 반복 표시", () => {
+    const b = board(TWO, { repeatedWord: "사과" });
     expect(b.latest).toMatchObject({ kind: "word", isRepeat: true });
     expect(latestWord(b)).toBe("사과");
-  });
-
-  it("반복 뒤 새 단어 → 반복 표시 없음", () => {
-    const words = history([["바나나", 500], ["사과", 10], ["포도", 300]]);
-    expect(board(words, { repeatedWord: "사과" }).latest).toMatchObject({ kind: "word", isRepeat: false });
-  });
-
-  it("다시 낸 뒤 초성 → 방금 입력은 초성 (반복 표시 없음)", () => {
-    const words = [history(["consonant"])[0], ...resubmit(history([["사과", 100], ["바나나", 500], ["포도", 300]]), "바나나")];
-    expect(board(words, { repeatedWord: "바나나" }).latest).toMatchObject({ kind: "notice", tone: "consonant" });
-  });
-
-  it("다시 낸 뒤 힌트 → 방금 입력은 힌트 단어, 반복 표시 없음", () => {
-    const hint: SubmittedWord = { word: "힌트", similarity: 50, rank: 75, attempt: -1, correct: false };
-    const words = [hint, ...resubmit(history([["사과", 100], ["바나나", 500], ["포도", 300]]), "바나나")];
-    const b = board(words, { repeatedWord: "바나나" });
-    expect(latestWord(b)).toBe("힌트");
-    expect(b.latest).toMatchObject({ kind: "word", isRepeat: false });
   });
 });
 
@@ -267,7 +249,7 @@ describe("모드별 방금 입력과 기록 표 (상단바는 방금 단어를 �
   });
 
   it("상단바, 100위·500위 뒤 100위 단어를 다시 냄 → 방금 입력은 100위(반복), 기록은 500위만", () => {
-    const b = bar(resubmit(TWO, "사과"), { repeatedWord: "사과" });
+    const b = bar(TWO, { repeatedWord: "사과" });
     expect(b.latest).toMatchObject({ kind: "word", isRepeat: true });
     expect(latestWord(b)).toBe("사과");
     expect(historyWords(b)).toEqual(["바나나"]);
