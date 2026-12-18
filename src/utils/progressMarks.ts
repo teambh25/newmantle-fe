@@ -1,4 +1,5 @@
 // 진행 상황 카드: 바 아래 지난 기록 말풍선 (docs/archive/ui/progress-card/plan.md 2)
+import type { ShareFlowEntry } from "@/hooks/useGameState";
 import type { SubmittedWord } from "@/utils/api";
 import { chronological } from "@/utils/gameRules";
 import { trackPosition } from "@/utils/rankTrack";
@@ -9,12 +10,12 @@ export type RecordBubble = { word: string; rank: number };
 /**
  * 최고 기록을 깬 단어들, 시간 순 (먼저 한 것이 앞).
  * 순위 밖·초성·정답은 빼고 힌트는 넣는다. 게임이 끝난 뒤 낸 단어도, 방금 낸 새 최고도 넣는다 (채움과 같은 기준).
- * words는 저장 형태 (최근 것이 앞)
+ * words는 저장 형태 (최근 것이 앞). flow가 있으면 그 순서를 따른다 (다시 낸 단어가 있어도 힌트 자리가 맞게)
  */
-export function recordBubbles(words: SubmittedWord[]): RecordBubble[] {
+export function recordBubbles(words: SubmittedWord[], flow?: ShareFlowEntry[] | null): RecordBubble[] {
   const out: RecordBubble[] = [];
   let best = Infinity;
-  for (const w of chronological(words)) {
+  for (const w of chronological(words, flow)) {
     if (w.correct || w.rank < 1) continue;
     if (w.rank >= best) continue;
     best = w.rank;

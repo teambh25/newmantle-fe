@@ -1,4 +1,5 @@
 // excel 순위 그래프 계산: 점 목록, 눈금, 점 위 단어 표시 (docs/specs/excel-ui Dec-47~Dec-51)
+import type { ShareFlowEntry } from "@/hooks/useGameState";
 import type { SubmittedWord } from "@/utils/api";
 import type { GameEnd } from "@/utils/board";
 import { getTopRank } from "@/utils/gameRules";
@@ -31,8 +32,8 @@ const levelOf = (position: number) => (position - BOTTOM) / (TRACK_END_POSITION 
  * 그래프 점: 최고 기록을 깬 단어만 시간 순으로 (Dec-47, classic 지난 기록 말풍선과 같은 기준).
  * 마지막은 맨 위 정답 자리: 끝났으면 정답 점, 진행 중이면 목표 점 (Dec-55)
  */
-export function chartPoints(words: SubmittedWord[], end: GameEnd): ChartPoint[] {
-  const points: ChartPoint[] = recordBubbles(words).map((b) => ({
+export function chartPoints(words: SubmittedWord[], end: GameEnd, flow?: ShareFlowEntry[] | null): ChartPoint[] {
+  const points: ChartPoint[] = recordBubbles(words, flow).map((b) => ({
     word: b.word,
     level: levelOf(trackPosition(b.rank)),
     kind: "record",

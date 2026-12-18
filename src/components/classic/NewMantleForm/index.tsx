@@ -197,6 +197,7 @@ export default function NewMantleForm({
               end={board.end}
               error={requestError}
               words={gameLogic.submittedWords}
+              flow={gameLogic.shareFlow}
             />
           )}
           {/* 상단바: 요청 실패도 board.latest로 온다 (Dec-8). 모바일에서는 붙은 입력창 밑에 같이 붙는다 */}

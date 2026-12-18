@@ -43,6 +43,13 @@ describe("지난 기록 말풍선", () => {
     expect(recordBubbles(moved).map((b) => b.rank)).toEqual([500, 100]);
   });
 
+  it("힌트를 받은 뒤 그 전에 낸 단어를 다시 냄 → 흐름 기록 순서로, 그 단어도 말풍선에", () => {
+    // 시간 순: 단어0(100위) → 힌트1(50위) → 단어2(30위), 그 뒤 단어0을 다시 냄
+    const [w2, h1, w0] = history([100, { hint: 50 }, 30]);
+    const moved = [w0, w2, h1];
+    expect(recordBubbles(moved, [100, { hint: 50 }, 30]).map((b) => b.rank)).toEqual([100, 50, 30]);
+  });
+
   // 폭 300px, 말풍선 폭은 어림값. 겹침은 몸통 자리로 판단
   const b = (rank: number, word = "단어"): RecordBubble => ({ rank, word });
 

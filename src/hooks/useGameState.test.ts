@@ -186,6 +186,17 @@ describe("이미 제출한 단어", () => {
     const hintWord = hintRows(h)[0].word;
     expect(chronological(h.game.submittedWords, h.game.shareFlow).map((w) => w.word)).toEqual(["사과", hintWord, "바나나"]);
   });
+
+  it("힌트로 받은 단어를 다시 냄 → 시간 순에서 힌트는 받은 자리에", async () => {
+    const h = renderGame();
+    await h.submit("사과", 300);
+    await h.hint();
+    await h.submit("바나나", 500);
+    const hintWord = hintRows(h)[0].word;
+    await h.submit(hintWord);
+
+    expect(chronological(h.game.submittedWords, h.game.shareFlow).map((w) => w.word)).toEqual(["사과", hintWord, "바나나"]);
+  });
 });
 
 describe("정답 후", () => {

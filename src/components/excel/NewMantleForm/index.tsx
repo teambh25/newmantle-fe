@@ -134,6 +134,7 @@ export default function NewMantleForm({ progressView: { view: progressView, read
           latest={board.latest}
           error={requestError}
           words={gameLogic.submittedWords}
+          flow={gameLogic.shareFlow}
           end={board.end}
         />
       )}
