@@ -11,6 +11,7 @@ export interface SortControl {
 
 /**
  * 정렬을 바꾸는 머리줄 칸. 정렬 중인 열에만 작은 삼각형을 붙인다.
+ * 순위·유사도는 같은 순서라 둘 다 유사도순으로 바꾸고, 표시는 "유사도순"이라는 이름에 맞게 유사도 열에만(marked)
  * 삼각형은 글자 오른쪽 여백에 띄워(absolute) 글자가 밀리지 않게 한다: 아래 칸 숫자와 세로 줄이 맞는다.
  * 입력할 때마다 눈에 걸리지 않게 버튼처럼 보이지 않는 모양. 마우스를 올리면 글자가 진해지고 무슨 정렬인지 말풍선으로 알린다
  */
@@ -19,6 +20,7 @@ function SortHead({
   tip,
   value,
   ariaSort,
+  marked = true,
   className,
   control,
   copy,
@@ -27,11 +29,12 @@ function SortHead({
   tip: string;
   value: HistorySort;
   ariaSort: "ascending" | "descending";
+  marked?: boolean;
   className: string;
   control: SortControl;
   copy: boolean;
 }) {
-  const active = control.sort === value;
+  const active = marked && control.sort === value;
   return (
     <TableHead className={`${className} p-0`} aria-sort={active ? ariaSort : undefined}>
       <Tooltip>
@@ -72,11 +75,11 @@ export default function HistoryHeader({ control, copy = false }: { control: Sort
     <TooltipProvider delayDuration={300}>
       <TableHeader>
         <TableRow>
-          {/* 기록순은 최근 시도가 위, 유사도순은 1위가 위 */}
+          {/* 기록순은 최근 시도가 위, 유사도순은 유사도가 높은 것이 위 */}
           <SortHead label="시도" tip="최신순" value="recent" ariaSort="descending" className={`text-center ${NUM_W}`} control={control} copy={copy} />
           <TableHead className="text-center">단어</TableHead>
-          <SortHead label="순위" tip="유사도순" value="rank" ariaSort="ascending" className={`text-center ${STAT_W}`} control={control} copy={copy} />
-          <TableHead className={`text-center px-1 ${STAT_W}`}>유사도</TableHead>
+          <SortHead label="순위" tip="유사도순" value="rank" ariaSort="ascending" marked={false} className={`text-center ${STAT_W}`} control={control} copy={copy} />
+          <SortHead label="유사도" tip="유사도순" value="rank" ariaSort="descending" className={`text-center ${STAT_W}`} control={control} copy={copy} />
         </TableRow>
       </TableHeader>
     </TooltipProvider>
