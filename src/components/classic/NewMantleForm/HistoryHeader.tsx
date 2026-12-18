@@ -2,12 +2,10 @@ import React from "react";
 import { TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import type { HistorySort } from "@/utils/analytics";
+import type { SortControl } from "@/hooks/useHistorySort";
 import { NUM_W, STAT_W } from "./WordTable";
 
-export interface SortControl {
-  sort: HistorySort;
-  onSort: (next: HistorySort) => void;
-}
+export type { SortControl };
 
 /**
  * 정렬을 바꾸는 머리줄 칸. 정렬 중인 열에만 작은 삼각형을 붙인다.

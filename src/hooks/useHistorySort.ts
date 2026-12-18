@@ -4,6 +4,12 @@ import { useEffect, useState } from "react";
 import { setUserProperties } from "@/utils/amplitude";
 import { parseHistorySortSetting, type HistorySort } from "@/utils/analytics";
 
+/** 정렬을 바꾸는 곳(머리줄·리본 메뉴)에 넘기는 지금 정렬과 바꾸기 */
+export interface SortControl {
+  sort: HistorySort;
+  onSort: (next: HistorySort) => void;
+}
+
 export const HISTORY_SORT_STORAGE_KEY = "newmantle-history-sort";
 const USER_PROPERTY = "history_sort";
 

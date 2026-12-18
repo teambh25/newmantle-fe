@@ -9,6 +9,7 @@ import ExcelFeedbackDialog from "@/components/excel/FeedbackDialog";
 import { RankChart } from "./RankChart";
 import { ResultTabs, type SlotView } from "./ResultTabs";
 import { TopBar } from "./TopBar";
+import { HistoryHeader, type SortControl } from "./HistoryHeader";
 import type { useProgressView } from "@/hooks/useProgressView";
 import { REQUEST_ERROR_MESSAGES, useGameScreen } from "@/hooks/useGameScreen";
 import { useShareLink } from "@/hooks/useShareLink";
@@ -25,10 +26,12 @@ const SHEET_FILLER_ROWS = 30;
 interface NewMantleFormProps {
   /** 방금 입력 자리 모양(순위 그래프 / 상단바). 설정 패널에서 고르므로 메인이 갖고 있다 */
   progressView: Pick<ReturnType<typeof useProgressView<"excel">>, "view" | "ready">;
+  /** 기록 표 정렬. 리본 정렬 메뉴와 같이 쓰므로 메인이 갖고 있다 */
+  historySort: SortControl;
 }
 
 // excel 게임 화면. 게임 동작은 classic과 같은 훅(useGameScreen)을 쓰고, 시트 행으로 그린다 (docs/specs/excel-ui)
-export default function NewMantleForm({ progressView: { view: progressView, ready: viewReady } }: NewMantleFormProps) {
+export default function NewMantleForm({ progressView: { view: progressView, ready: viewReady }, historySort }: NewMantleFormProps) {
   const gameDate = useGameDate();
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   // 끝난 뒤 결과 자리에 결과와 그래프 중 무엇을 보일지. 끝나는 순간·다시 들어왔을 때는 결과 (Dec-53)
@@ -44,7 +47,7 @@ export default function NewMantleForm({ progressView: { view: progressView, read
     startRequest,
     requestError,
     clearRequestError,
-  } = useGameScreen(gameDate, "excel", barMode ? "bar" : "card");
+  } = useGameScreen(gameDate, "excel", barMode ? "bar" : "card", historySort.sort);
   const { share } = useShareLink({
     gameDate,
     game: gameLogic,
@@ -189,13 +192,7 @@ export default function NewMantleForm({ progressView: { view: progressView, read
       )}
 
       {/* 표 머리 */}
-      <div className="excel-row bg-[#f3f2f1] text-[#444] font-bold text-sm text-center border-b border-[#d4d4d4]">
-        <div className="sheet-cell-header">{headerRow}</div>
-        <div className="excel-cell justify-center">시도</div>
-        <div className="excel-cell justify-center">단어</div>
-        <div className="excel-cell justify-center">순위</div>
-        <div className="excel-cell justify-center border-r-0">유사도</div>
-      </div>
+      <HistoryHeader rowNumber={headerRow} control={historySort} />
 
       {topBarRow !== null && <TopBar rowNumber={topBarRow} latest={board.latest} selected={selected?.in === "bar"} />}
 

@@ -142,6 +142,16 @@ export const SCREENS = [
     title: "excel 메인 · 순위 골고루",
     storage: ({ today, now }) => ({ ...RETURNING, "newmantle-ui-theme": "excel", [GAME_KEY]: gameData("spread", today, now) }),
   },
+  {
+    id: "excel-recent",
+    title: "excel 메인 · 기록순 정렬",
+    storage: ({ today, now }) => ({
+      ...RETURNING,
+      "newmantle-ui-theme": "excel",
+      "newmantle-history-sort": "recent",
+      [GAME_KEY]: gameData("spread", today, now),
+    }),
+  },
 ];
 
 export const THEMES = ["light", "dark"];
