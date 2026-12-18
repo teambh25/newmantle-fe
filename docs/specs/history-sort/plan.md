@@ -55,7 +55,7 @@
 ### Phase 4 — dev 서버에서 흐름 확인
 - 범위: dev에 merge하고 localhost:3000에서 4. Verification 화면 확인
 - 완료 기준: 화면 확인 표가 통과 또는 배포 후 확인이다
-- 진행상황: [ ] 대기
+- 진행상황: [~] 진행 중 (2026-12-19)
 
 ## 4. Verification
 - 테스트 방식은 CLAUDE.md의 Testing 규칙을 따른다. Phase 1~3은 테스트와 화면 캡처로 확인하고, 흐름은 Phase 4에서 dev 서버로 본다
