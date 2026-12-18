@@ -26,7 +26,8 @@ function SortHead({
   copy,
 }: {
   label: string;
-  tip: string;
+  /** 마우스를 올리면 보이는 말풍선. 순위는 유사도와 같은 정렬이라 말풍선을 유사도에만 둔다 */
+  tip?: string;
   value: HistorySort;
   ariaSort: "ascending" | "descending";
   marked?: boolean;
@@ -35,36 +36,41 @@ function SortHead({
   copy: boolean;
 }) {
   const active = marked && control.sort === value;
+  const button = (
+    <button
+      type="button"
+      // 겹쳐 띄운 사본(스크린 리더에서 숨김)은 Tab으로 닿지 않게
+      tabIndex={copy ? -1 : undefined}
+      onClick={() => control.onSort(value)}
+      // 전역 button 글자 크기(16px) 대신 머리줄 글자 크기를 따른다
+      className="h-full w-full px-1 text-[length:inherit] outline-none hover:text-gray-900 dark:hover:text-zinc-100 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-gray-900 dark:focus-visible:ring-zinc-250"
+    >
+      <span className="relative">
+        {label}
+        {active && (
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 8 6"
+            className="absolute left-full top-1/2 ml-0.5 h-[6px] w-[8px] -translate-y-1/2 fill-current opacity-60"
+          >
+            <path d="M0 0h8L4 6z" />
+          </svg>
+        )}
+      </span>
+    </button>
+  );
   return (
     <TableHead className={`${className} p-0`} aria-sort={active ? ariaSort : undefined}>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <button
-            type="button"
-            // 겹쳐 띄운 사본(스크린 리더에서 숨김)은 Tab으로 닿지 않게
-            tabIndex={copy ? -1 : undefined}
-            onClick={() => control.onSort(value)}
-            // 전역 button 글자 크기(16px) 대신 머리줄 글자 크기를 따른다
-            className="h-full w-full px-1 text-[length:inherit] outline-none hover:text-gray-900 dark:hover:text-zinc-100 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-gray-900 dark:focus-visible:ring-zinc-250"
-          >
-            <span className="relative">
-              {label}
-              {active && (
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 8 6"
-                  className="absolute left-full top-1/2 ml-0.5 h-[6px] w-[8px] -translate-y-1/2 fill-current opacity-60"
-                >
-                  <path d="M0 0h8L4 6z" />
-                </svg>
-              )}
-            </span>
-          </button>
-        </TooltipTrigger>
-        <TooltipContent side="top" className="text-xs font-normal">
-          {tip}
-        </TooltipContent>
-      </Tooltip>
+      {tip ? (
+        <Tooltip>
+          <TooltipTrigger asChild>{button}</TooltipTrigger>
+          <TooltipContent side="top" className="text-xs font-normal">
+            {tip}
+          </TooltipContent>
+        </Tooltip>
+      ) : (
+        button
+      )}
     </TableHead>
   );
 }
@@ -78,7 +84,7 @@ export default function HistoryHeader({ control, copy = false }: { control: Sort
           {/* 기록순은 최근 시도가 위, 유사도순은 유사도가 높은 것이 위 */}
           <SortHead label="시도" tip="최신순" value="recent" ariaSort="descending" className={`text-center ${NUM_W}`} control={control} copy={copy} />
           <TableHead className="text-center">단어</TableHead>
-          <SortHead label="순위" tip="유사도순" value="rank" ariaSort="ascending" marked={false} className={`text-center ${STAT_W}`} control={control} copy={copy} />
+          <SortHead label="순위" value="rank" ariaSort="ascending" marked={false} className={`text-center ${STAT_W}`} control={control} copy={copy} />
           <SortHead label="유사도" tip="유사도순" value="rank" ariaSort="descending" className={`text-center ${STAT_W}`} control={control} copy={copy} />
         </TableRow>
       </TableHeader>
