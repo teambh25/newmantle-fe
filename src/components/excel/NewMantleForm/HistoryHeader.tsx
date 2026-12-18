@@ -6,11 +6,12 @@ import type { SortControl } from "@/hooks/useHistorySort";
 export type { SortControl };
 
 /** 엑셀 자동 필터 단추: 테두리 네모 안 ▾. 정렬된 열에도 화살표 붙은 모양 대신 이 기본 모양을 쓴다 */
-function FilterButtonMark() {
+function FilterButtonMark({ last }: { last: boolean }) {
   return (
     <span
       aria-hidden="true"
-      className="absolute right-0.5 top-1/2 -translate-y-1/2 flex h-[15px] w-[15px] items-center justify-center border border-[#ababab] bg-[#f8f9fa]"
+      // 마지막 열은 오른쪽 칸 선이 없어 끝에 붙이면 시트 가장자리에 닿아 보이므로 조금 안쪽에
+      className={`absolute ${last ? "right-2" : "right-0.5"} top-1/2 -translate-y-1/2 flex h-[15px] w-[15px] items-center justify-center border border-[#ababab] bg-[#f8f9fa]`}
     >
       <svg viewBox="0 0 8 5" className="h-[5px] w-[8px] fill-[#444]">
         <path d="M0 0h8L4 5z" />
@@ -50,7 +51,7 @@ function SortHead({
       className="relative flex h-full w-full items-center justify-center text-[length:inherit] font-[inherit] outline-none hover:bg-[#e1dfdd] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#217346]"
     >
       {label}
-      {marked && active && <FilterButtonMark />}
+      {marked && active && <FilterButtonMark last={last} />}
     </button>
   );
   return (
