@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { gameServer, ANSWER } from "@/test/fakeGameServer";
 import { amplitudeEvents, confettiFired, presets, renderGame } from "@/test/gameHarness";
+import { chronological } from "@/utils/gameRules";
 
 const correctRows = (h: ReturnType<typeof renderGame>) =>
   h.game.submittedWords.filter((w) => w.correct);
@@ -173,6 +174,17 @@ describe("이미 제출한 단어", () => {
     expect(gameServer.count("guess")).toBe(guessesBefore);
     expect(h.game.submittedWords.map((w) => [w.word, w.attempt])).toEqual([["사과", 1], ["바나나", 2]]);
     expect(h.game.attempts).toBe(2);
+  });
+
+  it("힌트를 받은 뒤 그 전에 낸 단어를 다시 냄 → 시간 순에서 힌트는 받은 자리에", async () => {
+    const h = renderGame();
+    await h.submit("사과", 300);
+    await h.hint();
+    await h.submit("바나나", 500);
+    await h.submit("사과");
+
+    const hintWord = hintRows(h)[0].word;
+    expect(chronological(h.game.submittedWords, h.game.shareFlow).map((w) => w.word)).toEqual(["사과", hintWord, "바나나"]);
   });
 });
 

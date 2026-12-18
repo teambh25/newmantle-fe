@@ -329,6 +329,28 @@ describe("기록순 (최근에 낸 것이 위, 처음 낸 순서 기준)", () =>
     expect(historyWords(b)).toEqual(["포도", "바나나", "사과"]);
   });
 
+  it("힌트를 받은 뒤 그 전에 낸 단어를 다시 냄, 기록순 → 힌트는 받은 자리에 있다", () => {
+    // 사과 → 힌트 감 → 바나나 → 사과 다시. 저장은 [사과, 바나나, 감]
+    const words: SubmittedWord[] = [
+      { word: "사과", similarity: 30, rank: 100, attempt: 1, correct: false },
+      { word: "바나나", similarity: 10, rank: 500, attempt: 2, correct: false },
+      { word: "감", similarity: 40, rank: 50, attempt: -1, correct: false },
+    ];
+    const b = recent(words, { repeatedWord: "사과", flow: [100, { hint: 50 }, 500] });
+    expect(historyWords(b)).toEqual(["바나나", "감", "사과"]);
+  });
+
+  it("포기 뒤에 낸 단어, 기록순 → 흐름 기록에 없는 단어는 맨 위", () => {
+    // 사과 → 포기 → 포도. 흐름 기록은 포기 전까지
+    const words: SubmittedWord[] = [
+      { word: "포도", similarity: 5, rank: 800, attempt: 2, correct: false },
+      { word: "정답", similarity: 100, rank: 0, attempt: 1, correct: true },
+      { word: "사과", similarity: 30, rank: 100, attempt: 1, correct: false },
+    ];
+    const b = recent(words, { givenUp: true, flow: [100] });
+    expect(historyWords(b)).toEqual(["포도", "사과"]);
+  });
+
   it("초성을 기록 표에 넣는 excel, 기록순 → 초성은 받은 자리에", () => {
     const b = recent(history([["사과", 100], "consonant", ["바나나", 500]]), { consonantInHistory: true });
     expect(historyWords(b)).toEqual(["바나나", CONSONANT, "사과"]);

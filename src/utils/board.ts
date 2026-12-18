@@ -2,6 +2,7 @@
 // 저장된 기록과 화면 상태만 받아 계산하는 순수 함수 (docs/archive/ui/word-list/plan.md 1·4, input/plan.md 3, progress-card/plan.md 2·3)
 import type { SubmittedWord } from "@/utils/api";
 import type { HistorySort } from "@/utils/analytics";
+import type { ShareFlowEntry } from "@/hooks/useGameState";
 import { chronological, compareByRank, getTopRank } from "@/utils/gameRules";
 import { trackCellBottom, trackCellSize, trackPosition } from "@/utils/rankTrack";
 
@@ -40,6 +41,8 @@ export interface BoardInput {
   consonantInHistory?: boolean;
   /** 기록 표 정렬. 기본은 유사도순 */
   historySort?: HistorySort;
+  /** 공유 흐름 기록. 기록순에서 힌트를 받은 자리를 정한다 */
+  flow?: ShareFlowEntry[] | null;
 }
 
 export interface Board {
@@ -68,6 +71,7 @@ export function buildBoard({
   requestError = null,
   consonantInHistory = false,
   historySort = "rank",
+  flow = null,
 }: BoardInput): Board {
   const gameOver = gameCompleted || givenUp;
   const answerWord = words.find((w) => w.correct)?.word;
@@ -103,7 +107,7 @@ export function buildBoard({
   const inTable = (w: SubmittedWord) => !inHeading(w) && w !== inLatest;
   // 기록순은 걸러내기 전 전체로 시간 순을 정한다. 힌트 자리는 앞선 입력 번호로 정해져서, 정답 등을 먼저 빼면 어긋날 수 있다
   const history =
-    historySort === "recent" ? chronological(words).reverse().filter(inTable) : words.filter(inTable).sort(compareByRank);
+    historySort === "recent" ? chronological(words, flow).reverse().filter(inTable) : words.filter(inTable).sort(compareByRank);
 
   // 포기도 gameCompleted가 true라 포기를 먼저 본다
   const end: GameEnd = givenUp ? "givenUp" : gameCompleted ? "solved" : "playing";

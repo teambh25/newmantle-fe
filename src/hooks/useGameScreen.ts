@@ -110,6 +110,7 @@ export function useGameScreen(
     requestError,
     consonantInHistory: theme === "excel",
     historySort,
+    flow: game.shareFlow,
   });
 
   // 결과 정보: 시도 횟수와 제출 기록에 저장된 정답 정보 (docs/archive/ui/result-box/plan.md 요구사항 6)

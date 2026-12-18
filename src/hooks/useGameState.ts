@@ -47,7 +47,7 @@ export interface GameData {
   initialConsonantHintUsed: boolean;
   // 그날 첫 행동(단어 제출·일반 힌트·초성 힌트 성공) 시각, ms. 새로고침해도 유지된다.
   firstActionAt: number | null;
-  // 공유 스파크라인의 재료. 정답(포기) 전까지 쌓는다. null = 이 필드가 생기기 전에 시작한 게임이라 흐름을 모름
+  // 공유 스파크라인의 재료이자 기록 표 기록순의 순서(gameRules chronological). 정답(포기) 전까지 쌓는다. null = 이 필드가 생기기 전에 시작한 게임이라 흐름을 모름
   shareFlow: ShareFlowEntry[] | null;
 }
 
