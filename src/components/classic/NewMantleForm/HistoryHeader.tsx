@@ -41,7 +41,8 @@ function SortHead({
             // 겹쳐 띄운 사본(스크린 리더에서 숨김)은 Tab으로 닿지 않게
             tabIndex={copy ? -1 : undefined}
             onClick={() => control.onSort(value)}
-            className="h-full w-full px-1 font-[inherit] outline-none hover:text-gray-900 dark:hover:text-zinc-100 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-gray-900 dark:focus-visible:ring-zinc-250"
+            // 전역 button 글자 크기(16px) 대신 머리줄 글자 크기를 따른다
+            className="h-full w-full px-1 text-[length:inherit] outline-none hover:text-gray-900 dark:hover:text-zinc-100 focus-visible:ring-[1.5px] focus-visible:ring-inset focus-visible:ring-gray-900 dark:focus-visible:ring-zinc-250"
           >
             <span className="relative">
               {label}
