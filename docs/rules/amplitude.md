@@ -81,6 +81,8 @@ identify로 보낸다. 월 이벤트 한도에 들어가지 않는다. Amplitude
 | `excel_progress_view_chosen` | true / false | 같음 |
 | `classic_history_table` | `expanded` / `collapsed` | 페이지를 열 때, classic 기록 표를 접거나 펼칠 때 (docs/specs/history-table-state Dec-3) |
 | `classic_history_table_chosen` | true / false | 같음 |
+| `history_sort` | `rank` / `recent` | 페이지를 열 때, 기록 표 정렬을 바꿀 때. 두 테마가 같은 값 (docs/specs/history-sort) |
+| `history_sort_chosen` | true / false | 같음 |
 | `logged_in` | true / false | 페이지를 열 때, 로그인·로그아웃할 때 |
 | `guest_id` | 서버가 게스트를 식별하는 UUID (`newmantle_guest_id`) | 페이지를 열 때 있으면, 처음 만들어질 때(첫 게임 요청 또는 피드백 전송). 만드는 곳(`ensureGuestId`)에서 보낸다 |
 

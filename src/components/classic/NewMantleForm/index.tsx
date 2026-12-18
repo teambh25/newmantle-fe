@@ -13,6 +13,7 @@ import FeedbackDialog from "@/components/classic/FeedbackDialog";
 import { REQUEST_ERROR_MESSAGES, useGameScreen } from "@/hooks/useGameScreen";
 import { useShareLink } from "@/hooks/useShareLink";
 import { useHistoryTableState } from "@/hooks/useHistoryTableState";
+import { useHistorySort } from "@/hooks/useHistorySort";
 import { logEvent } from "@/utils/amplitude";
 import { useGameDate } from "@/hooks/useGameDate";
 import { formatGameDate } from "@/utils/date";
@@ -43,6 +44,8 @@ export default function NewMantleForm({
   const [displayDate, setDisplayDate] = useState("");
   // 기록 표는 처음에 펼쳐 두고, 펼치거나 접은 상태는 다음에 열 때도 이어진다
   const { collapsed: historyCollapsed, setCollapsed: setHistoryCollapsed } = useHistoryTableState();
+  const { sort: historySort, setSort: setHistorySort } = useHistorySort();
+  const sortControl = { sort: historySort, onSort: setHistorySort };
   const [resultOpen, setResultOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   // 정답·포기 순간부터 결과창을 닫을 때까지 입력창 잠금 (요구사항 1)
@@ -63,7 +66,7 @@ export default function NewMantleForm({
     startRequest,
     requestError,
     clearRequestError,
-  } = useGameScreen(gameDate, "classic", view);
+  } = useGameScreen(gameDate, "classic", view, historySort);
   const { share } = useShareLink({
     gameDate,
     game: gameLogic,
@@ -197,12 +200,13 @@ export default function NewMantleForm({
             />
           )}
           {/* 상단바: 요청 실패도 board.latest로 온다 (Dec-8). 모바일에서는 붙은 입력창 밑에 같이 붙는다 */}
-          {viewReady && view === "bar" && <StickyTopBar latest={board.latest} top={stuckBottom} />}
+          {viewReady && view === "bar" && <StickyTopBar latest={board.latest} top={stuckBottom} sortControl={sortControl} />}
           {/* 카드 모드: 표 머리줄이 붙은 입력창 밑에 닿으면 상단바를 그 자리에 겹쳐 띄운다(모바일) */}
-          {viewReady && view === "card" && board.history.length > 0 && <StuckTopBar latest={board.latest} top={stuckBottom} />}
+          {viewReady && view === "card" && board.history.length > 0 && <StuckTopBar latest={board.latest} top={stuckBottom} sortControl={sortControl} />}
           {viewReady && (
             <WordTable
               history={board.history}
+              sortControl={sortControl}
               showAll={!historyCollapsed}
               underTopBar={view === "bar"}
             />

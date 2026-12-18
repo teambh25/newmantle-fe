@@ -152,3 +152,54 @@ describe("힌트 단어 표시", () => {
     expect(within(rowOf("단어2")).queryByRole("img", { name: /힌트/ })).not.toBeInTheDocument();
   });
 });
+
+describe("기록 표 정렬", () => {
+  // 낸 순서(1→2→3)와 순위순(2→3→1)이 다르다
+  const threeWords = () => [word(3, { rank: 200 }), word(2, { rank: 100 }), word(1, { rank: 300 })];
+  const tableWords = () => tableRows().map((r) => within(r).getAllByRole("cell")[1].textContent);
+  const header = (name: "시도" | "순위") => screen.getByRole("columnheader", { name });
+  const sortButton = (name: "시도" | "순위") => within(header(name)).getByRole("button");
+
+  it("시도 머리줄을 누르면 기록순이고 시도 열이 정렬 중으로 알려진다. 새로고침해도 기록순", async () => {
+    storeWords(threeWords());
+    const { unmount } = render(<ClassicGameScreen />);
+    await waitFor(() => expect(screen.getByRole("textbox")).toBeEnabled());
+    expect(tableWords()).toEqual(["단어2", "단어3", "단어1"]);
+
+    await userEvent.setup({ pointerEventsCheck: 0 }).click(sortButton("시도"));
+    expect(tableWords()).toEqual(["단어3", "단어2", "단어1"]);
+    expect(header("시도")).toHaveAttribute("aria-sort");
+    expect(header("순위")).not.toHaveAttribute("aria-sort");
+    unmount();
+
+    await renderForm();
+    expect(tableWords()).toEqual(["단어3", "단어2", "단어1"]);
+  });
+
+  it("기록순에서 순위 머리줄을 누르면 유사도순", async () => {
+    storeWords(threeWords());
+    localStorage.setItem("newmantle-history-sort", "recent");
+    await renderForm();
+    await userEvent.setup({ pointerEventsCheck: 0 }).click(sortButton("순위"));
+    expect(tableWords()).toEqual(["단어2", "단어3", "단어1"]);
+    expect(header("순위")).toHaveAttribute("aria-sort");
+  });
+
+  it("기록순에서 시도 머리줄을 다시 누르면 그대로 기록순이고 사용자 속성을 다시 보내지 않는다", async () => {
+    storeWords(threeWords());
+    localStorage.setItem("newmantle-history-sort", "recent");
+    await renderForm();
+    const sent = userProperties().length;
+    await userEvent.setup({ pointerEventsCheck: 0 }).click(sortButton("시도"));
+    expect(tableWords()).toEqual(["단어3", "단어2", "단어1"]);
+    expect(userProperties()).toHaveLength(sent);
+  });
+
+  it("정렬을 바꾸면 고른 정렬, 직접 바꾼 적 있음을 사용자 속성으로 보낸다", async () => {
+    storeWords(threeWords());
+    await renderForm();
+    expect(userProperties()).toContainEqual({ history_sort: "rank", history_sort_chosen: false });
+    await userEvent.setup({ pointerEventsCheck: 0 }).click(sortButton("시도"));
+    expect(userProperties().at(-1)).toEqual({ history_sort: "recent", history_sort_chosen: true });
+  });
+});

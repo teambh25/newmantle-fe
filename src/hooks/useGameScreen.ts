@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { useToast } from "@/components/ui/use-toast";
 import { useGameState, type GameRequestKind } from "@/hooks/useGameState";
 import { buildBoard, type SubmitNotice } from "@/utils/board";
+import type { HistorySort } from "@/utils/analytics";
 
 /** 요청 실패 안내. 짧게, 어떤 기능이 실패했는지만 (docs/archive/ui/progress-card/plan.md 3) */
 export const REQUEST_ERROR_MESSAGES: Record<GameRequestKind | "submit", string> = {
@@ -20,7 +21,12 @@ const SERVER_TROUBLE_FAILURES = 2;
 const PENDING_DELAY_MS = 600;
 
 /** view: classic 방금 입력 자리 모양 (docs/specs/progress-view-toggle Dec-7). excel은 카드 계산 그대로 */
-export function useGameScreen(gameDate: string, theme: "classic" | "excel", view: "card" | "bar" = "card") {
+export function useGameScreen(
+  gameDate: string,
+  theme: "classic" | "excel",
+  view: "card" | "bar" = "card",
+  historySort: HistorySort = "rank",
+) {
   const { toast } = useToast();
   // 힌트·초성 힌트·포기 실패 안내. 토스트 대신 화면 안에 띄운다 (docs/archive/ui/input/plan.md 3)
   const [requestError, setRequestError] = useState<string | null>(null);
@@ -103,6 +109,7 @@ export function useGameScreen(gameDate: string, theme: "classic" | "excel", view
     view,
     requestError,
     consonantInHistory: theme === "excel",
+    historySort,
   });
 
   // 결과 정보: 시도 횟수와 제출 기록에 저장된 정답 정보 (docs/archive/ui/result-box/plan.md 요구사항 6)
