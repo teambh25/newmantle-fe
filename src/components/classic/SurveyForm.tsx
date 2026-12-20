@@ -6,32 +6,41 @@ import { DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/di
 import { FeedbackEntry, useFeedback } from "@/hooks/useFeedback";
 
 // 피드백 창 내용 (docs/archive/ui/feedback/plan.md). 투표 없이 바로 입력, KST 날짜당 1회.
-// 보낸 뒤에는 감사 문장이 제목이 된다
+// 보낸 뒤에도 제목은 그대로 두고, 안내 문장과 입력칸 자리만 가운데 정렬 감사 문구로 바뀐다
 const SurveyForm: React.FC<{ entry: FeedbackEntry }> = ({ entry }) => {
   const { text, setText, sent, canSend, submit, maxLength } = useFeedback({
     entry,
   });
 
+  const header = (
+    <DialogHeader>
+      <DialogTitle className="flex items-center gap-2">
+        <MessageSquare className="text-brand" size={20} aria-hidden="true" />
+        피드백
+      </DialogTitle>
+      {!sent && (
+        <DialogDescription>
+          불편한 점, 바라는 점 무엇이든 적어주세요. 보내주신 의견은 게임을 개선하는 데 큰 도움이 돼요.
+        </DialogDescription>
+      )}
+    </DialogHeader>
+  );
+
   if (sent) {
     return (
-      <DialogHeader role="status">
-        <DialogTitle>의견 보내주셔서 고마워요!</DialogTitle>
-        <DialogDescription>더 나은 게임을 만드는 데 활용할게요.</DialogDescription>
-      </DialogHeader>
+      <div className="grid gap-4">
+        {header}
+        <div role="status" className="py-6 text-center">
+          <p className="font-semibold text-gray-800 dark:text-foreground">의견 보내주셔서 고마워요!</p>
+          <DialogDescription className="mt-1">더 나은 게임을 만드는 데 활용할게요.</DialogDescription>
+        </div>
+      </div>
     );
   }
 
   return (
     <div className="grid gap-4">
-      <DialogHeader>
-        <DialogTitle className="flex items-center gap-2">
-          <MessageSquare className="text-brand" size={20} aria-hidden="true" />
-          피드백
-        </DialogTitle>
-        <DialogDescription>
-          불편한 점, 바라는 점 무엇이든 적어주세요. 보내주신 의견은 게임을 개선하는 데 큰 도움이 돼요.
-        </DialogDescription>
-      </DialogHeader>
+      {header}
       <div>
         {/* 게임 입력창과 같은 테두리·포커스. 다크 창은 이미 카드색이라 입력칸 바탕은 한 단계 어둡게 둬야 면으로 보인다 */}
         <textarea

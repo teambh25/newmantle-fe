@@ -101,6 +101,26 @@ export const SCREENS = [
   },
   { id: "main-settings", title: "설정 패널 (게스트)", storage: () => RETURNING, action: clickButton("설정") },
   {
+    id: "main-feedback",
+    title: "피드백 창",
+    storage: () => RETURNING,
+    action: async (page) => {
+      await clickButton("설정")(page);
+      await page.getByText("피드백 남기기").click();
+      await waitDialog(page);
+    },
+  },
+  {
+    id: "main-feedback-sent",
+    title: "피드백 창 (보낸 뒤)",
+    storage: ({ today }) => ({ ...RETURNING, newmantle_feedback_sent_date: today }),
+    action: async (page) => {
+      await clickButton("설정")(page);
+      await page.getByText("피드백 남기기").click();
+      await waitDialog(page);
+    },
+  },
+  {
     id: "main-toast",
     title: "제출 실패 토스트 (2번 연속)",
     storage: () => RETURNING,
