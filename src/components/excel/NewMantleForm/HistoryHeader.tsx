@@ -59,7 +59,7 @@ function SortHead({
       {tip ? (
         <Tooltip>
           <TooltipTrigger asChild>{button}</TooltipTrigger>
-          <TooltipContent side="top" className="text-xs font-normal">
+          <TooltipContent variant="excel" side="top" className="text-xs font-normal">
             {tip}
           </TooltipContent>
         </Tooltip>
