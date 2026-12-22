@@ -4,7 +4,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { formatGameDate, getKSTDateString } from "@/utils/date";
 import { ClassicGameScreen } from "@/test/formHarness";
-import { amplitudeEvents, userProperties } from "@/test/gameHarness";
+import { userProperties } from "@/test/gameHarness";
 import type { SubmittedWord } from "@/utils/api";
 
 function word(i: number, extra: Partial<SubmittedWord> = {}): SubmittedWord {
@@ -106,23 +106,6 @@ describe("기록 표 접힘 사용자 속성", () => {
     await renderForm();
     await userEvent.setup({ pointerEventsCheck: 0 }).click(screen.getByRole("button", { name: "접기" }));
     expect(userProperties().at(-1)).toEqual({ classic_history_table: "collapsed", classic_history_table_chosen: true });
-  });
-});
-
-// 배포 후 일주일만 보내는 이벤트. 이벤트 코드를 지울 때 이 describe도 지운다
-describe("기록 표 토글 이벤트", () => {
-  it("낸 단어 8개 + 힌트 단어 1개에서 접기 → 접힘·입력 수 8·표 줄 수 9 이벤트, 다시 더보기 → 펼침 이벤트 하나 더", async () => {
-    storeWords([word(8), { word: "힌트단어", similarity: 40, rank: 50, attempt: -1, correct: false }, ...nWords(7)]);
-    await renderForm();
-    const user = userEvent.setup({ pointerEventsCheck: 0 });
-
-    await user.click(screen.getByRole("button", { name: "접기" }));
-    expect(amplitudeEvents("History Table Toggled")).toEqual([
-      { quiz_date: getKSTDateString(), state: "collapsed", attempts: 8, history_rows: 9 },
-    ]);
-
-    await user.click(screen.getByRole("button", { name: "더보기" }));
-    expect(amplitudeEvents("History Table Toggled").map((e) => e.state)).toEqual(["collapsed", "expanded"]);
   });
 });
 
