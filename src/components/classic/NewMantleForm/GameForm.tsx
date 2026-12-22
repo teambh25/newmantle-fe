@@ -61,7 +61,6 @@ export const GameForm: React.FC<GameFormProps> = ({
     errorMessage,
     errorTone,
     inputRef,
-    dummyInputRef,
     handleInputChange,
     handleInputKeyDown,
     handleSubmit,
@@ -148,14 +147,6 @@ export const GameForm: React.FC<GameFormProps> = ({
         </span>
       </h2>
       {statusBar}
-      <input
-        type="text"
-        ref={dummyInputRef}
-        style={{ position: "absolute", width: 0, height: 0, opacity: 0 }}
-        aria-hidden="true"
-        // 코드로만 커서를 옮긴다. Tab으로 오면 커서가 사라진 것처럼 보인다
-        tabIndex={-1}
-      />
       {/* 제출은 엔터(모바일은 키보드 "보내기"). 입력창 안 오른쪽에 힌트·포기 버튼. 가운데 정렬.
           위 제목과 아래 진행 상황 카드 사이에서 폭이 차츰 넓어지게: 모바일 300px, PC 360px */}
       <div ref={inputRowRef} className="relative mx-auto flex max-w-[300px] items-center sm:max-w-[360px]">
@@ -170,7 +161,7 @@ export const GameForm: React.FC<GameFormProps> = ({
           // 처음엔 제출 방법, 한 번 낸 뒤엔 다음이 몇 번째인지. 힌트·다시 내기에도 늘 보이고 연한 회색이라 덜 띈다
           placeholder={attempts > 0 ? `${attempts + 1}번째 단어` : "단어 입력 후 엔터"}
           className={`w-full pr-[128px] sm:pr-[152px] dark:bg-card ${inputStyle}`}
-          disabled={isLoading || inputLocked}
+          disabled={inputLocked}
           ref={inputRef}
           id={GAME_INPUT_ID}
           onKeyDown={(e) => {
@@ -192,7 +183,7 @@ export const GameForm: React.FC<GameFormProps> = ({
           {hintButton}
           {giveUpButton}
         </div>
-        {/* 화면에 안 보이는 제출 버튼: 폼에 글자 입력칸이 둘(위 숨은 입력칸 포함)이라, 제출 버튼이 없으면 엔터로 제출되지 않는다 */}
+        {/* 화면에 안 보이는 제출 버튼: 엔터 제출을 받고, 응답을 기다리는 동안은 막아 다시 내지 않는다 */}
         <button type="submit" className="hidden" tabIndex={-1} disabled={isLoading || inputLocked} aria-label="제출" />
         {/* 첫 입력 유도 말풍선: 누르면 입력창으로 포커스, 첫 단어를 제출하면 닫힘 (docs/archive/ui/input/plan.md 2) */}
         {showInputTooltip && (

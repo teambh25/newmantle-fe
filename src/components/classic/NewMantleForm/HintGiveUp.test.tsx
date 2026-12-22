@@ -243,21 +243,6 @@ describe("공통 / 예외", () => {
     expect(gameServer.count("give-up")).toBe(1);
   });
 
-  it("단어 제출 응답 전 → 입력창·제출 버튼 비활성 (기존 동작 유지)", async () => {
-    const { user } = await setup();
-    const held = gameServer.holdNext("guess");
-
-    await user.type(input(), "기다리는말");
-    await user.click(submitButton());
-    await waitFor(() => expect(input()).toBeDisabled());
-    expect(submitButton()).toBeDisabled();
-
-    await held.release();
-    await waitFor(() => expect(input()).toBeEnabled());
-    expect(submitButton()).toBeEnabled();
-    expect(gameServer.count("guess")).toBe(1);
-  });
-
   it("포기 버튼 → 창 닫기 → 새로고침 → 포기 버튼 → 확인 창이 뜸 (바로 지급되지 않음)", async () => {
     const first = await setup();
     await openGiveUpDialog(first.user);

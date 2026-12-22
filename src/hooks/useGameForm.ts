@@ -20,7 +20,6 @@ export function useGameForm(
   const [errorTone, setErrorTone] = useState<GameFormErrorTone>("warning");
 
   const inputRef = useRef<HTMLInputElement>(null);
-  const dummyInputRef = useRef<HTMLInputElement>(null);
   const focusTimeoutRef = useRef<number | null>(null);
   const isInitialMount = useRef(true);
 
@@ -32,7 +31,7 @@ export function useGameForm(
       // 그 사이 사용자가 다른 입력칸(예: 결과 아래 피드백 칸)으로 옮겨 갔으면 뺏지 않는다
       const active = document.activeElement;
       const movedAway =
-        active !== null && active !== document.body && active !== dummyInputRef.current && active !== inputRef.current;
+        active !== null && active !== document.body && active !== inputRef.current;
       if (inputRef.current && !movedAway) {
         inputRef.current.focus({ preventScroll: true });
       }
@@ -57,15 +56,13 @@ export function useGameForm(
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const trimmedWord = inputWord.trim();
+    const submitted = inputWord;
+    const trimmedWord = submitted.trim();
+    // 응답을 기다리는 중에는 입력칸을 막지 않고(막으면 iOS 키보드가 내려가고, 커서를 옮기면 iOS가 화면을 민다) 다시 내기만 막는다
     if (!trimmedWord || isLoading) return;
 
-    // iOS 키보드 안 내려가게 하는 트릭 (핵심: API 호출(await) 전에 동기적으로 실행되어야 함)
-    // 원래 input이 disabled 되기 전에 dummy로 포커스를 옮겨서 키보드 상태를 유지
-    if (dummyInputRef.current) {
-      dummyInputRef.current.focus();
-    }
-
+    // 바로 비워, 기다리는 동안 다음 단어를 새로 칠 수 있게 한다
+    setInputWord("");
     setIsLoading(true);
     setIsError(false);
     setErrorMessage(null);
@@ -83,17 +80,9 @@ export function useGameForm(
       }
     }
 
-    if (!keepInput) setInputWord("");
+    // 실패한 단어는 되돌리되, 기다리는 동안 친 다음 단어가 있으면 그것을 둔다
+    if (keepInput) setInputWord((current) => current || submitted);
     setIsLoading(false);
-
-    // 결과를 받은 후(isLoading false) 다시 input으로 포커스
-    if (dummyInputRef.current && inputRef.current) {
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          setFocusWithDebounce();
-        });
-      });
-    }
   };
 
   /** 다른 안내(힌트 실패 등)가 대신 뜰 때도 오류를 푼다 */
@@ -127,7 +116,6 @@ export function useGameForm(
     errorMessage,
     errorTone,
     inputRef,
-    dummyInputRef,
     handleInputChange,
     handleInputKeyDown,
     handleSubmit,
