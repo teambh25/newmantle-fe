@@ -5,6 +5,7 @@ import WordTable, { VISIBLE_HISTORY_COUNT } from "./WordTable";
 import ProgressCard from "./ProgressCard";
 import StickyTopBar, { StuckTopBar } from "./StickyTopBar";
 import { useVisualViewportTop } from "@/hooks/useVisualViewportTop";
+import { useScrolledPast } from "@/hooks/useScrolledPast";
 import type { useProgressView } from "@/hooks/useProgressView";
 import { GameForm } from "./GameForm";
 import { focusGameInput } from "@/utils/gameFocus";
@@ -53,8 +54,12 @@ export default function NewMantleForm({
   const { view, ready: viewReady } = progressView;
   // 모바일에서 붙은 입력창 띠의 아래 끝. 상단바를 그 밑에 붙인다
   const [stripBottom, setStripBottom] = useState(0);
-  // 키보드가 열려 보이는 영역이 내려와 있으면 그만큼 더 내려 붙인다
-  const viewportTop = useVisualViewportTop();
+  // 키보드가 열려 보이는 영역이 내려와 있으면 그만큼 더 내려 붙인다. 단, 폼 위끝을 지나 내려왔을 때만:
+  // iOS는 제출할 때(포커스 이동·표 줄 추가) 보이는 영역 위치를 잠깐 흔드는데, 내리지 않은 상태에서 그 값을 더하면 폼이 붙은 모양으로 튀었다 돌아온다
+  const formTopRef = useRef<HTMLDivElement>(null);
+  const scrolledPastForm = useScrolledPast(formTopRef);
+  const rawViewportTop = useVisualViewportTop();
+  const viewportTop = scrolledPastForm ? rawViewportTop : 0;
   const stuckBottom = stripBottom + viewportTop;
   // 게임 상태·게임판·임시 줄·결과 정보·실패 안내는 excel과 같이 쓰는 훅에서. classic만의 것은 결과창 모달 흐름
   const {
@@ -125,6 +130,8 @@ export default function NewMantleForm({
         <FeedbackDialog open={feedbackOpen} onOpenChange={handleFeedbackOpenChange} entry="result" />
         <SessionStallDialog />
 
+        {/* 폼이 원래 놓인 자리 표시 (폼 자체는 붙어서 움직이므로 따로 둔다) */}
+        <div ref={formTopRef} aria-hidden="true" className="h-0 w-full" />
         <GameForm
           submitAction={async (word) => {
             const res = await submit(word);
