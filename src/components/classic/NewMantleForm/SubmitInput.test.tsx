@@ -31,38 +31,6 @@ describe("엔터 제출", () => {
     await waitFor(() => expect(gameServer.count("guess")).toBe(1));
   });
 
-  it("단어를 제출해 응답을 기다리는 중 → 커서는 입력창에 그대로다", async () => {
-    const { user } = await setup();
-    const held = gameServer.holdNext("guess");
-    await user.type(input(), "사과{Enter}");
-    await waitFor(() => expect(gameServer.count("guess")).toBe(1));
-    expect(input()).toHaveFocus();
-    await held.release();
-  });
-
-  it("응답을 기다리는 중 다음 단어를 치고 엔터 → 요청은 더 나가지 않고, 응답 뒤에도 친 글자가 남는다", async () => {
-    const { user } = await setup();
-    const held = gameServer.holdNext("guess");
-    await user.type(input(), "사과{Enter}");
-    await waitFor(() => expect(gameServer.count("guess")).toBe(1));
-    await user.type(input(), "바나나{Enter}");
-    await held.release();
-    await waitFor(() => expect(latestItems()[0]?.textContent).toContain("사과"));
-    expect(input()).toHaveValue("바나나");
-    expect(gameServer.count("guess")).toBe(1);
-  });
-
-  it("응답을 기다리는 중 다음 단어를 침 → 제출이 서버 오류로 실패해도 친 글자가 남는다", async () => {
-    const { user } = await setup();
-    const held = gameServer.holdNext("guess");
-    await user.type(input(), "사과{Enter}");
-    await waitFor(() => expect(gameServer.count("guess")).toBe(1));
-    await user.type(input(), "바나나");
-    await held.fail();
-    await screen.findByRole("alert");
-    expect(input()).toHaveValue("바나나");
-  });
-
 });
 
 // 없는 단어 안내
@@ -120,7 +88,7 @@ describe("없는 단어", () => {
     const held = gameServer.holdNext("guess");
     await user.type(input(), "없는말둘");
     await user.click(submitButton());
-    await waitFor(() => expect(gameServer.count("guess")).toBe(4));
+    await waitFor(() => expect(input()).toBeDisabled());
     expect(latestItems()[0].textContent).toContain("없는말");
     expect(rowsOf(historyTable()).map((r) => r.textContent)).toEqual([
       expect.stringContaining("사과"),
@@ -198,7 +166,7 @@ describe("요청 실패는 카드 배너 알림", () => {
   }
   /** 알림은 카드(배너) 안에만 있고 입력창 아래 등 카드 밖에는 없음 (progress-card/plan.md 3) */
   async function alertInCardOnly() {
-    await screen.findByRole("alert");
+    await waitFor(() => expect(within(latestCard()!).getByRole("alert")).toBeInTheDocument());
     expect(screen.getAllByRole("alert").every((el) => latestCard()!.contains(el))).toBe(true);
   }
   /** 토스트(status). 카드 말풍선도 status라 카드 밖만 센다 */

@@ -29,6 +29,7 @@ export const GameForm: React.FC<GameFormProps> = ({
     isError,
     errorMessage,
     inputRef,
+    dummyInputRef,
     handleInputChange,
     handleInputKeyDown,
     handleSubmit,
@@ -78,6 +79,7 @@ export const GameForm: React.FC<GameFormProps> = ({
           onKeyDown={handleInputKeyDown}
           placeholder={errorMessage || "단어 입력"}
           className="w-full h-full px-4 outline-none text-base bg-transparent font-sans text-black"
+          disabled={isLoading}
           ref={inputRef}
           // 힌트·포기 뒤 커서를 돌려받는 자리
           id={GAME_INPUT_ID}
@@ -102,6 +104,14 @@ export const GameForm: React.FC<GameFormProps> = ({
         </button>
       </div>
 
+      <input
+        type="text"
+        ref={dummyInputRef}
+        style={{ position: "absolute", width: 0, height: 0, opacity: 0 }}
+        aria-hidden="true"
+        // 코드로만 커서를 옮긴다. Tab으로 오면 커서가 사라진 것처럼 보인다
+        tabIndex={-1}
+      />
     </form>
   );
 };
