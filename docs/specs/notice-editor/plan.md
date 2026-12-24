@@ -71,7 +71,7 @@
 ### Phase 6 — 첫 배포와 정리
 - 범위: 이 작업을 main에 내보낸 뒤 실제 공지 하나를 편집 페이지로 배포, skill·`docs/rules/notices.md` 정리 (Dec-6, Dec-12)
 - 완료 기준: 실제 공지가 편집 페이지 배포로 사이트에 반영되고, 모든 검사가 통과했으며, dev에 합쳐졌다
-- 진행상황: [~] 진행 중 (2026-12-17, skill·`docs/rules/notices.md` 정리 완료, 이 작업 main 반영(PR #50)·dev 합치기 완료. 첫 배포 대기)
+- 진행상황: [x] 완료 (2026-12-17, 첫 공지 "12월 17일 퀴즈 유사도 오류 안내 및 사과"를 편집 페이지로 배포(PR #52), 사이트 반영 확인)
 
 ## 4. Verification
 - 테스트 방식은 CLAUDE.md의 Testing 규칙을 따른다
@@ -115,7 +115,7 @@
 | 운영 빌드(`npm run build`) 결과에 `/dev/notices`와 배포 API 경로가 없다 | 통과(2026-12-17) |
 | 다른 기기(같은 네트워크)에서 배포 API를 부르면 거절된다 | 통과(2026-12-17, 내부 IP 접속·다른 Origin 모두 403) |
 | 연습 실행: 일부러 다른 파일을 바꾸면 커밋 전 검사에서 멈추고 worktree가 정리된다 | 통과(2026-12-17) |
-| 첫 배포: PR이 squash merge되고, Production 배포 성공 뒤 사이트 `/notices`에 공지가 보이며, dev에 합쳐진다 | 대기 |
+| 첫 배포: PR이 squash merge되고, Production 배포 성공 뒤 사이트 `/notices`에 공지가 보이며, dev에 합쳐진다 | 완료 (2026-12-17, PR #52) |
 
 ## 5. Prerequisites
 - `gh` 로그인, main에 PR을 만들고 merge할 권한

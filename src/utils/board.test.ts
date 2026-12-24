@@ -19,7 +19,7 @@ function history(steps: Step[]): SubmittedWord[] {
   return words.reverse();
 }
 
-/** 다시 낸 단어: 저장 순서에서 맨 앞으로 옮겨진다 (useGameState) */
+/** 예전 방식으로 다시 낸 단어: 저장 순서에서 맨 앞으로 옮겨졌다. 그렇게 저장된 게임용이라, 배포 이틀 뒤(그 게임을 더 열 수 없음) 이 도우미를 쓰는 테스트는 지워도 된다 */
 function resubmit(words: SubmittedWord[], word: string): SubmittedWord[] {
   const i = words.findIndex((w) => w.word === word);
   return [words[i], ...words.slice(0, i), ...words.slice(i + 1)];
@@ -34,7 +34,7 @@ function board(words: SubmittedWord[], extra: Partial<BoardInput> = {}) {
     attempts: words.filter((w) => w.attempt > 0).length,
     notice: null,
     pendingWord: null,
-    repeatedWord: null,
+    latest: null,
     ...extra,
   });
 }
@@ -78,7 +78,7 @@ describe("방금 입력 칸과 기록 표", () => {
   });
 
   it("100위 단어를 다시 내도 기록에 100위·500위 그대로", () => {
-    const b = board(resubmit(TWO, "사과"), { repeatedWord: "사과" });
+    const b = board(TWO, { latest: { word: "사과", repeat: true } });
     expect(historyWords(b)).toEqual(["사과", "바나나"]);
   });
 
@@ -132,28 +132,16 @@ describe("없는 단어 임시 줄", () => {
 });
 
 describe("이미 제출한 단어", () => {
-  it("이미 낸 단어를 다시 → 방금 입력이 그 단어이고 반복 표시", () => {
-    const b = board(resubmit(TWO, "사과"), { repeatedWord: "사과" });
+  it("저장된 방금 입력 단어가 저장 맨 앞이 아니고 다시 낸 것 → 방금 입력이 그 단어이고 반복 표시", () => {
+    const b = board(TWO, { latest: { word: "사과", repeat: true } });
     expect(b.latest).toMatchObject({ kind: "word", isRepeat: true });
     expect(latestWord(b)).toBe("사과");
   });
 
-  it("반복 뒤 새 단어 → 반복 표시 없음", () => {
-    const words = history([["바나나", 500], ["사과", 10], ["포도", 300]]);
-    expect(board(words, { repeatedWord: "사과" }).latest).toMatchObject({ kind: "word", isRepeat: false });
-  });
-
-  it("다시 낸 뒤 초성 → 방금 입력은 초성 (반복 표시 없음)", () => {
-    const words = [history(["consonant"])[0], ...resubmit(history([["사과", 100], ["바나나", 500], ["포도", 300]]), "바나나")];
-    expect(board(words, { repeatedWord: "바나나" }).latest).toMatchObject({ kind: "notice", tone: "consonant" });
-  });
-
-  it("다시 낸 뒤 힌트 → 방금 입력은 힌트 단어, 반복 표시 없음", () => {
-    const hint: SubmittedWord = { word: "힌트", similarity: 50, rank: 75, attempt: -1, correct: false };
-    const words = [hint, ...resubmit(history([["사과", 100], ["바나나", 500], ["포도", 300]]), "바나나")];
-    const b = board(words, { repeatedWord: "바나나" });
-    expect(latestWord(b)).toBe("힌트");
+  it("저장된 방금 입력 단어가 목록에 없음 → 방금 입력은 맨 앞 항목", () => {
+    const b = board(TWO, { latest: { word: "없음", repeat: true } });
     expect(b.latest).toMatchObject({ kind: "word", isRepeat: false });
+    expect(latestWord(b)).toBe("바나나");
   });
 });
 
@@ -267,7 +255,7 @@ describe("모드별 방금 입력과 기록 표 (상단바는 방금 단어를 �
   });
 
   it("상단바, 100위·500위 뒤 100위 단어를 다시 냄 → 방금 입력은 100위(반복), 기록은 500위만", () => {
-    const b = bar(resubmit(TWO, "사과"), { repeatedWord: "사과" });
+    const b = bar(TWO, { latest: { word: "사과", repeat: true } });
     expect(b.latest).toMatchObject({ kind: "word", isRepeat: true });
     expect(latestWord(b)).toBe("사과");
     expect(historyWords(b)).toEqual(["바나나"]);
@@ -313,5 +301,52 @@ describe("excel 초성 행 (초성 포함: 모드와 상관없이 초성을 기�
     const b = excel(history([["사과", 100], "consonant", "answer"]));
     expect(historyWords(b)[0]).toBe(CONSONANT);
     expect(historyWords(b)).not.toContain(ANSWER);
+  });
+});
+
+describe("기록순 (최근에 낸 것이 위, 처음 낸 순서 기준)", () => {
+  const recent = (words: SubmittedWord[], extra: Partial<BoardInput> = {}) => board(words, { historySort: "recent", ...extra });
+
+  it("낸 단어와 힌트 단어가 섞인 기록, 기록순 → 최근에 낸 것부터, 힌트 단어는 받은 자리에", () => {
+    const b = recent(history([["사과", 100], { hint: ["감", 50] }, ["바나나", 500], ["포도", 300]]));
+    expect(historyWords(b)).toEqual(["포도", "바나나", "감", "사과"]);
+  });
+
+  it("이미 낸 단어를 다시 냄, 기록순 → 그 단어는 처음 낸 자리에 있다", () => {
+    const b = recent(resubmit(history([["사과", 100], ["바나나", 500], ["포도", 300]]), "사과"), { latest: { word: "사과", repeat: true } });
+    expect(historyWords(b)).toEqual(["포도", "바나나", "사과"]);
+  });
+
+  it("힌트를 받은 뒤 그 전에 낸 단어를 다시 냄, 기록순 → 힌트는 받은 자리에 있다", () => {
+    // 사과 → 힌트 감 → 바나나 → 사과 다시. 저장은 [사과, 바나나, 감]
+    const words: SubmittedWord[] = [
+      { word: "사과", similarity: 30, rank: 100, attempt: 1, correct: false },
+      { word: "바나나", similarity: 10, rank: 500, attempt: 2, correct: false },
+      { word: "감", similarity: 40, rank: 50, attempt: -1, correct: false },
+    ];
+    const b = recent(words, { latest: { word: "사과", repeat: true }, flow: [100, { hint: 50 }, 500] });
+    expect(historyWords(b)).toEqual(["바나나", "감", "사과"]);
+  });
+
+  it("포기 뒤에 낸 단어, 기록순 → 흐름 기록에 없는 단어는 맨 위", () => {
+    // 사과 → 포기 → 포도. 흐름 기록은 포기 전까지
+    const words: SubmittedWord[] = [
+      { word: "포도", similarity: 5, rank: 800, attempt: 2, correct: false },
+      { word: "정답", similarity: 100, rank: 0, attempt: 1, correct: true },
+      { word: "사과", similarity: 30, rank: 100, attempt: 1, correct: false },
+    ];
+    const b = recent(words, { givenUp: true, flow: [100] });
+    expect(historyWords(b)).toEqual(["포도", "사과"]);
+  });
+
+  it("초성을 기록 표에 넣는 excel, 기록순 → 초성은 받은 자리에", () => {
+    const b = recent(history([["사과", 100], "consonant", ["바나나", 500]]), { consonantInHistory: true });
+    expect(historyWords(b)).toEqual(["바나나", CONSONANT, "사과"]);
+  });
+
+  it("상단바 모드, 기록순 → 방금 입력 줄의 단어는 기록 표에 없고, 나머지는 기록순", () => {
+    const b = recent(history([["사과", 100], { hint: ["감", 150] }, ["바나나", 500]]), { view: "bar" });
+    expect(latestWord(b)).toBe("바나나");
+    expect(historyWords(b)).toEqual(["감", "사과"]);
   });
 });

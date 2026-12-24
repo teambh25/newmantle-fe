@@ -29,9 +29,14 @@ function findWordIndex(words: SubmittedWord[], word: string): number {
   return words.findIndex((w) => w.word.toLowerCase() === target);
 }
 
-function moveWordToTop(words: SubmittedWord[], index: number): SubmittedWord[] {
-  return [words[index], ...words.filter((_, i) => i !== index)];
+/** 방금 입력 칸에 보일 단어와, 그 단어를 다시 냈는지 */
+export interface LatestEntry {
+  word: string;
+  repeat: boolean;
 }
+
+const isLatestEntry = (v: unknown): v is LatestEntry =>
+  typeof v === "object" && v !== null && typeof (v as LatestEntry).word === "string" && typeof (v as LatestEntry).repeat === "boolean";
 
 /** 공유 흐름 한 칸: 새 단어 제출의 순위(순위 밖 -1), 정답 제출, 일반 힌트 순위, 초성 힌트 */
 export type ShareFlowEntry = number | "answer" | { hint: number } | "consonant";
@@ -47,8 +52,10 @@ export interface GameData {
   initialConsonantHintUsed: boolean;
   // 그날 첫 행동(단어 제출·일반 힌트·초성 힌트 성공) 시각, ms. 새로고침해도 유지된다.
   firstActionAt: number | null;
-  // 공유 스파크라인의 재료. 정답(포기) 전까지 쌓는다. null = 이 필드가 생기기 전에 시작한 게임이라 흐름을 모름
+  // 공유 스파크라인의 재료이자 기록 표 기록순의 순서(gameRules chronological). 정답(포기) 전까지 쌓는다. null = 이 필드가 생기기 전에 시작한 게임이라 흐름을 모름
   shareFlow: ShareFlowEntry[] | null;
+  // 방금 입력 칸. 항목이 생기거나 단어를 다시 낼 때마다 쓴다. null = 이 필드가 생기기 전에 시작한 게임이라 목록 맨 앞 항목을 보여 준다
+  latest: LatestEntry | null;
 }
 
 function createEmptyGameState(): GameData {
@@ -64,6 +71,7 @@ function createEmptyGameState(): GameData {
     initialConsonantHintUsed: false,
     firstActionAt: null,
     shareFlow: [],
+    latest: null,
   };
 }
 
@@ -105,6 +113,7 @@ function getInitialGameState(): GameData {
       ...createEmptyGameState(),
       ...storedData,
       shareFlow: Array.isArray(storedData.shareFlow) ? storedData.shareFlow : null,
+      latest: isLatestEntry(storedData.latest) ? storedData.latest : null,
     };
     if (storedData.lastPlayedDate === today) {
       return restored;
@@ -217,15 +226,12 @@ export function useGameState(gameDate: string, { onRequestError }: GameStateOpti
     word: string
   ): Promise<{ error?: string; reason?: "duplicate" | "unknownWord" | "failed"; solved?: boolean }> => {
     try {
+      // 저장 순서는 옮기지 않는다(저장 순서가 곧 시간 순서). 방금 입력 칸만 이 단어로
       if (findWordIndex(gameState.submittedWords, word) !== -1) {
         setGameState((prev) => {
-          // 인덱스는 최신 상태(prev) 기준으로 다시 계산한다.
           const index = findWordIndex(prev.submittedWords, word);
           if (index === -1) return prev;
-          return {
-            ...prev,
-            submittedWords: moveWordToTop(prev.submittedWords, index),
-          };
+          return { ...prev, latest: { word: prev.submittedWords[index].word, repeat: true } };
         });
         return { error: "이미 제출한 단어입니다", reason: "duplicate" };
       }
@@ -253,6 +259,7 @@ export function useGameState(gameDate: string, { onRequestError }: GameStateOpti
         return {
           ...prev,
           submittedWords: [newWord, ...prev.submittedWords],
+          latest: { word: newWord.word, repeat: false },
           shareFlow: alreadyCompleted ? prev.shareFlow : appendShareFlow(prev.shareFlow, flowEntry),
           attempts: prev.attempts + 1,
           gameCompleted: prev.gameCompleted || isCorrect,
@@ -316,6 +323,7 @@ export function useGameState(gameDate: string, { onRequestError }: GameStateOpti
       setGameState((prev) => ({
         ...prev,
         submittedWords: [newHintWord, ...prev.submittedWords],
+        latest: { word: newHintWord.word, repeat: false },
         shareFlow: appendShareFlow(prev.shareFlow, { hint: hintRank }),
         hintUsed: prev.hintUsed + 1,
         firstActionAt: prev.firstActionAt ?? Date.now(),
@@ -361,6 +369,7 @@ export function useGameState(gameDate: string, { onRequestError }: GameStateOpti
       setGameState((prev) => ({
         ...prev,
         submittedWords: [newHintWord, ...prev.submittedWords],
+        latest: { word: newHintWord.word, repeat: false },
         shareFlow: appendShareFlow(prev.shareFlow, "consonant"),
         initialConsonantHintUsed: true,
         firstActionAt: prev.firstActionAt ?? Date.now(),
@@ -410,6 +419,7 @@ export function useGameState(gameDate: string, { onRequestError }: GameStateOpti
             },
             ...prev.submittedWords,
           ],
+          latest: { word: answerData.word, repeat: false },
           gameCompleted: true,
           givenUp: true,
           solvedAttempts: prev.solvedAttempts ?? currentAttempts,
@@ -456,5 +466,6 @@ export function useGameState(gameDate: string, { onRequestError }: GameStateOpti
     initialConsonantHintUsed: gameState.initialConsonantHintUsed,
     requestInitialConsonantHint,
     shareFlow: gameState.shareFlow,
+    latest: gameState.latest,
   };
 }

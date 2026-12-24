@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { gameServer, ANSWER } from "@/test/fakeGameServer";
 import { amplitudeEvents, confettiFired, presets, renderGame } from "@/test/gameHarness";
+import { chronological } from "@/utils/gameRules";
 
 const correctRows = (h: ReturnType<typeof renderGame>) =>
   h.game.submittedWords.filter((w) => w.correct);
@@ -162,7 +163,7 @@ describe("포기", () => {
 });
 
 describe("이미 제출한 단어", () => {
-  it("이미 낸 단어를 다시 → 요청 없이 맨 앞으로 옮겨지고 원래 시도 번호 그대로, 시도 횟수 그대로", async () => {
+  it("이미 낸 단어를 다시 냄 → 요청 없이 저장 순서·시도 번호·시도 횟수 그대로", async () => {
     const h = renderGame();
     await h.submit("사과", 10);
     await h.submit("바나나", 500);
@@ -171,8 +172,30 @@ describe("이미 제출한 단어", () => {
     await h.submit("사과");
 
     expect(gameServer.count("guess")).toBe(guessesBefore);
-    expect(h.game.submittedWords.map((w) => [w.word, w.attempt])).toEqual([["사과", 1], ["바나나", 2]]);
+    expect(h.game.submittedWords.map((w) => [w.word, w.attempt])).toEqual([["바나나", 2], ["사과", 1]]);
     expect(h.game.attempts).toBe(2);
+  });
+
+  it("힌트를 받은 뒤 그 전에 낸 단어를 다시 냄 → 시간 순에서 힌트는 받은 자리에", async () => {
+    const h = renderGame();
+    await h.submit("사과", 300);
+    await h.hint();
+    await h.submit("바나나", 500);
+    await h.submit("사과");
+
+    const hintWord = hintRows(h)[0].word;
+    expect(chronological(h.game.submittedWords, h.game.shareFlow).map((w) => w.word)).toEqual(["사과", hintWord, "바나나"]);
+  });
+
+  it("힌트로 받은 단어를 다시 냄 → 시간 순에서 힌트는 받은 자리에", async () => {
+    const h = renderGame();
+    await h.submit("사과", 300);
+    await h.hint();
+    await h.submit("바나나", 500);
+    const hintWord = hintRows(h)[0].word;
+    await h.submit(hintWord);
+
+    expect(chronological(h.game.submittedWords, h.game.shareFlow).map((w) => w.word)).toEqual(["사과", hintWord, "바나나"]);
   });
 });
 

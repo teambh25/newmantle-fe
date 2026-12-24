@@ -5,6 +5,7 @@ import WordTable, { VISIBLE_HISTORY_COUNT } from "./WordTable";
 import ProgressCard from "./ProgressCard";
 import StickyTopBar, { StuckTopBar } from "./StickyTopBar";
 import { useVisualViewportTop } from "@/hooks/useVisualViewportTop";
+import { useScrolledPast } from "@/hooks/useScrolledPast";
 import type { useProgressView } from "@/hooks/useProgressView";
 import { GameForm } from "./GameForm";
 import { focusGameInput } from "@/utils/gameFocus";
@@ -13,7 +14,7 @@ import FeedbackDialog from "@/components/classic/FeedbackDialog";
 import { REQUEST_ERROR_MESSAGES, useGameScreen } from "@/hooks/useGameScreen";
 import { useShareLink } from "@/hooks/useShareLink";
 import { useHistoryTableState } from "@/hooks/useHistoryTableState";
-import { logEvent } from "@/utils/amplitude";
+import { useHistorySort } from "@/hooks/useHistorySort";
 import { useGameDate } from "@/hooks/useGameDate";
 import { formatGameDate } from "@/utils/date";
 import HintButton from "../HintButton";
@@ -43,6 +44,8 @@ export default function NewMantleForm({
   const [displayDate, setDisplayDate] = useState("");
   // 기록 표는 처음에 펼쳐 두고, 펼치거나 접은 상태는 다음에 열 때도 이어진다
   const { collapsed: historyCollapsed, setCollapsed: setHistoryCollapsed } = useHistoryTableState();
+  const { sort: historySort, setSort: setHistorySort } = useHistorySort();
+  const sortControl = { sort: historySort, onSort: setHistorySort };
   const [resultOpen, setResultOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   // 정답·포기 순간부터 결과창을 닫을 때까지 입력창 잠금 (요구사항 1)
@@ -51,8 +54,12 @@ export default function NewMantleForm({
   const { view, ready: viewReady } = progressView;
   // 모바일에서 붙은 입력창 띠의 아래 끝. 상단바를 그 밑에 붙인다
   const [stripBottom, setStripBottom] = useState(0);
-  // 키보드가 열려 보이는 영역이 내려와 있으면 그만큼 더 내려 붙인다
-  const viewportTop = useVisualViewportTop();
+  // 키보드가 열려 보이는 영역이 내려와 있으면 그만큼 더 내려 붙인다. 단, 폼 위끝을 지나 내려왔을 때만:
+  // iOS는 제출할 때(포커스 이동·표 줄 추가) 보이는 영역 위치를 잠깐 흔드는데, 내리지 않은 상태에서 그 값을 더하면 폼이 붙은 모양으로 튀었다 돌아온다
+  const formTopRef = useRef<HTMLDivElement>(null);
+  const scrolledPastForm = useScrolledPast(formTopRef);
+  const rawViewportTop = useVisualViewportTop();
+  const viewportTop = scrolledPastForm ? rawViewportTop : 0;
   const stuckBottom = stripBottom + viewportTop;
   // 게임 상태·게임판·임시 줄·결과 정보·실패 안내는 excel과 같이 쓰는 훅에서. classic만의 것은 결과창 모달 흐름
   const {
@@ -63,7 +70,7 @@ export default function NewMantleForm({
     startRequest,
     requestError,
     clearRequestError,
-  } = useGameScreen(gameDate, "classic", view);
+  } = useGameScreen(gameDate, "classic", view, historySort);
   const { share } = useShareLink({
     gameDate,
     game: gameLogic,
@@ -123,6 +130,8 @@ export default function NewMantleForm({
         <FeedbackDialog open={feedbackOpen} onOpenChange={handleFeedbackOpenChange} entry="result" />
         <SessionStallDialog />
 
+        {/* 폼이 원래 놓인 자리 표시 (폼 자체는 붙어서 움직이므로 따로 둔다) */}
+        <div ref={formTopRef} aria-hidden="true" className="h-0 w-full" />
         <GameForm
           submitAction={async (word) => {
             const res = await submit(word);
@@ -194,15 +203,17 @@ export default function NewMantleForm({
               end={board.end}
               error={requestError}
               words={gameLogic.submittedWords}
+              flow={gameLogic.shareFlow}
             />
           )}
           {/* 상단바: 요청 실패도 board.latest로 온다 (Dec-8). 모바일에서는 붙은 입력창 밑에 같이 붙는다 */}
-          {viewReady && view === "bar" && <StickyTopBar latest={board.latest} top={stuckBottom} />}
+          {viewReady && view === "bar" && <StickyTopBar latest={board.latest} top={stuckBottom} sortControl={sortControl} />}
           {/* 카드 모드: 표 머리줄이 붙은 입력창 밑에 닿으면 상단바를 그 자리에 겹쳐 띄운다(모바일) */}
-          {viewReady && view === "card" && board.history.length > 0 && <StuckTopBar latest={board.latest} top={stuckBottom} />}
+          {viewReady && view === "card" && board.history.length > 0 && <StuckTopBar latest={board.latest} top={stuckBottom} sortControl={sortControl} />}
           {viewReady && (
             <WordTable
               history={board.history}
+              sortControl={sortControl}
               showAll={!historyCollapsed}
               underTopBar={view === "bar"}
             />
@@ -210,18 +221,7 @@ export default function NewMantleForm({
           {board.history.length > VISIBLE_HISTORY_COUNT && (
             <div className="text-center mt-4">
               <Button
-                onClick={() => {
-                  const next = !historyCollapsed;
-                  setHistoryCollapsed(next);
-                  // 배포 후 일주일만 보낸다: 한 판 안에서 접었다 펴는지 본다
-                  logEvent("History Table Toggled", {
-                    quiz_date: gameDate,
-                    state: next ? "collapsed" : "expanded",
-                    attempts: gameLogic.attempts,
-                    // 접었을 때 줄 수를 정하려고: attempts는 힌트 단어를 세지 않아 표 길이와 다를 수 있다
-                    history_rows: board.history.length,
-                  });
-                }}
+                onClick={() => setHistoryCollapsed(!historyCollapsed)}
                 variant="outline"
               >
                 {historyCollapsed ? "더보기" : "접기"}

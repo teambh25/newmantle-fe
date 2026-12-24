@@ -148,17 +148,19 @@ export const GameForm: React.FC<GameFormProps> = ({
         </span>
       </h2>
       {statusBar}
-      <input
-        type="text"
-        ref={dummyInputRef}
-        style={{ position: "absolute", width: 0, height: 0, opacity: 0 }}
-        aria-hidden="true"
-        // 코드로만 커서를 옮긴다. Tab으로 오면 커서가 사라진 것처럼 보인다
-        tabIndex={-1}
-      />
       {/* 제출은 엔터(모바일은 키보드 "보내기"). 입력창 안 오른쪽에 힌트·포기 버튼. 가운데 정렬.
           위 제목과 아래 진행 상황 카드 사이에서 폭이 차츰 넓어지게: 모바일 300px, PC 360px */}
       <div ref={inputRowRef} className="relative mx-auto flex max-w-[300px] items-center sm:max-w-[360px]">
+        {/* 제출 중 커서를 잠깐 맡는 숨은 입력칸. 진짜 입력창과 같은 자리·크기·글자 크기로 겹친다:
+            iOS는 커서가 간 칸을 보이려고 화면을 옮기는데, 이미 보이는 자리면 옮기지 않는다 */}
+        <input
+          type="text"
+          ref={dummyInputRef}
+          className="pointer-events-none absolute inset-0 h-full w-full text-base opacity-0"
+          aria-hidden="true"
+          // 코드로만 커서를 옮긴다. Tab으로 오면 커서가 사라진 것처럼 보인다
+          tabIndex={-1}
+        />
         <KeyboardTip />
         <Input
           type="text"

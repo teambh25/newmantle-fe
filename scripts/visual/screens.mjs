@@ -101,6 +101,26 @@ export const SCREENS = [
   },
   { id: "main-settings", title: "설정 패널 (게스트)", storage: () => RETURNING, action: clickButton("설정") },
   {
+    id: "main-feedback",
+    title: "피드백 창",
+    storage: () => RETURNING,
+    action: async (page) => {
+      await clickButton("설정")(page);
+      await page.getByText("피드백 남기기").click();
+      await waitDialog(page);
+    },
+  },
+  {
+    id: "main-feedback-sent",
+    title: "피드백 창 (보낸 뒤)",
+    storage: ({ today }) => ({ ...RETURNING, newmantle_feedback_sent_date: today }),
+    action: async (page) => {
+      await clickButton("설정")(page);
+      await page.getByText("피드백 남기기").click();
+      await waitDialog(page);
+    },
+  },
+  {
     id: "main-toast",
     title: "제출 실패 토스트 (2번 연속)",
     storage: () => RETURNING,
@@ -141,6 +161,16 @@ export const SCREENS = [
     id: "excel-spread",
     title: "excel 메인 · 순위 골고루",
     storage: ({ today, now }) => ({ ...RETURNING, "newmantle-ui-theme": "excel", [GAME_KEY]: gameData("spread", today, now) }),
+  },
+  {
+    id: "excel-recent",
+    title: "excel 메인 · 기록순 정렬",
+    storage: ({ today, now }) => ({
+      ...RETURNING,
+      "newmantle-ui-theme": "excel",
+      "newmantle-history-sort": "recent",
+      [GAME_KEY]: gameData("spread", today, now),
+    }),
   },
 ];
 

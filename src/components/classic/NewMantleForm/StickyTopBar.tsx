@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import type { LatestRow } from "@/utils/board";
 import { useIsMobileWidth } from "@/hooks/useMediaQuery";
 import TopBar from "./TopBar";
+import type { SortControl } from "./HistoryHeader";
 
 const BG = "bg-background dark:bg-card";
 
@@ -9,16 +10,18 @@ const BG = "bg-background dark:bg-card";
 export default function StickyTopBar({
   latest,
   top,
+  sortControl,
 }: {
   latest: LatestRow | null;
+  sortControl: SortControl;
   /** 붙은 입력창 띠 아래 끝 (화면 위에서 px) */
   top: number;
 }) {
   const mobile = useIsMobileWidth();
-  if (!mobile) return <TopBar latest={latest} />;
+  if (!mobile) return <TopBar latest={latest} sortControl={sortControl} />;
   return (
     <div className={`sticky z-10 ${BG}`} style={{ top }}>
-      <TopBar latest={latest} />
+      <TopBar latest={latest} sortControl={sortControl} />
     </div>
   );
 }
@@ -33,8 +36,10 @@ const TABLE_GAP = 12;
 export function StuckTopBar({
   latest,
   top,
+  sortControl,
 }: {
   latest: LatestRow | null;
+  sortControl: SortControl;
   /** 붙은 입력창 띠 아래 끝 (화면 위에서 px) */
   top: number;
 }) {
@@ -64,7 +69,7 @@ export function StuckTopBar({
     <div ref={ref} aria-hidden="true" className="sticky z-10 h-0" style={{ top: top - TABLE_GAP }}>
       {stuck && (
         <div className={BG} style={{ marginTop: TABLE_GAP }}>
-          <TopBar latest={latest} />
+          <TopBar latest={latest} sortControl={sortControl} copy />
         </div>
       )}
     </div>

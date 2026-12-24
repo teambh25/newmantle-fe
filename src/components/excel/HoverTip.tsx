@@ -25,6 +25,7 @@ export function HoverTip({ content, side = "bottom", align = "center", delayDura
           </span>
         </TooltipTrigger>
         <TooltipContent
+          variant="excel"
           side={side}
           align={align}
           // 트리거를 누르는 것도 말풍선 바깥 누르기로 쳐서 닫히므로 막는다

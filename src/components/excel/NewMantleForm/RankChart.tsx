@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
 import { CircleAlert, Lightbulb, Loader2, Repeat } from "lucide-react";
+import type { ShareFlowEntry } from "@/hooks/useGameState";
 import type { SubmittedWord } from "@/utils/api";
 import type { GameEnd, LatestRow } from "@/utils/board";
 import { chartPoints, chartTicks, chartTopLevel, limitPoints, visibleLabels, type LabelBox } from "@/utils/rankChart";
@@ -115,10 +116,12 @@ interface RankChartProps {
   error: string | null;
   /** 저장된 기록 (최근 것이 앞) */
   words: SubmittedWord[];
+  /** 공유 흐름 기록. 점의 시간 순서 */
+  flow?: ShareFlowEntry[] | null;
   end: GameEnd;
 }
 
-export function RankChart({ rowNumber, latest, error, words, end }: RankChartProps) {
+export function RankChart({ rowNumber, latest, error, words, flow, end }: RankChartProps) {
   // 점 위치·단어 겹침 계산에 그래프 폭이 필요하다
   const boxRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -133,7 +136,7 @@ export function RankChart({ rowNumber, latest, error, words, end }: RankChartPro
   const w = width || FALLBACK_WIDTH;
 
   // 좁은 화면(모바일)은 중간 점을 최근 것부터 정한 개수까지만. 단어가 다른 점·선에 얹히지 않게 (Dec-84)
-  const allPoints = chartPoints(words, end);
+  const allPoints = chartPoints(words, end, flow);
   const points = w < NARROW_WIDTH ? limitPoints(allPoints, NARROW_MAX_MIDDLE) : allPoints;
   const plotLeft = PAD.left + INSET;
   const plotRight = w - PAD.right - INSET;
