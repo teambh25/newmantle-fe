@@ -12,7 +12,7 @@
     "visual": "node scripts/visual/run.mjs"
   },
   "dependencies": {
-    "@amplitude/analytics-browser": "^2.9.0-featureremoteconfig.0",
+    "@amplitude/analytics-browser": "^2.55.3",
     "@radix-ui/react-accordion": "^1.2.0",
     "@radix-ui/react-dialog": "^1.1.1",
     "@radix-ui/react-radio-group": "^1.2.0",
