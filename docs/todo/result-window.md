@@ -164,12 +164,15 @@
   - 힌트 순위는 유저마다 다르다 (최고 순위 × 0.75, `docs/rules/hint-giveup.md` A-5). 힌트 1회의 효과가 비율로 같으므로 공정성은 힌트 순위가 아니라 가중치로 맞춘다
 - 힌트 사용 횟수는 초성 힌트를 포함해 센다. 포기했을 때 시도 횟수는 입력 횟수 그대로다 (`docs/rules/hint-giveup.md` C-4)
 
+## 백로그
+
+- 정답을 맞혔을 때 이펙트 개선: 메인 화면(classic)의 진행 상황 카드·상단바에서도 맞힌 상태가 더 돋보이게 한다. 후보는 정답 글자에 하늘색 배경, 맞힌 순간의 짧은 강조
+
 ## 같이 볼 곳
 
 - 결과창 요구사항과 결정 이력: `docs/archive/ui/result-box/`
 - 힌트·포기 횟수 기준: `docs/rules/hint-giveup.md` B-4, C-4, D-2, D-3
 - 연속 일수를 회원에게만 보이는 정책: `docs/specs/share/decisions.md` Dec-40. 자랑형 공유 카드가 결과창과 같은 그림을 쓸 수도 있다
 - 통계 API와 보관 기간: `docs/api/stats.md`
-- 맞힌 뒤 메인 화면 표시: `docs/todo/answer-highlight.md`
 - 결과창에서 로그인하면 결과창이 닫힌 채 돌아오는 문제: `docs/todo/login-return.md`
 - 결과창에서 들어가는 Top 1000 단어: `docs/todo/top-1000.md`
