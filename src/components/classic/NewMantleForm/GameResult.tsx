@@ -130,7 +130,7 @@ interface ResultStripProps {
   onReopen: () => void;
 }
 
-/** 날짜·정답 제목과 입력창 사이 완료 표시. 줄 전체가 버튼. 통계는 계속 바뀌므로 다시 열어 볼 수 있음을 알린다 */
+/** 날짜·정답 제목과 입력창 사이 완료 표시. 줄 전체가 버튼 */
 export function ResultStrip({ givenUp, attempts, onReopen }: ResultStripProps) {
   return (
     <button
@@ -139,11 +139,11 @@ export function ResultStrip({ givenUp, attempts, onReopen }: ResultStripProps) {
       className="group mx-auto mb-3 flex w-fit items-center gap-1.5 text-sm sm:text-base"
     >
       <span className="text-gray-700 dark:text-zinc-250">
-        {givenUp ? `${attempts}번 시도 후 포기했어요` : `${attempts}번째 시도에 맞혔어요`}
+        {givenUp ? `${attempts}번 시도 후 포기했어요` : `${attempts}번째 시도에 정답을 맞혔어요`}
       </span>
       <span aria-hidden="true" className="text-gray-300 dark:text-zinc-450">·</span>
       <span className="flex items-center whitespace-nowrap text-gray-500 dark:text-zinc-400 group-hover:text-gray-700 dark:group-hover:text-zinc-250">
-        통계·결과창 보기
+        결과창 보기
         <ChevronRight className="h-4 w-4" aria-hidden="true" />
       </span>
     </button>
