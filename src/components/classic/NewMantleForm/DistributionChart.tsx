@@ -21,7 +21,8 @@ export function DistributionChart({ distribution: { bars, my_bar_index: mine }, 
 
   return (
     <div>
-      <div role="img" aria-label={`시도 횟수 분포. 내 위치는 ${barLabel(bars[mine])} 구간${topPercent === null ? "" : `, 상위 ${topPercent}%`}`}>
+      <p className="mb-1 text-[13px] leading-[18px] text-gray-500 dark:text-zinc-400">맞힌 사람들의 시도 횟수</p>
+      <div role="img" aria-label={`맞힌 사람들의 시도 횟수 분포. 내 위치는 ${barLabel(bars[mine])} 구간${topPercent === null ? "" : `, 상위 ${topPercent}%`}`}>
         <div className={`relative h-[22px] ${animate ? "motion-safe:animate-in motion-safe:fade-in motion-safe:fill-mode-both motion-safe:delay-500 motion-safe:duration-300" : ""}`}>
           <span className={`absolute top-0 whitespace-nowrap text-sm font-bold text-blue-700 dark:text-blue-300 ${labelPosition}`} style={labelStyle}>
             {topPercent === null ? "나" : `상위 ${topPercent}%`}
@@ -50,12 +51,11 @@ export function DistributionChart({ distribution: { bars, my_bar_index: mine }, 
           ))}
         </div>
       </div>
-      <p className="mt-1 text-center text-xs text-gray-500 dark:text-zinc-400">시도 횟수</p>
     </div>
   );
 }
 
 /** 통계를 기다리는 동안의 빈자리. 그래프가 나타날 때 버튼이 밀리지 않게 같은 높이를 둔다 */
 export function DistributionPlaceholder() {
-  return <div aria-hidden="true" style={{ height: 22 + BAR_MAX + 8 + 1 + 5 + 16 + 4 + 16 }} />;
+  return <div aria-hidden="true" style={{ height: 18 + 4 + 22 + BAR_MAX + 8 + 1 + 5 + 16 }} />;
 }
