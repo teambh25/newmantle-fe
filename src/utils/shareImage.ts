@@ -140,7 +140,7 @@ function drawCards(ctx: Ctx, cards: ShareImageContent["cards"], y: number) {
 }
 
 function drawDistribution(ctx: Ctx, { bars, my_bar_index: mine, topPercent }: NonNullable<ShareImageContent["distribution"]>, y: number) {
-  drawText(ctx, "맞힌 사람들의 시도 횟수", PADDING, y + 9, { size: 13, color: COLOR.mute });
+  drawText(ctx, "시도 횟수", PADDING, y + 9, { size: 13, color: COLOR.mute });
   const gap = 4;
   const width = (INNER - gap * (bars.length - 1)) / bars.length;
   const base = y + LABEL_HEIGHT + 22 + BAR_MAX + 8;

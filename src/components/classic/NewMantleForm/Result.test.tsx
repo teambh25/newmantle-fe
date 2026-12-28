@@ -47,7 +47,7 @@ describe("무엇이 보이는지", () => {
     const { result } = await solve();
     await waitFor(() => expect(chart(result)).toBeInTheDocument());
     expect(gameServer.count("daily")).toBe(1);
-    expect(result).toHaveTextContent(/2번.*힌트.*1분 미만/);
+    expect(result).toHaveTextContent(/2번.*힌트.*\d초/);
     expect(result).toHaveTextContent(/3일/);
     expect(within(result).getByText(ANSWER.word)).toBeInTheDocument();
     expect(result).toHaveTextContent(/81%/);

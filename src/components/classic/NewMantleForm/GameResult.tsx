@@ -68,7 +68,7 @@ export function ResultDialog({
         <div className="pt-2 text-center">
           <p className={`text-xl font-bold ${tone.title}`}>{resultTitleText(title)}</p>
           <p className="mt-1 text-[15px] text-gray-700 dark:text-zinc-250">
-            <strong className="font-bold text-gray-900 dark:text-zinc-250">{attempts}번</strong> 시도 · {record.join(" · ")}
+            {attempts}번 시도 · {record.join(" · ")}
           </p>
         </div>
 

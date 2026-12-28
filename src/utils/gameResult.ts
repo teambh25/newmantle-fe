@@ -47,9 +47,11 @@ export function elapsedMs({ firstActionAt, endedAt }: Pick<GameData, "firstActio
 }
 
 export function formatElapsed(ms: number): string {
-  const minutes = Math.floor(ms / 60_000);
-  if (minutes < 1) return "1분 미만";
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  return [hours > 0 && `${hours}시간`, rest > 0 && `${rest}분`].filter(Boolean).join(" ");
+  // 첫 단어에 맞히면 0초라 1초로 올린다
+  const total = Math.max(1, Math.floor(ms / 1000));
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  // 1시간이 넘으면 초는 의미가 없다
+  const seconds = hours > 0 ? 0 : total % 60;
+  return [hours > 0 && `${hours}시간`, minutes > 0 && `${minutes}분`, seconds > 0 && `${seconds}초`].filter(Boolean).join(" ");
 }
