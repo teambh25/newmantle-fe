@@ -38,7 +38,7 @@ export function resultTitleText(title: ResultTitle): string {
 /** excel 성적 행: 맞힌 순번 → 없으면 연속 일수. 적을 것이 없으면 null */
 export function scoreText(input: { solveOrder: number | null; streak: number | null }): string | null {
   const title = resultTitle({ givenUp: false, ...input });
-  if (title.kind === "order") return `${title.order}번째 정답`;
+  if (title.kind === "order") return `${title.order}번째 정답자`;
   if (title.kind === "streak") return `${title.days}일 연속 정답`;
   return null;
 }
