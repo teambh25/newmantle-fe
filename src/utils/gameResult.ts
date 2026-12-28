@@ -35,15 +35,12 @@ export function resultTitleText(title: ResultTitle): string {
   }
 }
 
-/** excel 성적 행: 맞힌 순번 → 없으면 연속 일수, 그리고 상위 %. 적을 것이 없으면 null */
-export function scoreText({ solveOrder, streak, topPercent }: { solveOrder: number | null; streak: number | null; topPercent: number | null }): string | null {
-  const title = resultTitle({ givenUp: false, solveOrder, streak });
-  const parts = [
-    title.kind === "order" && `${title.order}번째 정답`,
-    title.kind === "streak" && `${title.days}일 연속 정답`,
-    topPercent !== null && `상위 ${topPercent}%`,
-  ].filter(Boolean);
-  return parts.length > 0 ? parts.join(" · ") : null;
+/** excel 성적 행: 맞힌 순번 → 없으면 연속 일수. 적을 것이 없으면 null */
+export function scoreText(input: { solveOrder: number | null; streak: number | null }): string | null {
+  const title = resultTitle({ givenUp: false, ...input });
+  if (title.kind === "order") return `${title.order}번째 정답`;
+  if (title.kind === "streak") return `${title.days}일 연속 정답`;
+  return null;
 }
 
 /** 서버처럼 초성 힌트도 1회로 센다. hintUsed는 일반 힌트만 센 값이다 */

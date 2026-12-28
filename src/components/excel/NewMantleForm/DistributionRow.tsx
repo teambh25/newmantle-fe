@@ -9,27 +9,32 @@ interface DistributionRowProps {
   rowNumber: number;
   /** null이면 기다리는 중. 값이 와도 아래 표가 밀리지 않게 자리만 둔다 */
   distribution: GuessDistribution | null;
+  /** 맞힌 사람이 적으면 null */
+  topPercent: number | null;
 }
 
-/** 맞힌 사람들의 시도 횟수 분포와 내 위치: 엑셀 세로 막대 차트. 상위 %는 성적 행에 있다 */
-export function DistributionRow({ rowNumber, distribution }: DistributionRowProps) {
+/** 맞힌 사람들의 시도 횟수 분포와 내 위치: 엑셀 세로 막대 차트 */
+export function DistributionRow({ rowNumber, distribution, topPercent }: DistributionRowProps) {
   return (
     <div className="excel-row">
       <div className="sheet-cell-header">{rowNumber}</div>
       <div className="col-span-4 bg-white p-3">
         <div className="mx-auto h-[172px] max-w-[440px] border border-[#d4d4d4] px-4 pt-3">
-          {distribution && <Chart {...distribution} />}
+          {distribution && <Chart {...distribution} topPercent={topPercent} />}
         </div>
       </div>
     </div>
   );
 }
 
-function Chart({ bars, my_bar_index: mine }: GuessDistribution) {
+function Chart({ bars, my_bar_index: mine, topPercent }: GuessDistribution & { topPercent: number | null }) {
   const heights = barHeights(bars, BAR_MAX);
   return (
     <>
-      <p className="mb-2 text-sm leading-5 text-gray-700">시도 횟수</p>
+      <div className="mb-2 flex justify-between text-sm leading-5">
+        <p className="text-gray-700">시도 횟수</p>
+        {topPercent !== null && <p className="text-[#217346]">상위 {topPercent}%</p>}
+      </div>
       <div role="img" aria-label={`맞힌 사람들의 시도 횟수 분포. 내 위치는 ${rangeLabel(bars[mine])} 구간`}>
         <div className="grid auto-cols-fr grid-flow-col gap-1.5 border-b border-[#bfbfbf] bg-[repeating-linear-gradient(to_top,transparent_0_32px,#ececec_32px_33px)]">
           {bars.map((bar, i) => (

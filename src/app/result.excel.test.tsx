@@ -42,14 +42,16 @@ const chart = () => screen.queryByRole("img", { name: /시도 횟수 분포/ });
 const row = (label: string) => screen.queryByText(label, { selector: ".excel-row > *" })?.closest(".excel-row") ?? null;
 
 describe("excel 결과", () => {
-  it("맞힘 → 정답 옆 정답률, 기록, 성적, 공유 둘과 피드백, 시도 횟수 분포", async () => {
+  it("맞힘 → 정답 옆 정답률, 기록, 성적, 공유 둘과 피드백, 상위 %가 있는 시도 횟수 분포", async () => {
     gameServer.setStreak(3);
     await solve();
     await waitFor(() => expect(chart()).toBeInTheDocument());
     expect(gameServer.count("daily")).toBe(1);
     expect(row("정답")).toHaveTextContent(new RegExp(`${ANSWER.word}.*81%`));
     expect(row("기록")).toHaveTextContent(/1회.*힌트.*\d초/);
-    expect(row("성적")).toHaveTextContent(/3일.*29%/);
+    expect(row("성적")).toHaveTextContent(/3일/);
+    expect(row("성적")).not.toHaveTextContent(/29%/);
+    expect(chart()!.closest(".excel-row")).toHaveTextContent(/29%/);
     const buttons = within(row("기타") as HTMLElement).getAllByRole("button");
     expect(buttons.map((b) => b.textContent)).toEqual([
       expect.stringMatching(/이미지/),

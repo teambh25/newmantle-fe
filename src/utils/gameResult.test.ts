@@ -22,16 +22,14 @@ it("힌트 없음 / 초성만 / 일반 2회 / 일반 2회와 초성 → 0 / 1 / 
 
 describe("성적 (excel)", () => {
   it.each([
-    ["순번, 연속 3일, 상위 % → 순번과 상위 %", { solveOrder: 57, streak: 3, topPercent: 29 }, /^57번째.*상위 29%$/],
-    ["순번만(50명 전) → 순번", { solveOrder: 7, streak: 1, topPercent: null }, /^7번째[^%]*$/],
-    ["순번 없음, 연속 2일, 상위 % → 연속 일수와 상위 %", { solveOrder: null, streak: 2, topPercent: 29 }, /^2일.*상위 29%$/],
-    ["순번 없음, 연속 1일, 상위 % → 상위 %", { solveOrder: null, streak: 1, topPercent: 29 }, /^상위 29%$/],
+    ["순번, 연속 3일 → 순번", { solveOrder: 57, streak: 3 }, /^57번째/],
+    ["순번 없음, 연속 2일 → 연속 일수", { solveOrder: null, streak: 2 }, /^2일/],
   ])("%s", (_, input, expected) => {
     expect(scoreText(input)).toMatch(expected);
   });
 
-  it("통계를 못 받고 연속 1일 → 없음", () => {
-    expect(scoreText({ solveOrder: null, streak: 1, topPercent: null })).toBeNull();
+  it("순번 없음, 연속 1일 → 없음", () => {
+    expect(scoreText({ solveOrder: null, streak: 1 })).toBeNull();
   });
 });
 

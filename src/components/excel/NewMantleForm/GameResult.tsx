@@ -44,11 +44,9 @@ interface ResultRowsInput {
 /** 어떤 행이 있는지. 아래 표의 행 번호도 여기서 정해진다 */
 export function resultRows({ givenUp, answer, daily, dailyPending, streak }: ResultRowsInput): ResultRows {
   const explanation = [answer?.tag ? `[${answer.tag}]` : null, answer?.description].filter(Boolean).join(" ");
-  const score = givenUp
-    ? null
-    : dailyPending
-      ? ""
-      : scoreText({ solveOrder: daily?.solve_order ?? null, streak, topPercent: daily?.top_percent ?? null });
+  const text = givenUp ? null : scoreText({ solveOrder: daily?.solve_order ?? null, streak });
+  // 순번이 오면 바뀔 수 있어 통계가 올 때까지 글자는 비워 둔다
+  const score = text !== null && dailyPending ? "" : text;
   const distribution = !givenUp && (dailyPending || !!daily?.distribution);
   // 정답, 기록, 기타는 늘 있다
   const count = 3 + [explanation, score !== null, distribution].filter(Boolean).length;
@@ -108,6 +106,7 @@ export function GameResult({
           {score}
         </Row>
       )}
+      {distribution && <DistributionRow rowNumber={row++} distribution={daily?.distribution ?? null} topPercent={daily?.top_percent ?? null} />}
       <Row row={row++} label="기타" valueClass="!px-1 !py-0">
         <button type="button" onClick={onShareImage} className={LINK}>
           이미지 공유
@@ -119,7 +118,6 @@ export function GameResult({
           피드백
         </button>
       </Row>
-      {distribution && <DistributionRow rowNumber={row++} distribution={daily?.distribution ?? null} />}
     </>
   );
 }
