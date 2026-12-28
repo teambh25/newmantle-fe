@@ -1,9 +1,10 @@
 // 게임 서버(v2 API)를 흉내 내는 가짜 fetch.
 // 응답 형태는 docs/api/game-v2.md 기준. 앱 내부 함수가 아니라 HTTP 경계에서 가로채므로
 // API 클라이언트 구현이 바뀌어도 테스트는 그대로 쓸 수 있다.
+import type { DailyResult } from "@/types/stats";
 
-/** stats: 개인 통계(`/v2/stats?start_date`), streak: 연속 정답 일수, stats-link: 게스트 기록 합치기, sharer-stats: 예전 대결 링크의 공유자 일별 통계 */
-export type RequestKind = "guess" | "hint" | "give-up" | "stats" | "streak" | "stats-link" | "sharer-stats";
+/** stats: 개인 통계(`/v2/stats?start_date`), streak: 연속 정답 일수, daily: 결과창 통계, stats-link: 게스트 기록 합치기, sharer-stats: 예전 대결 링크의 공유자 일별 통계 */
+export type RequestKind = "guess" | "hint" | "give-up" | "stats" | "streak" | "daily" | "stats-link" | "sharer-stats";
 
 export interface RecordedRequest {
   kind: RequestKind;
@@ -49,6 +50,26 @@ export const ANSWER = {
   description: "테스트용 정답",
 };
 
+/** 맞힌 사람이 100명을 넘은 날, 100번째 뒤에 맞힌 사람의 통계 */
+export const DAILY_RESULT: DailyResult = {
+  solve_order: null,
+  top_percent: 29,
+  success_rate: 81,
+  distribution: {
+    bars: [
+      { from: 1, to: 10, percent: 9 },
+      { from: 11, to: 25, percent: 8 },
+      { from: 26, to: 50, percent: 21 },
+      { from: 51, to: 100, percent: 29 },
+      { from: 101, to: 150, percent: 22 },
+      { from: 151, to: 200, percent: 5 },
+      { from: 201, to: 300, percent: 4 },
+      { from: 301, to: null, percent: 2 },
+    ],
+    my_bar_index: 2,
+  },
+};
+
 class FakeGameServer {
   requests: RecordedRequest[] = [];
   private guessRanks = new Map<string, number>();
@@ -56,6 +77,7 @@ class FakeGameServer {
   private failNextKinds: { kind: RequestKind; status: number }[] = [];
   private holdNextGates = new Map<RequestKind, Gate[]>();
   private currentStreak = 0;
+  private daily: DailyResult = DAILY_RESULT;
 
   reset() {
     this.requests = [];
@@ -64,11 +86,17 @@ class FakeGameServer {
     this.failNextKinds = [];
     this.holdNextGates.clear();
     this.currentStreak = 0;
+    this.daily = DAILY_RESULT;
   }
 
   /** 연속 정답 일수 조회가 돌려줄 값 */
   setStreak(days: number) {
     this.currentStreak = days;
+  }
+
+  /** 결과창 통계. 준 값만 기본값에서 바꾼다 */
+  setDaily(daily: Partial<DailyResult>) {
+    this.daily = { ...DAILY_RESULT, ...daily };
   }
 
   /** 게임 단어 목록에 없는 단어로 정한다 (guess → 404) */
@@ -153,6 +181,7 @@ class FakeGameServer {
     if (/^\/v2\/quizzes\/[^/]*\/give-up$/.test(path)) return { kind: "give-up", path };
     if (path === "/v2/stats/link") return { kind: "stats-link", path };
     if (path === "/v2/stats/streak") return { kind: "streak", path };
+    if (path.startsWith("/v2/stats/daily/")) return { kind: "daily", path };
     if (path.startsWith("/v2/stats?")) return { kind: "stats", path };
     if (path.startsWith("/v2/stats/")) return { kind: "sharer-stats", path };
     throw new Error(`fakeGameServer: 알 수 없는 요청 ${path}`);
@@ -188,6 +217,8 @@ class FakeGameServer {
         };
       case "streak":
         return { current_streak: this.currentStreak };
+      case "daily":
+        return this.daily;
       case "stats-link":
         return null;
       case "sharer-stats":

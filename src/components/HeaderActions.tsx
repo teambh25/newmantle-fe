@@ -20,10 +20,8 @@ interface HeaderActionsProps {
   showShareLink?: SettingsProps["showShareLink"];
   /** 지금 보고 있는 페이지. 그 버튼을 강조한다 */
   current?: "rule" | "stats";
-  /** 메인: 첫 방문 모달·말풍선이 끝나기 전에는 헤더 말풍선을 숨긴다 */
+  /** 메인: 첫 방문 모달·말풍선이 끝나기 전이나 결과창이 열린 동안에는 헤더 말풍선을 숨긴다 */
   hideTooltip?: boolean;
-  /** 메인: 결과창이 열린 동안 로그인 버튼 강조 */
-  spotlight?: boolean;
 }
 
 /**
@@ -38,7 +36,6 @@ export default function HeaderActions({
   showShareLink,
   current,
   hideTooltip = false,
-  spotlight = false,
 }: HeaderActionsProps) {
   const { dark, toggle } = useDarkMode();
 
@@ -73,7 +70,7 @@ export default function HeaderActions({
         variant="classic"
       />
       {/* 로그인은 오른쪽 끝 (docs/archive/ui/header/plan.md 3) */}
-      <AuthButton hideTooltip={hideTooltip} tooltipAlign="end" spotlight={spotlight} />
+      <AuthButton hideTooltip={hideTooltip} tooltipAlign="end" />
     </div>
   );
 }

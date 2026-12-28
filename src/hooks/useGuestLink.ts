@@ -23,6 +23,11 @@ export function isGuestLinkPending(): boolean {
   }
 }
 
+/** 지금 합치는 중인지. 실패해 다음 방문을 기다리는 동안은 false라, 끝나기를 기다려도 되는지 알 수 있다 */
+export function isGuestLinkRunning(): boolean {
+  return linking;
+}
+
 /** 합치기 시도가 끝나면(성공·실패 모두) 부른다. 실패면 기록이 남아 있어 isGuestLinkPending()이 계속 true다. 구독을 푸는 함수를 돌려준다 */
 export function onGuestLinkSettled(listener: () => void): () => void {
   settledListeners.add(listener);

@@ -1,99 +1,122 @@
 "use client";
-import { ChevronRight, MessageSquare, Share2 } from "lucide-react";
+import { ChevronRight, Image as ImageIcon, MessageSquare, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import type { AnswerData } from "@/utils/api";
-import { SPOTLIGHT_ATTR } from "@/components/AuthButton";
-
-// 결과창 모달 (docs/archive/ui/result-box/plan.md)
+import type { DailyResult } from "@/types/stats";
+import { formatElapsed, resultTitle, resultTitleText } from "@/utils/gameResult";
+import { DistributionChart, DistributionPlaceholder } from "./DistributionChart";
 
 interface ResultDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   givenUp: boolean;
   attempts: number;
+  hints: number;
+  /** 걸린 시간(ms). 모르면 null */
+  elapsed: number | null;
   answer: AnswerData | null;
-  onShare: () => void;
+  streak: number | null;
+  /** 오늘의 통계. 기다리는 중이거나 못 받았으면 null */
+  daily: DailyResult | null;
+  dailyLoading: boolean;
+  /** 로그인하면 이어지는 기록이 있음을 알릴 게스트인지 */
+  isGuest: boolean;
+  /** 맞힌 순간에 열렸는지. 이때만 그래프를 움직인다 */
+  celebrate: boolean;
+  onLogin: () => void;
+  onShareImage: () => void;
+  onShareText: () => void;
   onFeedback: () => void;
 }
 
-// 정답은 흰 배경 + 메인 색(파랑) 포인트, 포기는 축하 색 없이 회색 (요구사항 7)
-const TONE = {
-  solved: { title: "text-blue-700 dark:text-blue-300", badge: "bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300" },
-  givenUp: { title: "text-gray-700 dark:text-zinc-250", badge: "bg-gray-200 dark:bg-zinc-700 text-gray-600 dark:text-zinc-400" },
+// 결과창과 공유 이미지에서 글자의 파랑은 축하, 내 성취, 링크에만 쓴다
+const TITLE_COLOR = {
+  solved: "text-blue-700 dark:text-blue-300",
+  givenUp: "text-gray-700 dark:text-zinc-250",
 };
 
-// 넘치면 안에서 스크롤
-const RESULT_CLASS = "max-w-md max-h-[85dvh] overflow-y-auto";
-
-export function ResultDialog({ open, onOpenChange, givenUp, attempts, answer, onShare, onFeedback }: ResultDialogProps) {
-  const tone = TONE[givenUp ? "givenUp" : "solved"];
+export function ResultDialog({
+  open,
+  onOpenChange,
+  givenUp,
+  attempts,
+  hints,
+  elapsed,
+  answer,
+  streak,
+  daily,
+  dailyLoading,
+  isGuest,
+  celebrate,
+  onLogin,
+  onShareImage,
+  onShareText,
+  onFeedback,
+}: ResultDialogProps) {
+  const title = resultTitle({ givenUp, solveOrder: daily?.solve_order ?? null, streak });
+  const record = [hints > 0 ? `힌트 ${hints}번` : "힌트 없음", elapsed === null ? null : formatElapsed(elapsed)].filter(Boolean);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        className={RESULT_CLASS}
-        aria-describedby={undefined}
-        // 강조된 헤더 로그인을 누를 때 결과창이 먼저 닫히면, 닫히는 동안 남은 배경이 클릭을 가로채 이동하지 않는다 (요구사항 8)
-        onPointerDownOutside={(e) => {
-          if ((e.target as Element | null)?.closest?.(`[${SPOTLIGHT_ATTR}]`)) e.preventDefault();
-        }}
-      >
+      {/* 넘치면 안에서 스크롤 */}
+      <DialogContent className="max-w-md max-h-[90dvh] overflow-y-auto" aria-describedby={undefined}>
         {/* 화면에 보이는 첫 줄은 축하 문구라, 창 이름은 스크린 리더용으로 따로 둔다 */}
         <DialogTitle className="sr-only">게임 결과</DialogTitle>
 
-        {/* 1. 축하(포기 안내) + 시도 횟수 */}
         <div className="pt-2 text-center">
-          <p className={`text-xl font-bold ${tone.title}`}>{givenUp ? "게임을 포기했어요." : "🎉 정답을 맞혔어요!"}</p>
-          <p className="mt-1 text-gray-700 dark:text-zinc-250">
-            {givenUp ? (
-              <>
-                아쉽지만 정답을 찾지 못했어요. {/* 좁은 화면에서 괄호 묶음이 두 줄로 갈라지지 않게 */}
-                <span className="whitespace-nowrap">({attempts}회 시도)</span>
-              </>
-            ) : (
-              `${attempts}번의 시도 끝에 정답을 맞혔어요!`
-            )}
+          <p className={`text-xl font-bold ${TITLE_COLOR[givenUp ? "givenUp" : "solved"]}`}>{resultTitleText(title)}</p>
+          <p className="mt-1 text-[15px] text-gray-700 dark:text-zinc-250">
+            {attempts}번 시도 · {record.join(" · ")}
           </p>
         </div>
 
-        {/* 2. 카테고리 뱃지 + 정답, 아래 설명. 정답은 날짜 제목에 크게 있으므로 강조하지 않는다 */}
+        {/* 정답은 날짜 제목에 크게 있으므로 강조하지 않는다 */}
         {answer && (
           <div className="rounded-lg bg-gray-50 dark:bg-zinc-800/50 px-4 py-3 text-sm text-left break-keep">
             <p className="flex flex-wrap items-center gap-2">
-              {answer.tag && (
-                <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${tone.badge}`}>{answer.tag}</span>
-              )}
+              {answer.tag && <span className="rounded bg-gray-200 dark:bg-zinc-700 px-1.5 py-0.5 text-xs text-gray-600 dark:text-zinc-400">{answer.tag}</span>}
               <span className="font-semibold text-gray-900 dark:text-zinc-250">{answer.word}</span>
+              {daily?.success_rate != null && (
+                <span className="ml-auto text-[13px] text-gray-500 dark:text-zinc-400">
+                  정답률 {daily.success_rate}%
+                </span>
+              )}
             </p>
             {answer.description && <p className="mt-1.5 text-gray-600 dark:text-zinc-400">{answer.description}</p>}
           </div>
         )}
 
-        {/* 3. 공유·피드백: 가운데 정렬한 작은 버튼 한 쌍 */}
-        <div className="flex justify-center gap-2">
-          <Button variant="outline" size="sm" onClick={onShare} className="text-gray-700 dark:text-zinc-250">
-            <Share2 className="mr-1.5 h-3.5 w-3.5" />
-            공유하기
-          </Button>
-          <Button variant="outline" size="sm" onClick={onFeedback} className="text-gray-700 dark:text-zinc-250">
-            <MessageSquare className="mr-1.5 h-3.5 w-3.5" />
+        {!givenUp &&
+          (daily?.distribution ? (
+            <DistributionChart distribution={daily.distribution} topPercent={daily.top_percent} animate={celebrate} />
+          ) : (
+            dailyLoading && <DistributionPlaceholder />
+          ))}
+
+        <div className="-mb-2 flex flex-col items-center gap-2.5">
+          {isGuest && !givenUp && (
+            <p className="text-center text-[13px] text-gray-500 dark:text-zinc-400">
+              <a href="/login" onClick={onLogin} className="text-blue-700 dark:text-blue-300 underline underline-offset-[3px]">
+                로그인
+              </a>
+              {streak !== null && streak >= 2 ? `하고 ${streak}일 연속 기록을 이어 가세요` : "하고 오늘 기록을 저장하세요"}
+            </p>
+          )}
+          <div className="flex justify-center gap-2">
+            <Button variant="outline" size="sm" onClick={onShareImage} className="text-gray-700 dark:text-zinc-250">
+              <ImageIcon className="mr-1.5 h-3.5 w-3.5" />
+              이미지로 공유
+            </Button>
+            <Button variant="outline" size="sm" onClick={onShareText} className="text-gray-700 dark:text-zinc-250">
+              <Share2 className="mr-1.5 h-3.5 w-3.5" />
+              텍스트로 공유
+            </Button>
+          </div>
+          <Button variant="ghost" size="sm" onClick={onFeedback} className="h-8 text-[13px] text-gray-500 dark:text-zinc-400">
+            <MessageSquare className="mr-1.5 h-[13px] w-[13px]" />
             피드백 보내기
           </Button>
-        </div>
-
-        {/* 4. 맨 아래 가운데: 다음 퀴즈 시각 안내(정답 교체 매일 00시 KST, docs/rules/user-guide.md R-3) + 계속 플레이.
-            계속 플레이는 밑줄 친 작은 글자 버튼이고 누르면 닫힘. 하루 한 번 게임이라 "다시 플레이"로 읽히지 않는 문구 (요구사항 2-4).
-            로그인 안내는 결과창 안이 아니라 헤더 로그인 강조로 (요구사항 2-5, 8) */}
-        <div className="-mb-1 flex flex-col items-center gap-1">
-          <p className="text-xs text-gray-400 dark:text-zinc-450">새로운 퀴즈는 매일 밤 12시에 열려요</p>
-          <button
-            type="button"
-            onClick={() => onOpenChange(false)}
-            className="text-xs sm:text-sm text-gray-500 dark:text-zinc-400 underline underline-offset-4 decoration-gray-300 dark:decoration-zinc-600 hover:text-gray-700 dark:hover:text-zinc-250"
-          >
-            그때까지 순위권 단어 찾아보기
-          </button>
         </div>
       </DialogContent>
     </Dialog>
@@ -106,7 +129,7 @@ interface ResultStripProps {
   onReopen: () => void;
 }
 
-/** 날짜·정답 제목과 입력창 사이 완료 표시: 배경 없는 한 줄 "요약 · 결과창 보기 ›". 줄 전체가 버튼 (요구사항 4, 7) */
+/** 날짜·정답 제목과 입력창 사이 완료 표시. 줄 전체가 버튼 */
 export function ResultStrip({ givenUp, attempts, onReopen }: ResultStripProps) {
   return (
     <button
@@ -118,7 +141,7 @@ export function ResultStrip({ givenUp, attempts, onReopen }: ResultStripProps) {
         {givenUp ? `${attempts}번 시도 후 포기했어요` : `${attempts}번째 시도에 정답을 맞혔어요`}
       </span>
       <span aria-hidden="true" className="text-gray-300 dark:text-zinc-450">·</span>
-      <span className="flex items-center text-gray-500 dark:text-zinc-400 group-hover:text-gray-700 dark:group-hover:text-zinc-250">
+      <span className="flex items-center whitespace-nowrap text-gray-500 dark:text-zinc-400 group-hover:text-gray-700 dark:group-hover:text-zinc-250">
         결과창 보기
         <ChevronRight className="h-4 w-4" aria-hidden="true" />
       </span>

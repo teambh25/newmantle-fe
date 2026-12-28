@@ -133,8 +133,13 @@ function route(req, url) {
     if (!userKeyFromAuth(req)) return [401, { detail: "login required" }];
     return [200, statsOverview(url.searchParams.get("start_date"))];
   }
+  if (p.startsWith("/v2/stats/daily/")) {
+    const percents = [9, 8, 21, 29, 22, 5, 4, 2];
+    const starts = [1, 11, 26, 51, 101, 151, 201, 301];
+    const bars = percents.map((percent, i) => ({ from: starts[i], to: starts[i + 1] ? starts[i + 1] - 1 : null, percent }));
+    return [200, { solve_order: null, top_percent: 29, success_rate: 81, distribution: { bars, my_bar_index: 2 } }];
+  }
   if (p === "/v2/stats/streak") {
-    if (!userKeyFromAuth(req)) return [401, { detail: "login required" }];
     return [200, { current_streak: 4 }];
   }
   if ((m = /^\/v2\/stats\/(guest|user)\/[^/]+\/([^/]+)$/.exec(p))) {

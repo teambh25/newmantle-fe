@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import WordTable, { SELECTED_HEADER } from "./WordTable";
 import { selectedCell, zoomPercent } from "@/utils/excelSheet";
 import { GameForm } from "./GameForm";
-import { GameResult, resultRowCount } from "./GameResult";
+import { GameResult, resultRows } from "./GameResult";
 import ExcelFeedbackDialog from "@/components/excel/FeedbackDialog";
 import { RankChart } from "./RankChart";
 import { ResultTabs, type SlotView } from "./ResultTabs";
@@ -12,6 +12,9 @@ import { TopBar } from "./TopBar";
 import { HistoryHeader, type SortControl } from "./HistoryHeader";
 import type { useProgressView } from "@/hooks/useProgressView";
 import { REQUEST_ERROR_MESSAGES, useGameScreen } from "@/hooks/useGameScreen";
+import { useAuthUser } from "@/hooks/useAuthUser";
+import { useDailyResult } from "@/hooks/useDailyResult";
+import { useShareImage } from "@/hooks/useShareImage";
 import { useShareLink } from "@/hooks/useShareLink";
 import { useGameDate } from "@/hooks/useGameDate";
 import { excelFileName } from "@/utils/date";
@@ -19,6 +22,8 @@ import HintButton from "../HintButton";
 import { focusGameInput } from "@/utils/gameFocus";
 import GiveUpButton from "../GiveUpButton";
 import SessionStallDialog from "@/components/SessionStallDialog";
+import { ShareImagePreview } from "@/components/ShareImagePreview";
+import { shareImageContent } from "@/utils/shareImage";
 
 /** 기록 아래 빈 행 수 */
 const SHEET_FILLER_ROWS = 30;
@@ -48,10 +53,13 @@ export default function NewMantleForm({ progressView: { view: progressView, read
     requestError,
     clearRequestError,
   } = useGameScreen(gameDate, "excel", barMode ? "bar" : "card", historySort.sort);
-  const { share } = useShareLink({
+  const { share, streak } = useShareLink({
     gameDate,
     game: gameLogic,
   });
+  const { user, viewer } = useAuthUser();
+  const { data: daily, loading: dailyLoading, load: loadDaily } = useDailyResult({ gameDate, viewer, userId: user?.id ?? null });
+  const { shareImage, preview, closePreview } = useShareImage(gameDate);
 
   useEffect(() => {
     setMounted(true);
@@ -59,6 +67,11 @@ export default function NewMantleForm({ progressView: { view: progressView, read
   useEffect(() => {
     if (result.over) setView("result");
   }, [result.over]);
+  // classic은 결과창을 열 때마다 받는다. excel은 결과가 시트에 늘 있어, 결과가 보이게 될 때와 사용자가 바뀔 때 받는다
+  const resultShown = result.over && (barMode || view === "result");
+  useEffect(() => {
+    if (resultShown && gameDate && viewer !== "loading") loadDaily();
+  }, [resultShown, gameDate, viewer, loadDaily]);
   // 그래프로 바꾸면 끝난 뒤 탭이 생기고 결과부터 보인다
   useEffect(() => {
     if (progressView === "chart") setView("result");
@@ -69,10 +82,16 @@ export default function NewMantleForm({ progressView: { view: progressView, read
   // 상단바 모드는 그래프 대신 표 머리 아래 상단바, 끝난 뒤에도 탭 없이 결과만 (progress-view-toggle Dec-17, Dec-20)
   let row = 1;
   const tabsRow = result.over && !barMode ? row++ : null;
-  const showResult = result.over && (barMode || view === "result");
-  const resultRow = showResult ? row : null;
-  if (resultRow !== null) row += resultRowCount(result.answer);
-  const chartRow = !showResult && !barMode && viewReady ? row++ : null;
+  const resultRow = resultShown ? row : null;
+  const rows = resultRows({
+    givenUp: result.givenUp,
+    answer: result.answer,
+    daily,
+    dailyPending: !daily && (dailyLoading || viewer === "loading"),
+    streak,
+  });
+  if (resultRow !== null) row += rows.count;
+  const chartRow = !resultShown && !barMode && viewReady ? row++ : null;
   const headerRow = row++;
   const topBarRow = barMode && viewReady ? row++ : null;
   const historyStart = row;
@@ -121,14 +140,23 @@ export default function NewMantleForm({ progressView: { view: progressView, read
       {resultRow !== null && (
         <GameResult
           startRow={resultRow}
+          rows={rows}
           givenUp={result.givenUp}
           attempts={result.attempts}
-          answer={result.answer}
-          onShare={share}
+          hints={result.hints}
+          elapsed={result.elapsed}
+          daily={daily}
+          onShareImage={() =>
+            shareImage(
+              shareImageContent({ gameDate, game: gameLogic, attempts: result.attempts, elapsed: result.elapsed, streak, daily }),
+            )
+          }
+          onShareText={share}
           onFeedbackOpen={() => setFeedbackOpen(true)}
         />
       )}
 
+      <ShareImagePreview src={preview} onClose={closePreview} />
       <ExcelFeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} entry="result" />
 
       {chartRow !== null && (

@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { useToast } from "@/components/ui/use-toast";
 import { useGameState, type GameRequestKind } from "@/hooks/useGameState";
 import { buildBoard, type SubmitNotice } from "@/utils/board";
+import { elapsedMs, hintCount } from "@/utils/gameResult";
 import type { HistorySort } from "@/utils/analytics";
 
 /** 요청 실패 안내. 짧게, 어떤 기능이 실패했는지만 (docs/archive/ui/progress-card/plan.md 3) */
@@ -114,6 +115,8 @@ export function useGameScreen(
     over: game.gameCompleted || game.givenUp,
     givenUp: game.givenUp,
     attempts: game.solvedAttempts ?? game.correctAttempts,
+    hints: hintCount(game),
+    elapsed: elapsedMs(game),
     answer: game.sortedWords.find((w) => w.correct)?.answer ?? null,
   };
 

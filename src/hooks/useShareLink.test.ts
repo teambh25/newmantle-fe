@@ -9,6 +9,7 @@ const SOLVED_GAME = {
   solvedAttempts: 1,
   gameCompleted: true,
   givenUp: false,
+  hintUsed: 0,
   initialConsonantHintUsed: false,
   shareFlow: [],
 };

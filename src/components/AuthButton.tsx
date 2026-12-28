@@ -10,8 +10,6 @@ interface AuthButtonProps {
     hideTooltip?: boolean
     /** 말풍선 정렬. 화면 오른쪽 끝에 있으면 "end"로 버튼 오른쪽에 맞춰 화면 밖으로 잘리지 않게 (docs/archive/ui/header/plan.md 3) */
     tooltipAlign?: 'center' | 'end'
-    /** 결과창이 열린 동안 로그인 버튼을 어두운 배경 위로 띄우고 저장 안내 말풍선 (docs/archive/ui/result-box/plan.md 요구사항 8) */
-    spotlight?: boolean
     /** excel은 녹색 헤더 위라 옆 아이콘 버튼과 같은 밝은 버튼 + 녹색 글씨 (docs/specs/excel-ui Dec-16) */
     variant?: 'classic' | 'excel'
 }
@@ -22,11 +20,7 @@ const LOGIN_STYLE = {
     excel: 'rounded-sm border border-gray-300 bg-[#f3f2f1] text-[#217346] hover:bg-[#e1dfdd]',
 }
 
-const SPOTLIGHT_TOOLTIP_ID = 'login-spotlight-tooltip'
-/** 결과창이 이 표시가 붙은 요소를 누를 때는 바깥 클릭으로 닫히지 않는다 (GameResult.tsx) */
-export const SPOTLIGHT_ATTR = 'data-result-spotlight'
-
-export default function AuthButton({ hideTooltip = false, tooltipAlign = 'center', spotlight = false, variant = 'classic' }: AuthButtonProps) {
+export default function AuthButton({ hideTooltip = false, tooltipAlign = 'center', variant = 'classic' }: AuthButtonProps) {
     const { user, isLoading, signedOutUnknown } = useAuthUser()
     const [showTooltip, setShowTooltip] = useState(false)
 
@@ -41,9 +35,7 @@ export default function AuthButton({ hideTooltip = false, tooltipAlign = 'center
     }
 
     // 보인 지 5초 뒤 닫은 것과 같이 처리 (docs/archive/ui/header/plan.md 5)
-    // 강조 말풍선이 떠 있는 동안 기존 말풍선은 숨긴다 (5초 카운트도 멈춤)
-    const tooltipVisible = !isLoading && !user && showTooltip && !hideTooltip && !spotlight
-    const spotlightVisible = !isLoading && !user && spotlight
+    const tooltipVisible = !isLoading && !user && showTooltip && !hideTooltip
     useAutoDismiss(tooltipVisible, dismissTooltip)
 
     // 로그인 확인 전에도 로그인 버튼을 바로 보인다. 로그인 쿠키가 있으면 globals.css가 숨긴다
@@ -61,24 +53,12 @@ export default function AuthButton({ hideTooltip = false, tooltipAlign = 'center
 
     return (
         <div className="relative flex flex-col items-center">
-            {/* 강조: 모달 배경(z-50) 위로 올리고, 모달이 막은 클릭(body pointer-events: none)도 받는다 */}
             <a
                 href="/login"
-                aria-describedby={spotlightVisible ? SPOTLIGHT_TOOLTIP_ID : undefined}
-                {...(spotlightVisible ? { [SPOTLIGHT_ATTR]: '' } : {})}
-                className={`text-sm px-3 py-1.5 ${LOGIN_STYLE[variant]} transition font-semibold whitespace-nowrap ${spotlightVisible ? 'relative z-[60] pointer-events-auto shadow-[0_0_18px_6px_rgba(147,197,253,0.75)] dark:shadow-[0_0_14px_4px_rgba(147,197,253,0.4)]' : ''}`}
+                className={`text-sm px-3 py-1.5 ${LOGIN_STYLE[variant]} transition font-semibold whitespace-nowrap`}
             >
                 로그인
             </a>
-            {spotlightVisible && (
-                <div
-                    id={SPOTLIGHT_TOOLTIP_ID}
-                    className={`absolute top-full mt-2.5 ${tooltipAlign === 'end' ? 'right-0' : ''} bg-white dark:bg-zinc-700 text-gray-800 dark:text-zinc-250 text-xs sm:text-sm font-medium rounded-md px-2.5 py-1.5 whitespace-nowrap leading-tight shadow-lg z-[9999]`}
-                >
-                    로그인해서 오늘의 플레이 기록을 저장하세요!
-                    <div className={`absolute -top-1 ${tooltipAlign === 'end' ? 'right-6' : 'left-1/2 -translate-x-1/2'} w-2 h-2 bg-white dark:bg-zinc-700 rotate-45`} />
-                </div>
-            )}
             {tooltipVisible && (
                 <div
                     className={`absolute top-full mt-1.5 ${tooltipAlign === 'end' ? 'right-0' : ''} bg-white dark:bg-zinc-700 text-gray-700 dark:text-zinc-250 text-xs rounded-md px-2 py-1.5 whitespace-nowrap leading-tight text-center shadow-md border border-gray-200 dark:border-zinc-700 z-40 cursor-pointer`}

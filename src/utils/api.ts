@@ -154,7 +154,7 @@ export const getRecentAnswer = async (gameDate: string): Promise<AnswerData> => 
   };
 };
 
-import { StatOverviewResp } from "../types/stats";
+import { DailyResult, StatOverviewResp } from "../types/stats";
 
 /** 서버가 응답한 실패. 다시 보내도 같은 결과인지 상태 코드로 가린다 */
 export class LinkGuestStatsError extends Error {
@@ -176,12 +176,16 @@ export const linkGuestStats = async (guestId: string): Promise<void> => {
   }
 };
 
-/** 회원의 현재 연속 정답 일수. 오늘(KST) 정답이 바로 반영된다 */
-export const fetchStreak = async (): Promise<number> => {
+/**
+ * 현재 연속 정답 일수. 오늘(KST) 정답이 바로 반영된다. 게스트는 최대 7
+ * as와 다른 신원으로 나가게 되면 보내지 않고 실패한다: 회원의 토큰 갱신이 실패하면 게스트 id가 붙어 다른 사람의 일수가 온다
+ */
+export const fetchStreak = async (as: "member" | "guest"): Promise<number> => {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 5000);
   try {
     const authHeader = await getAuthHeader();
+    if (("Authorization" in authHeader) !== (as === "member")) throw new Error(`fetchStreak: not a ${as} session`);
     const response = await fetch(`${API_BASE_URL}/v2/stats/streak`, { signal: controller.signal, headers: { ...authHeader } });
     clearTimeout(timeoutId);
     if (!response.ok) throw new Error(`fetchStreak failed: ${response.status}`);
@@ -190,6 +194,21 @@ export const fetchStreak = async (): Promise<number> => {
   } catch (error) {
     if ((error as Error).name === "AbortError") throw new Error("Request timeout");
     throw error;
+  }
+};
+
+/** 결과창 통계. 게임 요청과 같은 신원으로 조회해, 로그인 장애 때 임시 게스트로 끝낸 게임도 볼 수 있다 */
+export const fetchDailyResult = async (gameDate: string): Promise<DailyResult> => {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 5000);
+  try {
+    const tempGuestId = getTempGuestId();
+    const headers: Record<string, string> = tempGuestId ? { 'X-Guest-Id': tempGuestId } : await getAuthHeader();
+    const response = await fetch(`${API_BASE_URL}/v2/stats/daily/${gameDate}`, { signal: controller.signal, headers });
+    if (!response.ok) throw new Error(`fetchDailyResult failed: ${response.status}`);
+    return await response.json();
+  } finally {
+    clearTimeout(timeoutId);
   }
 };
 

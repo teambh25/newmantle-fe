@@ -10,6 +10,9 @@ import { useEffect, useMemo, useState } from 'react'
 export type NicknameStatus = 'loading' | 'set' | 'missing' | 'unknown'
 
 /** signedOutUnknown: 로그인 정보를 못 가져왔지만 세션 쿠키가 남아 있다. 로그아웃이 아니라 장애일 수 있다 */
+/** 화면이 누구로 보이는지. unknown: 로그인 장애로 회원인지 모름(게임은 게스트로 나간다) */
+export type Viewer = 'loading' | 'unknown' | 'guest' | 'member'
+
 type AuthInfo = { user: User | null; nickname: string | null; nicknameStatus: NicknameStatus; signedOutUnknown?: boolean }
 
 // 헤더의 여러 컴포넌트(계정 영역, 통계 아이콘, 설정 메뉴)와 닉네임 설정 창이 동시에 마운트되므로,
@@ -132,5 +135,7 @@ export function useAuthUser() {
         : nicknameStatus === 'unknown' ? null
         : user.email?.split('@')[0] || ''
 
-    return { user, displayName, nicknameStatus, isLoading, signedOutUnknown, signOut }
+    const viewer: Viewer = isLoading ? 'loading' : user ? 'member' : signedOutUnknown ? 'unknown' : 'guest'
+
+    return { user, viewer, displayName, nicknameStatus, isLoading, signedOutUnknown, signOut }
 }

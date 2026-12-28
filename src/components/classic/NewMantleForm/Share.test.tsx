@@ -41,10 +41,10 @@ async function solve(stub: () => void) {
   return { ...view, result };
 }
 
-const shareButton = (result: HTMLElement) => within(result).getByRole("button", { name: /공유/ });
+const shareButton = (result: HTMLElement) => within(result).getByRole("button", { name: /텍스트로 공유/ });
 
 describe("공유하기", () => {
-  it("게스트, 터치 기기, 공유 시트가 있음, 정답 후 → 공유하기 → 공유 시트에 텍스트 하나만 넘어가고(링크는 텍스트 안), 연속 일수가 없고, Result Shared가 native_share로 나감", async () => {
+  it("게스트, 터치 기기, 공유 시트가 있음, 정답 후 → 공유하기 → 공유 시트에 텍스트 하나만 넘어가고(링크는 텍스트 안), Result Shared가 native_share로 나감", async () => {
     asTouchDevice();
     const share = vi.fn().mockResolvedValue(undefined);
     const { user, result } = await solve(() => stubNavigator("share", share));
@@ -54,10 +54,8 @@ describe("공유하기", () => {
     const data = share.mock.calls[0][0];
     expect(Object.keys(data)).toEqual(["text"]);
     expect(data.text).toContain(`${window.location.origin}/?`);
-    expect(data.text).not.toMatch(/일 연속/);
-    expect(gameServer.count("streak")).toBe(0);
     await waitFor(() =>
-      expect(amplitudeEvents("Result Shared")).toEqual([expect.objectContaining({ method: "native_share", link_included: true })])
+      expect(amplitudeEvents("Result Shared")).toEqual([expect.objectContaining({ format: "text", method: "native_share", link_included: true })])
     );
   });
 

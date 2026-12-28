@@ -31,7 +31,8 @@ function gameData(scenario, today, now) {
     hintUsed: s.words.filter((x) => x.attempt === -1 && x.rank > 0).length,
     givenUp: !!s.givenUp,
     initialConsonantHintUsed: s.words.some((x) => x.attempt === -1 && x.rank === 0),
-    firstActionAt: now,
+    firstActionAt: now - 8 * 60_000,
+    endedAt: s.solved || s.givenUp ? now : null,
   });
 }
 
@@ -162,6 +163,11 @@ export const SCREENS = [
     title: "excel 메인 · 순위 골고루",
     storage: ({ today, now }) => ({ ...RETURNING, "newmantle-ui-theme": "excel", [GAME_KEY]: gameData("spread", today, now) }),
   },
+  ...["solved", "gave-up"].map((id) => ({
+    id: `excel-${id}`,
+    title: `excel 메인 · ${id === "solved" ? "맞힘" : "포기"}`,
+    storage: ({ today, now }) => ({ ...RETURNING, "newmantle-ui-theme": "excel", [GAME_KEY]: gameData(id, today, now) }),
+  })),
   {
     id: "excel-recent",
     title: "excel 메인 · 기록순 정렬",

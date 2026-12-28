@@ -2,7 +2,7 @@
 # Supabase 인스턴스 메트릭 스냅샷 (Swap·디스크·메모리). 키는 출력하지 않는다.
 # 사용: bash snap-metrics.sh   (키 파일: ~/.newmantle-service-role, 권한 600)
 set -euo pipefail
-FE=/home/inseo/Desktop/newmantle/newmantle-fe
+FE="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 OUT=$FE/docs/specs/db-perf/metrics
 mkdir -p "$OUT"
 URL=$(grep '^NEXT_PUBLIC_SUPABASE_URL=' "$FE/.env" | cut -d= -f2- | tr -d '"'"'"' ')
