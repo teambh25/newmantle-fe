@@ -1,8 +1,9 @@
 // 공유 텍스트: 게임 이름과 결과, 날짜 설명 줄과 스파크라인, 시도 줄과 결과 문장, 도전 문장과 링크. classic·excel이 같이 쓴다
 import type { SubmittedWord } from "@/utils/api";
 import type { GameData, ShareFlowEntry } from "@/hooks/useGameState";
+import { hintCount } from "@/utils/gameResult";
 
-export type ShareGame = Pick<GameData, "submittedWords" | "solvedAttempts" | "givenUp" | "initialConsonantHintUsed" | "shareFlow">;
+export type ShareGame = Pick<GameData, "submittedWords" | "solvedAttempts" | "givenUp" | "hintUsed" | "initialConsonantHintUsed" | "shareFlow">;
 type Outcome = "solved" | "givenUp";
 
 /** 입력 막대가 이보다 많으면 묶는다 */
@@ -57,8 +58,8 @@ export function sparkline(flow: ShareFlowEntry[], outcome: Outcome): string {
   return shown.join("") + END_CELL[outcome];
 }
 
-/** 이 기기에서 처음부터 끝까지 기록한 흐름인지. 제출 칸 수가 시도 횟수와 같아야 한다 */
-function completeFlow(game: ShareGame): ShareFlowEntry[] | null {
+/** 이 기기에서 처음부터 끝까지 기록한 흐름. 제출 칸 수가 시도 횟수와 다르면 null */
+export function completeFlow(game: ShareGame): ShareFlowEntry[] | null {
   const flow = game.shareFlow;
   if (!flow) return null;
   const submissions = flow.filter((e) => typeof e === "number" || e === "answer").length;
@@ -86,24 +87,23 @@ function streakEmoji(days: number): string {
   return "";
 }
 
-/** 첫 줄. 연속 일수가 있으면 일수, 없으면(게스트, 포기, 못 받음) 오늘의 단어 결과 한 문장 */
+/** 첫 줄. 연속 일수가 있으면 일수, 없으면(포기, 못 받음) 오늘의 단어 결과 한 문장 */
 function outcomeLine(outcome: Outcome, streak: number | null): string {
   // 포기한 날은 연속이 끊겨 일수를 붙이지 않는다. 정답이어도 0이 올 수 있다(자정을 넘겨 어제 퀴즈를 맞혔는데 오늘은 포기 등)
   if (outcome === "solved" && streak !== null && streak >= 1) return `[뉴맨틀] ${streak}일 연속 성공${streakEmoji(streak)}`;
   return outcome === "solved" ? "[뉴맨틀] 오늘의 단어 맞추기 성공" : "[뉴맨틀] 오늘의 단어 맞추기 실패";
 }
 
-/** 일반 힌트 횟수는 초성을 빼고 센다 */
 function tryLine(game: ShareGame): string {
-  const hints = game.submittedWords.filter((w) => w.attempt === -1 && !w.correct && w.rank > 0).length;
-  const notes = [hints > 0 ? `힌트 ${hints}회` : null, game.initialConsonantHintUsed ? "초성 사용" : null].filter(Boolean);
-  return [`${game.solvedAttempts ?? 0}번 시도`, ...(notes.length ? notes : ["힌트 X"])].join(" · ");
+  const hints = hintCount(game);
+  return `${game.solvedAttempts ?? 0}번 시도 · ${hints > 0 ? `힌트 ${hints}회` : "힌트 X"}`;
 }
 
-/** 힌트로 받은 순위를 그냥 적으면 스스로 찾은 것처럼 읽혀서 힌트라고 밝힌다 */
-function resultLine(outcome: Outcome, best: ReturnType<typeof bestRank>): string | null {
+/** 몇 위까지 갔다가 끝났는지. 힌트로 받은 순위를 그냥 적으면 스스로 찾은 것처럼 읽혀서 힌트라고 밝힌다 */
+export function resultLine(game: ShareGame): string | null {
+  const best = bestRank(game);
   const where = best && (best.byHint ? `${best.rank}위 힌트` : `${best.rank}위 단어`);
-  if (outcome === "solved") return where ? `${where}에서 정답` : "바로 정답";
+  if (!game.givenUp) return where ? `${where}에서 정답` : "바로 정답";
   return where ? `${where}에서 포기` : null;
 }
 
@@ -121,7 +121,7 @@ export function buildShareLink(origin: string): string {
 interface ShareTextInput {
   gameDate: string;
   game: ShareGame;
-  /** 회원의 연속 정답 일수. 게스트이거나 아직 못 받았으면 null */
+  /** 연속 정답 일수. 아직 못 받았으면 null */
   streak: number | null;
   /** null이면 링크와 도전 문장을 뺀다 */
   link: string | null;
@@ -140,7 +140,7 @@ export function buildShareText({ gameDate, game, streak, link }: ShareTextInput)
   }
 
   lines.push("", tryLine(game));
-  const result = resultLine(outcome, bestRank(game));
+  const result = resultLine(game);
   if (result) lines.push(result);
 
   if (link) lines.push("", "오늘의 단어 도전하기", link);

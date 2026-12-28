@@ -37,7 +37,9 @@ function seed(s: Scenario) {
       hintUsed: s.words.filter((x) => x.attempt === -1 && x.rank > 0).length,
       givenUp: !!s.givenUp,
       initialConsonantHintUsed: s.words.some((x) => x.attempt === -1 && x.rank === 0),
-      firstActionAt: Date.now(),
+      // 결과창의 걸린 시간 확인용
+      firstActionAt: Date.now() - 8 * 60_000,
+      endedAt: s.solved || s.givenUp ? Date.now() : null,
     }),
   );
   localStorage.setItem(RULE_MODAL_SEEN_KEY, "1");

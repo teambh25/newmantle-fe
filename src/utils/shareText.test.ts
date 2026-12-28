@@ -29,6 +29,7 @@ function played(flow: ShareFlowEntry[], end: "solved" | "givenUp" = "solved"): S
     submittedWords: words,
     solvedAttempts: attempt,
     givenUp: end === "givenUp",
+    hintUsed: flow.filter((e) => typeof e === "object").length,
     initialConsonantHintUsed: flow.includes("consonant"),
     shareFlow: flow,
   };
@@ -89,13 +90,14 @@ describe("스파크라인", () => {
 });
 
 describe("공유 텍스트", () => {
-  it("힌트 안 씀 / 초성만 / 일반 힌트만 / 둘 다 → 시도 줄의 힌트 정보가 네 경우마다 다르고, 일반 힌트 횟수에 초성이 들어가지 않음", () => {
+  it("힌트 없음 / 초성만 / 일반만 / 둘 다 → 초성을 1회로 합친 횟수 하나만 적는다", () => {
     const none = tryLine(text(played([500, "answer"])));
     const consonantOnly = tryLine(text(played(["consonant", 500, "answer"])));
     const hintsOnly = tryLine(text(played([500, { hint: 400 }, { hint: 300 }, "answer"])));
     const both = tryLine(text(played([500, { hint: 400 }, { hint: 300 }, "consonant", "answer"])));
-    expect(new Set([none, consonantOnly, hintsOnly, both]).size).toBe(4);
-    expect(both).toMatch(/힌트 2회/);
+    expect(none).not.toMatch(/힌트 \d/);
+    expect([consonantOnly, hintsOnly, both].map((l) => l.match(/힌트 (\d+)회/)?.[1])).toEqual(["1", "2", "3"]);
+    expect(both).not.toMatch(/초성/);
   });
 
   it("스스로 찾은 순위가 최고인 채 정답 → 결과 문장에 그 순위, 힌트 표시 없음", () => {
@@ -130,7 +132,7 @@ describe("공유 텍스트", () => {
     expect(resultLine(text(played([-1, -1], "givenUp")))).toBe("");
   });
 
-  it("회원 정답, 연속 1일 / 2일 / 6일 / 7일 / 29일 / 30일 / 99일 / 100일 → 연속 일수, 구간 이모지는 1일 없음, 2·6일 같은 이모지, 7·29일, 30·99일, 100일이 각각 다름", () => {
+  it("정답, 연속 1일 / 2일 / 6일 / 7일 / 29일 / 30일 / 99일 / 100일 → 연속 일수, 구간 이모지는 1일 없음, 2·6일 같은 이모지, 7·29일, 30·99일, 100일이 각각 다름", () => {
     const game = played([500, "answer"]);
     const emojiOf = (n: number) => {
       const h = headline(text(game, { streak: n }));
@@ -146,17 +148,17 @@ describe("공유 텍스트", () => {
     expect(new Set(tiers).size).toBe(4);
   });
 
-  it("회원 포기 (연속 일수 있음) → 연속 일수 없이 포기 결과", () => {
+  it("포기 (연속 일수 있음) → 연속 일수 없이 포기 결과", () => {
     const game = played([500], "givenUp");
     expect(headline(text(game, { streak: 5 }))).toBe(headline(text(game)));
     expect(headline(text(game, { streak: 5 }))).not.toBe(headline(text(played([500, "answer"]))));
   });
 
-  it("게스트 정답 / 회원인데 연속 일수 없음(조회 중·실패) → 연속 일수 없이 오늘의 단어 결과 문장", () => {
+  it("정답, 연속 일수 없음(조회 중·실패) → 연속 일수 없이 오늘의 단어 결과 문장", () => {
     expect(headline(text(played([500, "answer"])))).not.toMatch(/\d/);
   });
 
-  it("회원 정답, 연속 0일 → 게스트 정답과 같은 첫 줄", () => {
+  it("정답, 연속 0일 → 연속 일수가 없을 때와 같은 첫 줄", () => {
     const game = played([500, "answer"]);
     expect(headline(text(game, { streak: 0 }))).toBe(headline(text(game)));
   });

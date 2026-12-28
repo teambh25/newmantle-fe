@@ -1,0 +1,55 @@
+// 결과창과 공유 이미지에 같이 쓰는 내 결과: 제목, 힌트 횟수, 걸린 시간
+import type { GameData } from "@/hooks/useGameState";
+
+export type ResultTitle =
+  | { kind: "order"; order: number }
+  | { kind: "streak"; days: number }
+  | { kind: "solved" }
+  | { kind: "givenUp" };
+
+interface ResultTitleInput {
+  givenUp: boolean;
+  /** 그날 몇 번째로 맞혔는지. 100번째 뒤이거나 못 받았으면 null */
+  solveOrder: number | null;
+  streak: number | null;
+}
+
+/** 가장 드문 것부터: 순번 → 연속 일수(1일 연속은 어색해 2일부터) → 기본 축하 */
+export function resultTitle({ givenUp, solveOrder, streak }: ResultTitleInput): ResultTitle {
+  if (givenUp) return { kind: "givenUp" };
+  if (solveOrder !== null) return { kind: "order", order: solveOrder };
+  if (streak !== null && streak >= 2) return { kind: "streak", days: streak };
+  return { kind: "solved" };
+}
+
+export function resultTitleText(title: ResultTitle): string {
+  switch (title.kind) {
+    case "order":
+      return `🎉 ${title.order}번째로 정답을 맞혔어요!`;
+    case "streak":
+      return `🎉 ${title.days}일 연속으로 맞혔어요!`;
+    case "solved":
+      return "🎉 정답을 맞혔어요!";
+    case "givenUp":
+      return "게임을 포기했어요.";
+  }
+}
+
+/** 서버처럼 초성 힌트도 1회로 센다. hintUsed는 일반 힌트만 센 값이다 */
+export function hintCount(game: Pick<GameData, "hintUsed" | "initialConsonantHintUsed">): number {
+  return game.hintUsed + (game.initialConsonantHintUsed ? 1 : 0);
+}
+
+/** 첫 행동부터 끝날 때까지. 끝난 시각을 저장하기 전에 끝낸 기록이면 null */
+export function elapsedMs({ firstActionAt, endedAt }: Pick<GameData, "firstActionAt" | "endedAt">): number | null {
+  if (endedAt === null) return null;
+  return Math.max(0, endedAt - (firstActionAt ?? endedAt));
+}
+
+export function formatElapsed(ms: number): string {
+  const minutes = Math.floor(ms / 60_000);
+  if (minutes < 1) return "1분 미만";
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return [hours > 0 && `${hours}시간`, rest > 0 && `${rest}분`].filter(Boolean).join(" ");
+}
