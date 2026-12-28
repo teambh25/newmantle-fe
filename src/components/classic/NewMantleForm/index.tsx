@@ -82,8 +82,8 @@ export default function NewMantleForm({
     gameDate,
     game: gameLogic,
   });
-  const { viewer, nicknameStatus } = useAuthUser();
-  const { data: daily, loading: dailyLoading, load: loadDaily } = useDailyResult({ gameDate, viewer });
+  const { user, viewer, nicknameStatus } = useAuthUser();
+  const { data: daily, loading: dailyLoading, load: loadDaily } = useDailyResult({ gameDate, viewer, userId: user?.id ?? null });
   const shareImage = useShareImage(gameDate);
   // 결과창은 정답·포기 그 순간에만 자동으로 연다. 꽃가루와 제목의 정답이 먼저 보이게 짧게 늦춘다 (docs/archive/ui/result-box/plan.md 요구사항 1)
   const openResultSoon = ({ solved }: { solved: boolean }) => {

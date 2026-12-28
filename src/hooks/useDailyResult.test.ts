@@ -18,9 +18,9 @@ beforeEach(() => {
 });
 
 const DATE = "2026-12-07";
-type Props = { viewer: Viewer; gameDate?: string };
+type Props = { viewer: Viewer; userId?: string; gameDate?: string };
 const open = (props: Props) =>
-  renderHook((p: Props) => useDailyResult({ gameDate: p.gameDate ?? DATE, viewer: p.viewer }), { initialProps: props });
+  renderHook((p: Props) => useDailyResult({ gameDate: p.gameDate ?? DATE, viewer: p.viewer, userId: p.userId ?? null }), { initialProps: props });
 const settle = () => act(() => new Promise<void>((r) => setTimeout(r, 20)));
 async function load(h: ReturnType<typeof open>) {
   act(() => h.result.current.load());
@@ -76,6 +76,44 @@ describe("누구의 통계인지", () => {
     await settle();
     expect(requests()).toHaveLength(1);
     expect(h.result.current.data).toEqual(DAILY_RESULT);
+  });
+
+  it("게스트 기록 합치기가 이미 실패함 → 통계 없이 기다리는 상태가 끝난다", async () => {
+    auth.session = { access_token: "test-token" };
+    // 실패한 뒤에는 합칠 기록 표시만 남고 합치는 중이 아니다
+    loggedInAfterGuest();
+    const h = open({ viewer: "member" });
+    await load(h);
+    expect(requests()).toHaveLength(0);
+    expect(h.result.current).toMatchObject({ data: null, loading: false });
+  });
+
+  it.each<[string, Props]>([
+    ["로그아웃", { viewer: "guest" }],
+    ["다른 회원", { viewer: "member", userId: "b" }],
+  ])("통계를 받은 뒤 다른 탭에서 %s → 이전 사용자의 통계를 주지 않는다", async (_, next) => {
+    auth.session = { access_token: "a-token" };
+    const h = open({ viewer: "member", userId: "a" });
+    await load(h);
+    expect(h.result.current.data).toEqual(DAILY_RESULT);
+    h.rerender(next);
+    expect(h.result.current.data).toBeNull();
+  });
+
+  it("통계를 기다리는 중에 사용자가 바뀜 → 새 사용자로 다시 조회하고, 늦게 온 이전 통계는 버린다", async () => {
+    auth.session = { access_token: "a-token" };
+    const h = open({ viewer: "member", userId: "a" });
+    const held = gameServer.holdNext("daily");
+    await load(h);
+    auth.session = { access_token: "b-token" };
+    h.rerender({ viewer: "member", userId: "b" });
+    await settle();
+    expect(requests().map((r) => r.auth)).toEqual([{ token: "a-token" }, { token: "b-token" }]);
+
+    gameServer.setDaily({ top_percent: 99 });
+    await held.release();
+    await settle();
+    expect(h.result.current).toMatchObject({ data: DAILY_RESULT, loading: false });
   });
 
   it("로그인하려다 그만둔 게스트(합칠 기록 표시만 남음) → 합치기를 기다리지 않고 조회한다", async () => {
