@@ -64,11 +64,12 @@ describe("무엇이 보이는지", () => {
     expect(loginLink(result)).not.toBeInTheDocument();
   });
 
-  it("맞힘, 상위 %와 정답률이 아직 없음 → 그래프에 내 위치는 있고 %는 없다", async () => {
+  it("맞힘, 상위 %와 정답률이 아직 없음 → 그래프에 내 위치만 있고, 정답률 자리에 집계 중임이 보인다", async () => {
     gameServer.setDaily({ top_percent: null, success_rate: null });
     const { result } = await solve();
     await waitFor(() => expect(chart(result)).toHaveAccessibleName(/내 위치/));
     expect(result).not.toHaveTextContent(/%/);
+    expect(result).toHaveTextContent(/집계/);
   });
 
   it("포기 → 정답과 정답률은 있고 그래프와 로그인 링크는 없다", async () => {
@@ -101,7 +102,7 @@ describe("통계가 늦거나 없을 때", () => {
     gameServer.failNext("daily");
     const { result } = await solve();
     expect(chart(result)).not.toBeInTheDocument();
-    expect(result).not.toHaveTextContent(/%/);
+    expect(result).not.toHaveTextContent(/%|집계/);
     shareButtons(result).forEach((b) => expect(b).toBeEnabled());
   });
 });

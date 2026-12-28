@@ -78,9 +78,15 @@ export function ResultDialog({
             <p className="flex flex-wrap items-center gap-2">
               {answer.tag && <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${tone.badge}`}>{answer.tag}</span>}
               <span className="font-semibold text-gray-900 dark:text-zinc-250">{answer.word}</span>
-              {daily?.success_rate != null && (
+              {daily && (
                 <span className="ml-auto text-[13px] text-gray-500 dark:text-zinc-400">
-                  정답률 <strong className="font-semibold text-gray-900 dark:text-zinc-250">{daily.success_rate}%</strong>
+                  {daily.success_rate === null ? (
+                    "집계 중"
+                  ) : (
+                    <>
+                      정답률 <strong className="font-semibold text-gray-900 dark:text-zinc-250">{daily.success_rate}%</strong>
+                    </>
+                  )}
                 </span>
               )}
             </p>
