@@ -159,7 +159,7 @@ function drawDistribution(ctx: Ctx, { bars, my_bar_index: mine, topPercent }: No
     const isMine = i === mine;
     const top = Math.min(4, heights[i]);
     if (heights[i] > 0) fillRounded(ctx, x, base - heights[i], width, heights[i], [top, 0], isMine ? COLOR.mine : COLOR.bar);
-    if (isMine) drawText(ctx, "나", x + width / 2, base - heights[i] - 9, { size: 12, color: COLOR.title, align: "center" });
+    if (isMine) drawText(ctx, "나", x + width / 2, base - heights[i] - 9, { size: 12, color: COLOR.title, weight: 700, align: "center" });
     if (to === null) return;
     // 막대 사이에 경계 숫자를 적는다. 막대 아래에 끝 숫자만 적으면 누적으로 읽힌다
     const edge = x + width + gap / 2;

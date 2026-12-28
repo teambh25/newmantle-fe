@@ -33,7 +33,7 @@ export function DistributionChart({ distribution: { bars, my_bar_index: mine }, 
         <div className="grid auto-cols-fr grid-flow-col gap-1 border-b border-gray-300 dark:border-zinc-600">
           {bars.map((bar, i) => (
             <div key={bar.from} className="flex flex-col items-center justify-end" style={{ height: PLOT_HEIGHT }}>
-              {i === mine && <span className={`text-xs leading-[18px] text-blue-700 dark:text-blue-300 ${fadeIn}`}>나</span>}
+              {i === mine && <span className={`text-xs font-bold leading-[18px] text-blue-700 dark:text-blue-300 ${fadeIn}`}>나</span>}
               <div
                 className={`w-full origin-bottom rounded-t ${i === mine ? "bg-blue-600 dark:bg-blue-500" : "bg-blue-200 dark:bg-[#33476b]"} ${animate ? "motion-safe:animate-grow-up" : ""}`}
                 style={{ height: heights[i] }}
