@@ -100,6 +100,7 @@ afterEach(async () => {
   vi.clearAllTimers();
   vi.useRealTimers();
   localStorage.clear();
+  sessionStorage.clear();
   // 로그인 세션 쿠키 (테스트가 회원 세션이 저장된 상태를 만들 때 쓴다)
   document.cookie.split(";").forEach((c) => {
     const name = c.split("=")[0].trim();

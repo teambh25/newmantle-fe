@@ -40,6 +40,7 @@ Mock only what talks to or records in an outside service. Use real code for hook
 | Time, device timezone | fake timers + `process.env.TZ` | `clock.ts` |
 | Browser online state (`navigator.onLine`) | getter spy | `network.ts` |
 | Touch device (`matchMedia("(pointer: coarse)")`) | `matchMedia` stub; PC by default | `device.ts` |
+| Canvas (jsdom has none) | records drawn text only | `canvas.ts` |
 
 - Do not `vi.mock` `api.ts` or hooks. Intercepting at HTTP keeps tests valid when the client changes and lets tests check request paths (date, rank)
 - Use fakes in two ways. Queries (guess results, stats, session) are stubs that only supply responses; do not verify whether or how often they were called. Verify calls only where the call itself is the rule: requests that leave a record outside (hint and give-up are recorded in server stats, feedback submission), Amplitude and Sentry sends, and cases where what is requested is the rule (hint rank, date)
@@ -64,7 +65,7 @@ Mock only what talks to or records in an outside service. Use real code for hook
 
 ## Harness rules
 
-- Do not restore `localStorage`, the URL, the fake server, mocks, or timers inside a test. `setup.ts` resets them around every test
+- Do not restore `localStorage`, `sessionStorage`, the URL, the fake server, mocks, or timers inside a test. `setup.ts` resets them around every test
 - Fix the date and time with `setClock` from `clock.ts`, not by calling `vi.useFakeTimers()` again
 - To test logic that runs after a delay, install fake timers including `setTimeout` in that test and advance them with `vi.advanceTimersByTime()`. With user-event, pass `advanceTimers: vi.advanceTimersByTime` to `userEvent.setup`
 - In date-sensitive tests, write the expected date literally instead of using `GAME_DATE`

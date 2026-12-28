@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect, useRef } from "react";
+import React, { useCallback, useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import WordTable, { VISIBLE_HISTORY_COUNT } from "./WordTable";
 import ProgressCard from "./ProgressCard";
@@ -12,11 +12,16 @@ import { focusGameInput } from "@/utils/gameFocus";
 import { ResultDialog, ResultStrip } from "./GameResult";
 import FeedbackDialog from "@/components/classic/FeedbackDialog";
 import { REQUEST_ERROR_MESSAGES, useGameScreen } from "@/hooks/useGameScreen";
+import { useAuthUser } from "@/hooks/useAuthUser";
+import { useDailyResult } from "@/hooks/useDailyResult";
+import { useShareImage } from "@/hooks/useShareImage";
 import { useShareLink } from "@/hooks/useShareLink";
 import { useHistoryTableState } from "@/hooks/useHistoryTableState";
 import { useHistorySort } from "@/hooks/useHistorySort";
 import { useGameDate } from "@/hooks/useGameDate";
 import { formatGameDate } from "@/utils/date";
+import { markResultReturn, takeResultReturn } from "@/utils/resultReturn";
+import { shareImageContent } from "@/utils/shareImage";
 import HintButton from "../HintButton";
 import GiveUpButton from "../GiveUpButton";
 import SessionStallDialog from "@/components/SessionStallDialog";
@@ -28,7 +33,7 @@ interface NewMantleFormProps {
   /** 첫 입력 유도 말풍선 (docs/archive/ui/input/plan.md 2). 순서는 메인이 정한다 */
   showInputTooltip?: boolean;
   onInputTooltipDone?: () => void;
-  /** 결과창 열림 상태를 메인에 알린다 (헤더 로그인 강조, docs/archive/ui/result-box/plan.md 요구사항 8) */
+  /** 결과창 열림 상태를 메인에 알린다 (헤더 말풍선 숨김) */
   onResultOpenChange?: (open: boolean) => void;
   /** 방금 입력 자리 모양(진행 상황 카드 / 상단바). 설정 패널에서 고르므로 메인이 갖고 있다 */
   progressView: Pick<ReturnType<typeof useProgressView<"classic">>, "view" | "ready">;
@@ -47,6 +52,8 @@ export default function NewMantleForm({
   const { sort: historySort, setSort: setHistorySort } = useHistorySort();
   const sortControl = { sort: historySort, onSort: setHistorySort };
   const [resultOpen, setResultOpen] = useState(false);
+  // 맞힌 순간에 저절로 열린 결과창인지. 다시 열 때는 연출하지 않는다
+  const [celebrate, setCelebrate] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   // 정답·포기 순간부터 결과창을 닫을 때까지 입력창 잠금 (요구사항 1)
   const [inputLocked, setInputLocked] = useState(false);
@@ -71,20 +78,32 @@ export default function NewMantleForm({
     requestError,
     clearRequestError,
   } = useGameScreen(gameDate, "classic", view, historySort);
-  const { share } = useShareLink({
+  const { share, streak } = useShareLink({
     gameDate,
     game: gameLogic,
   });
+  const { viewer, nicknameStatus } = useAuthUser();
+  const { data: daily, loading: dailyLoading, load: loadDaily } = useDailyResult({ gameDate, viewer });
+  const shareImage = useShareImage(gameDate);
   // 결과창은 정답·포기 그 순간에만 자동으로 연다. 꽃가루와 제목의 정답이 먼저 보이게 짧게 늦춘다 (docs/archive/ui/result-box/plan.md 요구사항 1)
-  const openResultSoon = () => {
+  const openResultSoon = ({ solved }: { solved: boolean }) => {
+    // 결과창이 열리기 전 틈에 미리 받는다
+    loadDaily();
+    setCelebrate(solved);
     if (resultTimerRef.current) clearTimeout(resultTimerRef.current);
     setInputLocked(true);
     resultTimerRef.current = setTimeout(() => setResultOpen(true), RESULT_OPEN_DELAY_MS);
   };
-  // 어떤 방법으로 닫든(계속 플레이·X·바깥·ESC) 입력창을 다시 연다
+  const reopenResult = useCallback(() => {
+    loadDaily();
+    setResultOpen(true);
+  }, [loadDaily]);
+  // 어떤 방법으로 닫든(X·바깥·ESC) 입력창을 다시 연다
   const handleResultOpenChange = (open: boolean) => {
     setResultOpen(open);
-    if (!open) setInputLocked(false);
+    if (open) return;
+    setInputLocked(false);
+    setCelebrate(false);
   };
   useEffect(() => () => {
     if (resultTimerRef.current) clearTimeout(resultTimerRef.current);
@@ -101,7 +120,7 @@ export default function NewMantleForm({
   // 이 피드백 창은 결과창에서만 열린다. 닫으면(보냈든 안 보냈든) 결과창으로 돌아간다 (docs/archive/ui/feedback/decision.md Dec-18)
   const handleFeedbackOpenChange = (open: boolean) => {
     setFeedbackOpen(open);
-    if (!open) setResultOpen(true);
+    if (!open) reopenResult();
   };
 
   useEffect(() => {
@@ -111,6 +130,13 @@ export default function NewMantleForm({
   }, [gameDate]);
 
   const gameOver = result.over;
+
+  // 결과창에서 로그인하고 돌아왔으면 결과창을 다시 연다. 처음 로그인한 회원은 닉네임 설정 창과 겹치지 않게 정한 뒤에
+  useEffect(() => {
+    if (!gameDate || !gameOver || viewer === "loading" || viewer === "unknown") return;
+    if (viewer === "member" && (nicknameStatus === "loading" || nicknameStatus === "missing")) return;
+    if (takeResultReturn(gameDate) && viewer === "member") reopenResult();
+  }, [gameDate, gameOver, viewer, nicknameStatus, reopenResult]);
 
   return (
     // PC는 게임 영역(결과 상자·단어 목록)을 480px로 가운데에, 입력창은 그보다 조금 좁은 420px. 모바일은 화면 폭 그대로 (docs/archive/ui/input/plan.md 1)
@@ -122,8 +148,21 @@ export default function NewMantleForm({
             onOpenChange={handleResultOpenChange}
             givenUp={result.givenUp}
             attempts={result.attempts}
+            hints={result.hints}
+            elapsed={result.elapsed}
             answer={result.answer}
-            onShare={share}
+            streak={streak}
+            daily={daily}
+            dailyLoading={dailyLoading}
+            isGuest={viewer === "guest"}
+            celebrate={celebrate}
+            onLogin={() => markResultReturn(gameDate)}
+            onShareImage={() =>
+              shareImage(
+                shareImageContent({ gameDate, game: gameLogic, attempts: result.attempts, elapsed: result.elapsed, streak, daily }),
+              )
+            }
+            onShareText={share}
             onFeedback={openFeedback}
           />
         )}
@@ -135,7 +174,7 @@ export default function NewMantleForm({
         <GameForm
           submitAction={async (word) => {
             const res = await submit(word);
-            if (res.solved) openResultSoon();
+            if (res.solved) openResultSoon({ solved: true });
             // 없는 단어·제출 실패는 목록 맨 위 임시 줄로(훅). 입력창은 없는 단어면 비우고 placeholder 안내, 실패면 단어를 남기고 빨간 배경 (docs/archive/ui/input/plan.md 3)
             // 없는 단어: 안내는 카드 배너, 입력창은 비움 (오류로 돌려주지 않음, progress-card/plan.md 3)
             if (res.reason === "unknownWord") return {};
@@ -155,7 +194,7 @@ export default function NewMantleForm({
           viewportTop={viewportTop}
           statusBar={
             gameOver ? (
-              <ResultStrip givenUp={result.givenUp} attempts={result.attempts} onReopen={() => setResultOpen(true)} />
+              <ResultStrip givenUp={result.givenUp} attempts={result.attempts} onReopen={reopenResult} />
             ) : null
           }
           hintButton={
@@ -176,7 +215,7 @@ export default function NewMantleForm({
           giveUpButton={
             <GiveUpButton
               onGiveUp={startRequest(async () => {
-                if (await gameLogic.giveUp()) openResultSoon();
+                if (await gameLogic.giveUp()) openResultSoon({ solved: false });
               })}
               disabled={
                 gameLogic.gameCompleted ||

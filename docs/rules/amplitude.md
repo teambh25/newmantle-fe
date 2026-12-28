@@ -30,7 +30,7 @@ Amplitude에 무엇을, 언제, 어떤 이름으로 보내는지 정한다. 이�
 | `Initial Consonant Hint Requested` | 초성 힌트 (하루 최대 1회) | `quiz_date`, `attempts`, `top_rank` |
 | `Game Completed` | 정답 | `quiz_date`, `attempts`, `time_to_solve`, `hint_count`, `initial_consonant_hint_used` |
 | `Game Given Up` | 포기 버튼으로 포기 | `quiz_date`, `attempts`, `time_to_give_up`, `hint_count`, `initial_consonant_hint_used` |
-| `Result Shared` | 공유에 성공할 때마다 | `quiz_date`, `method`, `link_included` |
+| `Result Shared` | 공유에 성공할 때마다 | `quiz_date`, `format`, `method`, `link_included`(글만) |
 | `Feedback Submitted` | 피드백 제출 | `quiz_date`, `entry` |
 | `Stats Page Visited` | 통계 페이지에 들어올 때, 하루(KST 날짜) 1회 | 없음 |
 | `Notices Page Visited` | 공지사항 페이지에 들어올 때, 하루(KST 날짜) 1회 (Dec-49) | 없음 |
@@ -57,7 +57,8 @@ Amplitude에 무엇을, 언제, 어떤 이름으로 보내는지 정한다. 이�
 | `time_to_give_up` | 그날 첫 행동부터 포기까지 걸린 초 | 숫자(초) |
 | `hint_count` | 그날 쓴 일반 힌트 횟수 | 정수 |
 | `initial_consonant_hint_used` | 그날 초성 힌트를 썼는지 | true / false |
-| `method` | 공유 방식. 공유 방식이 늘면 값을 추가한다 | `native_share`(OS 공유 창), `text_copy`(공유 텍스트 복사. 2026-12 공유 개편 전에는 `link_copy`) |
+| `format` | 글로 공유했는지 이미지로 공유했는지. 이미지 공유가 생기기 전 이벤트에는 없다 | `text`, `image` |
+| `method` | 공유 방식. 공유 방식이 늘면 값을 추가한다 | `native_share`(OS 공유 창), `text_copy`(공유 텍스트 복사. 2026-12 공유 개편 전에는 `link_copy`), `image_copy`(이미지 복사), `image_save`(이미지 파일 저장) |
 | `link_included` | 공유 텍스트에 링크를 넣었는지 (링크 포함 체크박스) | true / false |
 | `entry` | 피드백을 보낸 곳 | `result`(결과창), `settings`(설정) |
 | `temp_guest_id` | 임시 게스트로 보내는 게임 요청의 게스트 id. 저장하지 않는 값이라 게임 서버 원본 로그와 맞춰 볼 때만 쓴다 | UUID |

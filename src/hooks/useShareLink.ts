@@ -2,21 +2,13 @@
 // 공유: 결과 텍스트 보내기, 예전 대결 링크로 들어왔을 때 안내. classic·excel이 같이 쓴다
 import { useEffect } from "react";
 import { useToast } from "@/components/ui/use-toast";
-import * as Sentry from "@sentry/nextjs";
 import { logEvent } from "@/utils/amplitude";
 import { buildShareLink, buildShareText, type ShareGame } from "@/utils/shareText";
 import type { GameData } from "@/hooks/useGameState";
 import { useAuthUser } from "@/hooks/useAuthUser";
 import { useStreak } from "@/hooks/useStreak";
+import { reportShareError } from "@/utils/shareError";
 import { readIncludeLink } from "@/utils/shareLinkSetting";
-
-/** Sentry 알림 제목만 보고 공유 실패인지 알아보게 이름과 메시지를 붙인다. 원래 오류는 cause로 남긴다 */
-class ShareError extends Error {
-  constructor(reason: string, cause: unknown) {
-    super(`공유 실패: ${reason} (${String(cause)})`, { cause });
-    this.name = "ShareError";
-  }
-}
 
 /** 예전 대결 링크의 파라미터. 게스트 id가 그대로 담겨 더 읽지 않는다 */
 const LEGACY_PARAMS = ["shared_attempts", "game_date", "sharer_type", "sharer_id"];
@@ -29,8 +21,8 @@ interface ShareLinkOptions {
 
 export function useShareLink({ gameDate, game }: ShareLinkOptions) {
   const { toast } = useToast();
-  const { user } = useAuthUser();
-  const streak = useStreak({ gameDate, userId: user?.id ?? null, game });
+  const { user, viewer } = useAuthUser();
+  const streak = useStreak({ gameDate, userId: viewer === "member" ? user?.id : viewer === "guest" ? null : undefined, game });
 
   // 예전 대결 링크로 들어오면 친구 기록을 조회하지 않고 주소만 정리한 뒤 알린다.
   useEffect(() => {
@@ -54,7 +46,7 @@ export function useShareLink({ gameDate, game }: ShareLinkOptions) {
       streak,
       link: includeLink ? buildShareLink(window.location.origin) : null,
     });
-    const props = { quiz_date: gameDate, link_included: includeLink };
+    const props = { quiz_date: gameDate, format: "text", link_included: includeLink };
 
     // PC 공유 창은 브라우저마다 불안정하고(Windows 웨일은 아무 반응 없이 끝남) 복사·붙여넣기가 익숙하다.
     // User-Agent가 아니라 입력 방식으로 나눠 아이패드(맥으로 보고됨)도 공유 시트로 간다
@@ -81,7 +73,7 @@ export function useShareLink({ gameDate, game }: ShareLinkOptions) {
       (error: unknown) => {
         toast({ title: "결과 복사 실패", variant: "destructive" });
         // 오류는 Amplitude가 아니라 Sentry로
-        Sentry.captureException(new ShareError("결과 복사 실패", error), { tags: { feature: "share", method: "text_copy" } });
+        reportShareError("결과 복사 실패", error, "text_copy");
       }
     );
   };

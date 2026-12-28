@@ -31,7 +31,8 @@ function gameData(scenario, today, now) {
     hintUsed: s.words.filter((x) => x.attempt === -1 && x.rank > 0).length,
     givenUp: !!s.givenUp,
     initialConsonantHintUsed: s.words.some((x) => x.attempt === -1 && x.rank === 0),
-    firstActionAt: now,
+    firstActionAt: now - 8 * 60_000,
+    endedAt: s.solved || s.givenUp ? now : null,
   });
 }
 

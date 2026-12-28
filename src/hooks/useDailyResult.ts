@@ -3,10 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchDailyResult } from "@/utils/api";
 import { isGuestLinkPending, onGuestLinkSettled } from "@/hooks/useGuestLink";
+import type { Viewer } from "@/hooks/useAuthUser";
 import type { DailyResult } from "@/types/stats";
-
-/** loading: 로그인 확인 중, unknown: 로그인 장애로 회원인지 모름(게임은 게스트로 나간다) */
-export type Viewer = "loading" | "unknown" | "guest" | "member";
 
 interface DailyResultOptions {
   gameDate: string;

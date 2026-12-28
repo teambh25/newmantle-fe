@@ -20,7 +20,8 @@ Sentry에 어떤 오류를, 어떤 모양으로 보내는지 정한다. 오류 �
 | 자동 | 화면 렌더링 중 앱 전체가 죽음 | 원래 오류 | 없음 | `src/app/global-error.tsx` |
 | 자동 | 서버 요청 처리 중 오류 | 원래 오류 | 없음 | `src/instrumentation.ts` (`onRequestError`) |
 | 직접 | 피드백 전송 실패 (성공 표시 없는 응답, 네트워크 오류). 늦은 응답과 오프라인으로 막힌 보내기는 보내지 않는다 | `FeedbackSendError` | `feature: feedback` | `src/hooks/useFeedback.ts` |
-| 직접 | 공유 링크 복사 실패 | `ShareError` | `feature: share`, `method: link_copy` | `src/hooks/useShareLink.ts` |
+| 직접 | 공유 텍스트 복사 실패 | `ShareError` | `feature: share`, `method: text_copy` | `src/hooks/useShareLink.ts` |
+| 직접 | 공유 이미지 만들기 실패 | `ShareError` | `feature: share`, `method: image` | `src/hooks/useShareImage.ts` |
 
 ## 3. 직접 보고하는 법
 

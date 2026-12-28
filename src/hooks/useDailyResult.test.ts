@@ -4,7 +4,8 @@ import { act, renderHook } from "@testing-library/react";
 import { DAILY_RESULT, gameServer } from "@/test/fakeGameServer";
 import { loggedInAfterGuest } from "@/test/guestLink";
 import { useGuestLink } from "./useGuestLink";
-import { useDailyResult, type Viewer } from "./useDailyResult";
+import type { Viewer } from "./useAuthUser";
+import { useDailyResult } from "./useDailyResult";
 import { askOnSessionStall, chooseOnSessionStall, getTempGuestId } from "@/utils/sessionCheck";
 
 const auth = vi.hoisted(() => ({ session: null as null | { access_token: string } }));

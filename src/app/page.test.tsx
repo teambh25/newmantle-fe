@@ -444,7 +444,7 @@ describe("결과창 모달", () => {
       expect(gameInput()).toBeEnabled();
     });
 
-    it("포기 확인 → 결과창이 열리기 전엔 입력창 잠금, 계속 플레이로 풀림", async () => {
+    it("포기 확인 → 결과창이 열리기 전엔 입력창 잠금, 닫으면 풀림", async () => {
       const { user } = await renderHome();
       await user.click(screen.getByRole("button", { name: "포기" }));
       const confirm = await screen.findByRole("dialog");
@@ -454,9 +454,8 @@ describe("결과창 모달", () => {
       expect(resultDialog()).not.toBeInTheDocument();
       expect(gameInput()).toBeDisabled();
 
-      const d = await findResultDialog();
-      await user.click(within(d).getByRole("button", { name: /순위권 단어/ }));
-      await waitFor(() => expect(resultDialog()).not.toBeInTheDocument());
+      await findResultDialog();
+      await closeResult(user);
       expect(gameInput()).toBeEnabled();
     });
     it("포기 요청 실패 → 입력창이 잠기지 않고 결과창도 열리지 않음", async () => {
@@ -474,16 +473,7 @@ describe("결과창 모달", () => {
   });
 
   describe("닫기와 다시 보기", () => {
-    it("계속 플레이 → 결과창이 닫히고 입력창을 쓸 수 있음", async () => {
-      storeFinished();
-      const { user } = await renderHome();
-      const d = await openFromMain(user);
-      await user.click(within(d).getByRole("button", { name: /순위권 단어/ }));
-      await waitFor(() => expect(resultDialog()).not.toBeInTheDocument());
-      expect(gameInput()).toBeEnabled();
-    });
-
-    it("다시 보기 → 닫기를 두 번 해도 게임 기록이 그대로이고 서버 요청이 없음", async () => {
+    it("다시 보기 → 닫기를 두 번 해도 게임 기록이 그대로이고, 열 때마다 통계만 조회", async () => {
       storeFinished();
       const { user } = await renderHome();
       await screen.findByRole("button", { name: /결과창 보기/ });
@@ -495,7 +485,7 @@ describe("결과창 모달", () => {
         await closeResult(user);
       }
       expect(localStorage.getItem("newmantle_game_data")).toBe(saved);
-      expect(gameServer.requests.length).toBe(requests);
+      expect(gameServer.requests.slice(requests).map((r) => r.kind)).toEqual(["daily", "daily"]);
     });
   });
 
@@ -517,55 +507,15 @@ describe("결과창 모달", () => {
     });
   });
 
-  describe("헤더 로그인 강조", () => {
-    /** 헤더 로그인 링크 (결과창이 열리면 바깥은 aria-hidden) */
-    const headerLogin = () =>
-      screen.getAllByRole("link", { hidden: true }).find((a) => a.getAttribute("href") === "/login")!;
+  it("결과창이 열림 → 헤더 로그인에 강조 설명이 없고 기존 로그인 말풍선은 숨김", async () => {
+    storeFinished();
+    const { user } = await renderHome();
+    expect(await screen.findByRole("button", { name: "로그인 안내 닫기" })).toBeInTheDocument();
 
-    it("결과 다시 보기 → 헤더 로그인에 말풍선, 닫으면 사라짐", async () => {
-      storeFinished();
-      const { user } = await renderHome();
-      expect(headerLogin()).not.toHaveAccessibleDescription();
-
-      await openFromMain(user);
-      await waitFor(() => expect(headerLogin()).toHaveAccessibleDescription());
-
-      await closeResult(user);
-      await waitFor(() => expect(headerLogin()).not.toHaveAccessibleDescription());
-    });
-
-    it("정답 제출로 결과창이 자동으로 열리면 헤더 로그인에 말풍선", async () => {
-      const { user } = await renderHome();
-      await submit(user, ANSWER.word);
-      await findResultDialog();
-      await waitFor(() => expect(headerLogin()).toHaveAccessibleDescription());
-    });
-
-    it("결과창이 열린 채 헤더 로그인을 누르면 결과창이 먼저 닫히지 않고 링크에 클릭이 전달됨", async () => {
-      storeFinished();
-      const { user } = await renderHome();
-      await openFromMain(user);
-      const link = headerLogin();
-      let clicked = false;
-      // jsdom은 페이지 이동을 하지 않으므로 클릭이 링크에 닿았는지만 본다
-      link.addEventListener("click", (e) => {
-        clicked = true;
-        e.preventDefault();
-      });
-      await user.click(link);
-      expect(clicked).toBe(true);
-      await pass(300);
-      expect(resultDialog()).toBeInTheDocument();
-    });
-
-    it("결과창이 열리면 기존 로그인 말풍선은 숨김", async () => {
-      storeFinished();
-      const { user } = await renderHome();
-      expect(await screen.findByRole("button", { name: "로그인 안내 닫기" })).toBeInTheDocument();
-
-      await openFromMain(user);
-      await waitFor(() => expect(loginTooltip()).not.toBeInTheDocument());
-    });
+    await openFromMain(user);
+    await waitFor(() => expect(loginTooltip()).not.toBeInTheDocument());
+    const headerLogin = screen.getAllByRole("link", { hidden: true }).find((a) => a.getAttribute("href") === "/login")!;
+    expect(headerLogin).not.toHaveAccessibleDescription();
   });
 
   describe("메인 화면", () => {

@@ -35,7 +35,7 @@ export default function ClassicHome({ theme, setTheme, ruleModal, inputTooltip }
   const hideHeaderTooltip = !ruleModal.closed || !inputTooltip.done || !settingsTooltip.done;
   // 보기 방식(진행 상황 카드 / 상단바): 설정 패널에서 고르고 게임 화면이 그린다
   const progressView = useProgressView("classic");
-  // 결과창이 열린 동안 헤더 로그인 버튼 강조 (docs/archive/ui/result-box/plan.md 요구사항 8)
+  // 결과창에 가려진 동안 헤더 말풍선이 저절로 닫혀 버리지 않게 숨긴다
   const [resultOpen, setResultOpen] = useState(false);
 
   return (
@@ -54,15 +54,14 @@ export default function ClassicHome({ theme, setTheme, ruleModal, inputTooltip }
               단어 추측 게임
             </p>
           </Link>
-          {/* 오른쪽 상단바는 모든 classic 페이지에 같게 (docs/specs/dark-mode Dec-12). 첫 방문 모달·입력창 말풍선이 끝나기 전에는 헤더 말풍선을 숨긴다 (docs/archive/rule/plan.md M-6, docs/archive/ui/input/plan.md 2). 결과창이 열려 있으면 로그인 강조 (docs/archive/ui/result-box/plan.md) */}
+          {/* 오른쪽 상단바는 모든 classic 페이지에 같게 (docs/specs/dark-mode Dec-12). 첫 방문 모달·입력창 말풍선이 끝나기 전에는 헤더 말풍선을 숨긴다 (docs/archive/rule/plan.md M-6, docs/archive/ui/input/plan.md 2). */}
           <HeaderActions
             theme={theme}
             onThemeChange={setTheme}
             progressView={{ view: progressView.view, onChange: (v) => progressView.setView(v as typeof progressView.view) }}
             settingsTooltip={{ show: showSettingsTooltip, onDismiss: settingsTooltip.dismiss }}
             showShareLink
-            hideTooltip={hideHeaderTooltip}
-            spotlight={resultOpen}
+            hideTooltip={hideHeaderTooltip || resultOpen}
           />
         </div>
         <div className="w-full max-w-2xl flex-grow flex flex-col">
