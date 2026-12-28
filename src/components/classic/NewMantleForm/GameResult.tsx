@@ -100,7 +100,7 @@ export function ResultDialog({
               <a href="/login" onClick={onLogin} className="text-blue-700 dark:text-blue-300 underline underline-offset-[3px]">
                 로그인
               </a>
-              {streak !== null && streak >= 2 ? `하고 ${streak}일 연속 기록을 이어 가세요` : "하고 오늘 기록부터 쌓아 보세요"}
+              {streak !== null && streak >= 2 ? `하고 ${streak}일 연속 기록을 이어 가세요` : "하고 오늘 기록을 저장하세요"}
             </p>
           )}
           <div className="flex justify-center gap-2">
