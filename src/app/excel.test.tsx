@@ -119,12 +119,12 @@ describe("새 공지 알림 / 공지 읽음", () => {
 });
 
 describe("게임 결과와 피드백", () => {
-  it("정답 제출 → 결과의 의견 보내기 → 시트에 행이 펼쳐지지 않고 피드백 창이 열림", async () => {
+  it("정답 제출 → 결과의 피드백 → 시트에 행이 펼쳐지지 않고 피드백 창이 열림", async () => {
     const { user } = await renderExcelHome();
     await user.type(gameInput(), `${ANSWER.word}{Enter}`);
 
-    const feedbackButton = await screen.findByRole("button", { name: /의견 보내기/ });
-    expect(screen.getByRole("button", { name: /기록 보내기/ })).toBeInTheDocument();
+    const feedbackButton = await screen.findByRole("button", { name: /^피드백$/ });
+    expect(screen.getByRole("button", { name: /텍스트 공유/ })).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
     await user.click(feedbackButton);
@@ -139,14 +139,14 @@ describe("공유", () => {
     Reflect.deleteProperty(navigator, "share");
   });
 
-  it("터치 기기, 정답 후 공유 행 → classic과 같은 공유 텍스트 하나가 공유 시트로 넘어감", async () => {
+  it("터치 기기, 정답 후 텍스트 공유 → classic과 같은 공유 텍스트 하나가 공유 시트로 넘어감", async () => {
     asTouchDevice();
     const share = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "share", { value: share, configurable: true });
     const { user } = await renderExcelHome();
     await user.type(gameInput(), `${ANSWER.word}{Enter}`);
 
-    await user.click(await screen.findByRole("button", { name: /기록 보내기/ }));
+    await user.click(await screen.findByRole("button", { name: /텍스트 공유/ }));
 
     await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
     const data = share.mock.calls[0][0];
@@ -157,7 +157,7 @@ describe("공유", () => {
 
 describe("결과·그래프 전환", () => {
   const chart = () => screen.queryByRole("img", { name: "순위 그래프" });
-  const shareButton = () => screen.queryByRole("button", { name: /기록 보내기/ });
+  const shareButton = () => screen.queryByRole("button", { name: /텍스트 공유/ });
 
   it("진행 중에는 그래프가 보이고 전환 탭은 없음", async () => {
     await renderExcelHome();

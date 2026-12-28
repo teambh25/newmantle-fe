@@ -163,6 +163,11 @@ export const SCREENS = [
     title: "excel 메인 · 순위 골고루",
     storage: ({ today, now }) => ({ ...RETURNING, "newmantle-ui-theme": "excel", [GAME_KEY]: gameData("spread", today, now) }),
   },
+  ...["solved", "gave-up"].map((id) => ({
+    id: `excel-${id}`,
+    title: `excel 메인 · ${id === "solved" ? "맞힘" : "포기"}`,
+    storage: ({ today, now }) => ({ ...RETURNING, "newmantle-ui-theme": "excel", [GAME_KEY]: gameData(id, today, now) }),
+  })),
   {
     id: "excel-recent",
     title: "excel 메인 · 기록순 정렬",

@@ -1,23 +1,58 @@
 import React from "react";
-import { MessageSquare, Share2 } from "lucide-react";
 import type { AnswerData } from "@/utils/api";
+import type { DailyResult } from "@/types/stats";
+import { formatElapsed, scoreText } from "@/utils/gameResult";
+import { DistributionRow } from "./DistributionRow";
 
-// 결과 블록: 엑셀 레코드처럼 "항목 | 값" 행. 항목은 시도 칸, 값은 단어 칸 (docs/specs/excel-ui Dec-74)
-// 순서: 정답 → 예문([분류] 예문) → 시도 횟수 → 공유 → 피드백. 정답 글자는 맞힘 녹색, 포기 회색 + (포기)
+// 결과 블록: 엑셀 레코드처럼 "항목 | 값" 행. 항목은 시도 칸, 값은 단어 칸
+// 정답 글자는 맞힘 녹색, 포기 회색. 녹색은 내 성취, 파랑은 링크에만 쓴다
 
 interface GameResultProps {
   /** 첫 행 번호 */
   startRow: number;
+  rows: ResultRows;
   givenUp: boolean;
   attempts: number;
-  answer: AnswerData | null;
-  onShare: () => void;
+  hints: number;
+  /** 걸린 시간(ms). 모르면 null */
+  elapsed: number | null;
+  /** 오늘의 통계. 기다리는 중이거나 못 받았으면 null */
+  daily: DailyResult | null;
+  onShareImage: () => void;
+  onShareText: () => void;
   onFeedbackOpen: () => void;
 }
 
-/** 결과 블록이 차지하는 행 수 */
-export function resultRowCount(answer: AnswerData | null) {
-  return 4 + (answer?.tag || answer?.description ? 1 : 0);
+export interface ResultRows {
+  answer: AnswerData | null;
+  explanation: string;
+  /** 성적 행의 값. 빈 글자면 기다리는 중이라 자리만, null이면 행이 없다 */
+  score: string | null;
+  distribution: boolean;
+  /** 결과 블록이 차지하는 행 수 */
+  count: number;
+}
+
+interface ResultRowsInput {
+  givenUp: boolean;
+  answer: AnswerData | null;
+  daily: DailyResult | null;
+  dailyPending: boolean;
+  streak: number | null;
+}
+
+/** 어떤 행이 있는지. 아래 표의 행 번호도 여기서 정해진다 */
+export function resultRows({ givenUp, answer, daily, dailyPending, streak }: ResultRowsInput): ResultRows {
+  const explanation = [answer?.tag ? `[${answer.tag}]` : null, answer?.description].filter(Boolean).join(" ");
+  const score = givenUp
+    ? null
+    : dailyPending
+      ? ""
+      : scoreText({ solveOrder: daily?.solve_order ?? null, streak, topPercent: daily?.top_percent ?? null });
+  const distribution = !givenUp && (dailyPending || !!daily?.distribution);
+  // 정답, 기록, 기타는 늘 있다
+  const count = 3 + [explanation, score !== null, distribution].filter(Boolean).length;
+  return { answer, explanation, score, distribution, count };
 }
 
 /** 항목 | 값 한 행. 모바일은 값 칸이 좁아서 순위·유사도 칸까지 넓힌다 (Dec-44) */
@@ -33,42 +68,58 @@ function Row({ row, label, children, valueClass = "" }: { row: number; label: st
   );
 }
 
-/** 엑셀 하이퍼링크처럼 파란 밑줄. 칸 전체가 누르는 영역 */
-const LINK_CELL = "!p-0";
+/** 엑셀 하이퍼링크처럼 파란 밑줄. 누르는 영역은 칸 높이만큼 */
 const LINK =
-  "w-full h-full min-h-[40px] flex items-center gap-1.5 px-3 text-left text-[13px] text-[#0563c1] underline underline-offset-2 hover:bg-[#e5f1fb]";
+  "min-h-[40px] whitespace-nowrap px-2 text-[13px] text-[#0563c1] underline underline-offset-2 hover:bg-[#e5f1fb]";
 
-export function GameResult({ startRow, givenUp, attempts, answer, onShare, onFeedbackOpen }: GameResultProps) {
+export function GameResult({
+  startRow,
+  rows: { answer, explanation, score, distribution },
+  givenUp,
+  attempts,
+  hints,
+  elapsed,
+  daily,
+  onShareImage,
+  onShareText,
+  onFeedbackOpen,
+}: GameResultProps) {
   let row = startRow;
-  const explanation = [answer?.tag ? `[${answer.tag}]` : null, answer?.description].filter(Boolean).join(" ");
+  const record = [`${attempts}회`, hints > 0 ? `힌트 ${hints}번` : "힌트 없음", elapsed === null ? null : formatElapsed(elapsed)];
 
   return (
     <>
       <Row row={row++} label="정답">
         <span className={`font-bold ${givenUp ? "text-gray-600" : "text-[#217346]"}`}>{answer?.word ?? ""}</span>
-        {/* 맞힘/포기 구분: 포기했을 때만 작은 회색 (포기) */}
-        {givenUp && <span className="ml-1.5 text-xs text-gray-400">(포기)</span>}
+        {daily?.success_rate != null && (
+          <span className="ml-2 whitespace-nowrap text-[13px] text-gray-500">정답률 {daily.success_rate}%</span>
+        )}
       </Row>
       {explanation && (
         <Row row={row++} label="예문" valueClass="py-2 text-[13px] text-gray-700 break-keep whitespace-normal">
           {explanation}
         </Row>
       )}
-      <Row row={row++} label="시도 횟수">
-        {attempts}회
+      <Row row={row++} label="기록">
+        {record.filter(Boolean).join(" · ")}
       </Row>
-      <Row row={row++} label="공유" valueClass={LINK_CELL}>
-        <button type="button" onClick={onShare} className={LINK}>
-          <Share2 size={12} className="shrink-0" aria-hidden="true" />
-          오늘 기록 보내기
+      {score !== null && (
+        <Row row={row++} label="성적" valueClass="text-[#217346]">
+          {score}
+        </Row>
+      )}
+      <Row row={row++} label="기타" valueClass="!px-1 !py-0">
+        <button type="button" onClick={onShareImage} className={LINK}>
+          이미지 공유
         </button>
-      </Row>
-      <Row row={row++} label="피드백" valueClass={LINK_CELL}>
+        <button type="button" onClick={onShareText} className={LINK}>
+          텍스트 공유
+        </button>
         <button type="button" onClick={onFeedbackOpen} aria-haspopup="dialog" className={LINK}>
-          <MessageSquare size={12} className="shrink-0" aria-hidden="true" />
-          의견 보내기
+          피드백
         </button>
       </Row>
+      {distribution && <DistributionRow rowNumber={row++} distribution={daily?.distribution ?? null} />}
     </>
   );
 }

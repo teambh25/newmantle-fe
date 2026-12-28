@@ -22,7 +22,7 @@ import { useGameDate } from "@/hooks/useGameDate";
 import { formatGameDate } from "@/utils/date";
 import { markResultReturn, takeResultReturn } from "@/utils/resultReturn";
 import { shareImageContent } from "@/utils/shareImage";
-import { ShareImagePreview } from "./ShareImagePreview";
+import { ShareImagePreview } from "@/components/ShareImagePreview";
 import HintButton from "../HintButton";
 import GiveUpButton from "../GiveUpButton";
 import SessionStallDialog from "@/components/SessionStallDialog";
