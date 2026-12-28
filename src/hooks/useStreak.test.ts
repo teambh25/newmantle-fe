@@ -241,3 +241,11 @@ describe("회원인데 토큰 갱신이 실패해 세션이 없음", () => {
     await streakOf(open({ userId: "user-1", game: SOLVED }), 30);
   });
 });
+
+it("로그인 장애로 회원인지 모르고 토큰도 없음 → 게스트로 조회하지 않는다", async () => {
+  auth.session = null;
+  const h = open({ userId: undefined, game: SOLVED });
+  await settle();
+  expect(streakRequests()).toBe(0);
+  expect(h.result.current).toBeNull();
+});

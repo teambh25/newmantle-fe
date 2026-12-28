@@ -114,7 +114,9 @@ describe("다시 열 때", () => {
     await load(h);
     await load(h);
     expect(h.result.current.data).toEqual(DAILY_RESULT);
-    await held.fail();
+    // 늦게 온 첫 응답은 다른 값이다
+    gameServer.setDaily({ top_percent: 99 });
+    await held.release();
     await settle();
     expect(h.result.current.data).toEqual(DAILY_RESULT);
   });
