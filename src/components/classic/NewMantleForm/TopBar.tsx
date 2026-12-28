@@ -1,10 +1,11 @@
 import React from "react";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { CircleAlert, Flag, Lightbulb, Loader2, Repeat } from "lucide-react";
 import { getRankTier } from "@/utils/rankTier";
 import type { LatestRow } from "@/utils/board";
 import { TIER_TEXT, tierWeight } from "./tierColors";
-import { COL, NUM_W, STAT_W } from "./WordTable";
+import { COL } from "./WordTable";
+import HistoryHeader, { type SortControl } from "./HistoryHeader";
 
 /** # 칸 아이콘 */
 function Mark({ label, children }: { label: string; children: React.ReactNode }) {
@@ -98,7 +99,16 @@ function LatestRowView({ row }: { row: LatestRow }) {
  * 상단바: 머리줄 + 방금 입력 한 줄, 아래 굵은 선. 바로 밑 기록 표와 머리줄을 같이 쓴다 (docs/specs/progress-view-toggle Dec-1).
  * 카드 전 상단바(커밋 75e3d60)의 모양, 표시 규칙은 카드와 같은 latest 계산
  */
-export default function TopBar({ latest }: { latest: LatestRow | null }) {
+export default function TopBar({
+  latest,
+  sortControl,
+  copy = false,
+}: {
+  latest: LatestRow | null;
+  sortControl: SortControl;
+  /** 화면 위에 겹쳐 띄운 사본 */
+  copy?: boolean;
+}) {
   // 첫 입력 전: 방금 입력 줄 자리와 아래 굵은 선 없이 머리줄 + 안내
   const empty = latest === null;
   return (
@@ -107,14 +117,7 @@ export default function TopBar({ latest }: { latest: LatestRow | null }) {
       className={`border-t border-t-gray-300 dark:border-t-0 ${empty ? "" : "border-b-2 border-b-gray-400 dark:border-b-zinc-600"}`}
     >
       <Table className="table-fixed" aria-label="방금 입력">
-        <TableHeader>
-          <TableRow>
-            <TableHead className={`text-center px-1 ${NUM_W}`}>#</TableHead>
-            <TableHead className="text-center">단어</TableHead>
-            <TableHead className={`text-center px-1 ${STAT_W}`}>순위</TableHead>
-            <TableHead className={`text-center px-1 ${STAT_W}`}>유사도</TableHead>
-          </TableRow>
-        </TableHeader>
+        <HistoryHeader control={sortControl} copy={copy} />
         <TableBody>{latest && <LatestRowView row={latest} />}</TableBody>
       </Table>
       {empty && (

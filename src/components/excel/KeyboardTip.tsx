@@ -22,6 +22,7 @@ export const KeyboardTip: React.FC = () => {
           </span>
         </TooltipTrigger>
         <TooltipContent
+          variant="excel"
           side="bottom"
           align="start"
           // fx를 누르는 것도 말풍선 바깥 누르기로 쳐서 닫히므로 막는다

@@ -4,7 +4,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { formatGameDate, getKSTDateString } from "@/utils/date";
 import { ClassicGameScreen } from "@/test/formHarness";
-import { amplitudeEvents, userProperties } from "@/test/gameHarness";
+import { userProperties } from "@/test/gameHarness";
 import type { SubmittedWord } from "@/utils/api";
 
 function word(i: number, extra: Partial<SubmittedWord> = {}): SubmittedWord {
@@ -109,23 +109,6 @@ describe("기록 표 접힘 사용자 속성", () => {
   });
 });
 
-// 배포 후 일주일만 보내는 이벤트. 이벤트 코드를 지울 때 이 describe도 지운다
-describe("기록 표 토글 이벤트", () => {
-  it("낸 단어 8개 + 힌트 단어 1개에서 접기 → 접힘·입력 수 8·표 줄 수 9 이벤트, 다시 더보기 → 펼침 이벤트 하나 더", async () => {
-    storeWords([word(8), { word: "힌트단어", similarity: 40, rank: 50, attempt: -1, correct: false }, ...nWords(7)]);
-    await renderForm();
-    const user = userEvent.setup({ pointerEventsCheck: 0 });
-
-    await user.click(screen.getByRole("button", { name: "접기" }));
-    expect(amplitudeEvents("History Table Toggled")).toEqual([
-      { quiz_date: getKSTDateString(), state: "collapsed", attempts: 8, history_rows: 9 },
-    ]);
-
-    await user.click(screen.getByRole("button", { name: "더보기" }));
-    expect(amplitudeEvents("History Table Toggled").map((e) => e.state)).toEqual(["collapsed", "expanded"]);
-  });
-});
-
 describe("날짜 제목 (초성·정답)", () => {
   /** 날짜가 들어간 제목. 글자는 타일마다 나뉠 수 있어 텍스트를 이어 붙여 본다 */
   const dateHeading = () => screen.findByRole("heading", { name: new RegExp(escapeRegExp(formatGameDate(getKSTDateString()))) });
@@ -150,5 +133,66 @@ describe("힌트 단어 표시", () => {
     expect(within(rowOf("힌트단어")).getByRole("img", { name: /힌트/ })).toBeInTheDocument();
     expect(within(rowOf("단어1")).queryByRole("img", { name: /힌트/ })).not.toBeInTheDocument();
     expect(within(rowOf("단어2")).queryByRole("img", { name: /힌트/ })).not.toBeInTheDocument();
+  });
+});
+
+describe("기록 표 정렬", () => {
+  // 낸 순서(1→2→3)와 순위순(2→3→1)이 다르다
+  const threeWords = () => [word(3, { rank: 200 }), word(2, { rank: 100 }), word(1, { rank: 300 })];
+  const tableWords = () => tableRows().map((r) => within(r).getAllByRole("cell")[1].textContent);
+  const header = (name: "시도" | "순위" | "유사도") => screen.getByRole("columnheader", { name });
+  const sortButton = (name: "시도" | "순위" | "유사도") => within(header(name)).getByRole("button");
+
+  it("시도 머리줄을 누르면 기록순이고 시도 열이 정렬 중으로 알려진다. 새로고침해도 기록순", async () => {
+    storeWords(threeWords());
+    const { unmount } = render(<ClassicGameScreen />);
+    await waitFor(() => expect(screen.getByRole("textbox")).toBeEnabled());
+    expect(tableWords()).toEqual(["단어2", "단어3", "단어1"]);
+
+    await userEvent.setup({ pointerEventsCheck: 0 }).click(sortButton("시도"));
+    expect(tableWords()).toEqual(["단어3", "단어2", "단어1"]);
+    expect(header("시도")).toHaveAttribute("aria-sort");
+    expect(header("유사도")).not.toHaveAttribute("aria-sort");
+    unmount();
+
+    await renderForm();
+    expect(tableWords()).toEqual(["단어3", "단어2", "단어1"]);
+  });
+
+  it("기록순에서 순위 머리줄을 누르면 유사도순이고 유사도 열이 정렬 중으로 알려진다", async () => {
+    storeWords(threeWords());
+    localStorage.setItem("newmantle-history-sort", "recent");
+    await renderForm();
+    await userEvent.setup({ pointerEventsCheck: 0 }).click(sortButton("순위"));
+    expect(tableWords()).toEqual(["단어2", "단어3", "단어1"]);
+    expect(header("유사도")).toHaveAttribute("aria-sort");
+    expect(header("순위")).not.toHaveAttribute("aria-sort");
+    expect(header("시도")).not.toHaveAttribute("aria-sort");
+  });
+
+  it("기록순에서 유사도 머리줄을 누르면 유사도순", async () => {
+    storeWords(threeWords());
+    localStorage.setItem("newmantle-history-sort", "recent");
+    await renderForm();
+    await userEvent.setup({ pointerEventsCheck: 0 }).click(sortButton("유사도"));
+    expect(tableWords()).toEqual(["단어2", "단어3", "단어1"]);
+  });
+
+  it("기록순에서 시도 머리줄을 다시 누르면 그대로 기록순이고 사용자 속성을 다시 보내지 않는다", async () => {
+    storeWords(threeWords());
+    localStorage.setItem("newmantle-history-sort", "recent");
+    await renderForm();
+    const sent = userProperties().length;
+    await userEvent.setup({ pointerEventsCheck: 0 }).click(sortButton("시도"));
+    expect(tableWords()).toEqual(["단어3", "단어2", "단어1"]);
+    expect(userProperties()).toHaveLength(sent);
+  });
+
+  it("정렬을 바꾸면 고른 정렬, 직접 바꾼 적 있음을 사용자 속성으로 보낸다", async () => {
+    storeWords(threeWords());
+    await renderForm();
+    expect(userProperties()).toContainEqual({ history_sort: "rank", history_sort_chosen: false });
+    await userEvent.setup({ pointerEventsCheck: 0 }).click(sortButton("시도"));
+    expect(userProperties().at(-1)).toEqual({ history_sort: "recent", history_sort_chosen: true });
   });
 });

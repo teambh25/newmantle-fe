@@ -1,7 +1,9 @@
 // 게임판에 보일 것 계산: 날짜 제목에 드러낼 단어, 방금 입력 칸(진행 상황 카드), 기록 표, 게이지 최고 순위, 게임 끝 상태.
 // 저장된 기록과 화면 상태만 받아 계산하는 순수 함수 (docs/archive/ui/word-list/plan.md 1·4, input/plan.md 3, progress-card/plan.md 2·3)
 import type { SubmittedWord } from "@/utils/api";
-import { compareByRank, getTopRank } from "@/utils/gameRules";
+import type { HistorySort } from "@/utils/analytics";
+import type { LatestEntry, ShareFlowEntry } from "@/hooks/useGameState";
+import { chronological, compareByRank, getTopRank } from "@/utils/gameRules";
 import { trackCellBottom, trackCellSize, trackPosition } from "@/utils/rankTrack";
 
 export type TopRowTone = "unknown" | "failed" | "consonant" | "answer" | "givenUp";
@@ -29,14 +31,18 @@ export interface BoardInput {
   notice: SubmitNotice | null;
   /** 응답이 늦은 제출 중 단어 */
   pendingWord: string | null;
-  /** 방금 다시 낸 이미 제출한 단어 */
-  repeatedWord: string | null;
+  /** 저장된 방금 입력 칸. 없으면 목록 맨 앞 항목 */
+  latest: LatestEntry | null;
   /** 방금 입력 자리 모양. 기본은 카드 (docs/specs/progress-view-toggle Dec-7) */
   view?: "card" | "bar";
   /** 힌트·초성 힌트·포기 실패 안내. 상단바는 방금 입력 줄에 보여 준다 (카드는 배너가 따로 받음, Dec-8) */
   requestError?: string | null;
   /** 초성을 기록 표에 넣을지. excel은 넣고(순위 0이라 맨 위), classic은 날짜 제목에 보이므로 뺀다 (docs/specs/progress-view-toggle Dec-21) */
   consonantInHistory?: boolean;
+  /** 기록 표 정렬. 기본은 유사도순 */
+  historySort?: HistorySort;
+  /** 공유 흐름 기록. 기록순에서 힌트를 받은 자리를 정한다 */
+  flow?: ShareFlowEntry[] | null;
 }
 
 export interface Board {
@@ -44,7 +50,7 @@ export interface Board {
   reveal: string | null;
   /** 방금 입력 칸. 아직 아무것도 안 했으면 null */
   latest: LatestRow | null;
-  /** 기록 표: 순위를 아는 단어(입력·힌트), 순위순. excel은 초성도 넣는다. 카드는 전부, 상단바는 방금 입력 칸의 단어를 뺀다 */
+  /** 기록 표: 순위를 아는 단어(입력·힌트), 유사도순 또는 기록순. excel은 초성도 넣는다. 카드는 전부, 상단바는 방금 입력 칸의 단어를 뺀다 */
   history: SubmittedWord[];
   /** 게이지 최고 순위. 순위 있는 단어가 없으면 null */
   best: number | null;
@@ -60,18 +66,21 @@ export function buildBoard({
   attempts,
   notice,
   pendingWord,
-  repeatedWord,
+  latest: storedLatest,
   view = "card",
   requestError = null,
   consonantInHistory = false,
+  historySort = "rank",
+  flow = null,
 }: BoardInput): Board {
   const gameOver = gameCompleted || givenUp;
   const answerWord = words.find((w) => w.correct)?.word;
   const consonantWord = words.find(isConsonant)?.word;
   const reveal = (gameOver ? answerWord : consonantWord) ?? null;
 
-  // 방금 입력 칸은 늘 가장 최근 항목. 기록 표에 없는 것(임시 줄, 초성, 정답)은 방금 칸에만 둔다
-  const last = words[0];
+  // 방금 입력 칸은 저장된 단어, 없으면 가장 최근 항목. 기록 표에 없는 것(임시 줄, 초성, 정답)은 방금 칸에만 둔다
+  const stored = storedLatest ? words.find((w) => w.word === storedLatest.word) : undefined;
+  const last = stored ?? words[0];
   // 상단바는 요청 실패도 방금 입력 줄에 (카드는 배너가 error로 따로 받는다)
   const failure: SubmitNotice | null =
     view === "bar" && requestError ? { word: "", tone: "failed", message: requestError } : null;
@@ -88,7 +97,7 @@ export function buildBoard({
     : notInTable
       ? notInTable
       : last
-        ? { kind: "word", word: last, isRepeat: repeatedWord !== null && last.word === repeatedWord }
+        ? { kind: "word", word: last, isRepeat: stored !== undefined && storedLatest?.repeat === true }
         : null;
 
   // 초성·정답은 제목에 보이므로 기록 표에서 뺀다. excel은 초성을 기록 표에 넣는다 (Dec-21)
@@ -96,7 +105,10 @@ export function buildBoard({
   // 상단바는 머리줄을 같이 쓰는 한 표처럼 보여서, 방금 입력 칸의 단어는 다음 항목이 올 때 기록으로 옮긴다 (Dec-7, Dec-16)
   const inLatest =
     view !== "bar" ? null : latest?.kind === "word" ? latest.word : latest?.kind === "notice" && latest.tone === "consonant" ? last : null;
-  const history = words.filter((w) => !inHeading(w) && w !== inLatest).sort(compareByRank);
+  const inTable = (w: SubmittedWord) => !inHeading(w) && w !== inLatest;
+  // 기록순은 걸러내기 전 전체로 시간 순을 정한다. 힌트 자리는 앞선 입력 번호로 정해져서, 정답 등을 먼저 빼면 어긋날 수 있다
+  const history =
+    historySort === "recent" ? chronological(words, flow).reverse().filter(inTable) : words.filter(inTable).sort(compareByRank);
 
   // 포기도 gameCompleted가 true라 포기를 먼저 본다
   const end: GameEnd = givenUp ? "givenUp" : gameCompleted ? "solved" : "playing";

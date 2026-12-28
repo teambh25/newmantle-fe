@@ -31,7 +31,7 @@ const HintButton: React.FC<HintButtonProps> = ({ onHintRequest, disabled }) => {
             </button>
           </span>
         </TooltipTrigger>
-        <TooltipContent>
+        <TooltipContent variant="excel">
           <p className="text-xs">Get Hint</p>
         </TooltipContent>
       </Tooltip>

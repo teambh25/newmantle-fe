@@ -83,7 +83,7 @@ const GiveUpButton: React.FC<GiveUpButtonProps> = ({
               </button>
             </span>
           </TooltipTrigger>
-          <TooltipContent>
+          <TooltipContent variant="excel">
             <p className="text-xs">Give Up</p>
           </TooltipContent>
         </Tooltip>

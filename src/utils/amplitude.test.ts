@@ -25,17 +25,20 @@ describe("initAmplitude", () => {
 
     initAmplitude();
 
-    const options = vi.mocked(amplitude.init).mock.calls[0][1] as {
-      autocapture?: boolean;
-      defaultTracking?: unknown;
-    };
-    expect(options?.autocapture).toBe(false);
-    expect(options?.defaultTracking).toEqual({
-      attribution: true,
+    const options = vi.mocked(amplitude.init).mock.calls[0][1] as amplitude.Types.BrowserOptions;
+    expect(options.autocapture).toEqual({
+      attribution: { trackingMethod: "userProperty" },
       pageViews: false,
       sessions: false,
       formInteractions: false,
       fileDownloads: false,
+      elementInteractions: false,
+      frustrationInteractions: false,
+      networkTracking: false,
+      webVitals: false,
+      performanceTracking: false,
+      pageUrlEnrichment: false,
+      engagedTimeTracking: false,
     });
   });
 

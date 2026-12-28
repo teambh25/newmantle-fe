@@ -45,10 +45,16 @@ export function tabDirection(e: React.KeyboardEvent): "next" | "prev" | null {
 const enabledButtons = (group: HTMLElement | null) =>
   Array.from(group?.querySelectorAll<HTMLButtonElement>("button:not(:disabled)") ?? []);
 
-/** 입력창 키: Tab은 기록으로(친 글자는 남는다, 기록이 없으면 원래대로), Shift+Tab은 켜진 버튼 중 첫째(힌트)로 */
+/**
+ * 입력창 키: Tab은 기록으로(친 글자는 남는다), Shift+Tab은 켜진 버튼 중 첫째(힌트)로.
+ * 기록이 없을 때 Tab은 입력창에 머문다: 브라우저에 맡기면 바로 다음 칸인 힌트로 가 Shift+Tab과 같아진다
+ */
 export function onGameInputKeyDown(e: React.KeyboardEvent, buttons: HTMLElement | null) {
   const dir = tabDirection(e);
-  if (dir === "next" && focusHistoryTable()) e.preventDefault();
+  if (dir === "next") {
+    e.preventDefault();
+    focusHistoryTable();
+  }
   if (dir === "prev") {
     const first = enabledButtons(buttons)[0];
     if (first) {

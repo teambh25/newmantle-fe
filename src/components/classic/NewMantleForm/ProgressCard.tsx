@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { CircleAlert, Lightbulb, Loader2, PartyPopper, Repeat, X } from "lucide-react";
+import type { ShareFlowEntry } from "@/hooks/useGameState";
 import type { SubmittedWord } from "@/utils/api";
 import { getRankTier, type RankTier } from "@/utils/rankTier";
 import { TRACK_END_POSITION, trackCellBottom, trackPosition } from "@/utils/rankTrack";
@@ -25,6 +26,8 @@ interface ProgressCardProps {
   error?: string | null;
   /** 저장된 기록 (최근 것이 앞). 바 아래 지난 기록 말풍선에 쓴다 */
   words: SubmittedWord[];
+  /** 공유 흐름 기록. 말풍선 시간 순서 */
+  flow?: ShareFlowEntry[] | null;
   end: GameEnd;
 }
 
@@ -149,7 +152,7 @@ function BannerContent({ latest }: { latest: LatestRow }) {
  * 진행 상황 카드 (docs/archive/ui/progress-card/plan.md). 방금 입력 칸을 대체한다.
  * 위 줄은 배너(이번 항목, 가운데 고정), 아래 줄은 게이지(왼쪽 순위 밖 → 오른쪽 정답 자리). 1단계: 연출 없음
  */
-const ProgressCard: React.FC<ProgressCardProps> = ({ latest, best, end, error = null, words }) => {
+const ProgressCard: React.FC<ProgressCardProps> = ({ latest, best, end, error = null, words, flow }) => {
   const pos = latestPosition(latest);
   const solved = end === "solved";
   const fill = gaugeFill(best, end);
@@ -166,7 +169,7 @@ const ProgressCard: React.FC<ProgressCardProps> = ({ latest, best, end, error = 
     return () => ro.disconnect();
   }, []);
   // 방금 낸 새 최고도 바로 말풍선에 (plan.md 2)
-  const bubbles = recordBubbles(words);
+  const bubbles = recordBubbles(words, flow);
   // 폭을 모르면(jsdom 등) 최고만 보여서 글자를 잴 일이 없다
   const shown = visibleBubbles(bubbles, width, width > 0 ? measuredBubbleWidth : undefined);
 

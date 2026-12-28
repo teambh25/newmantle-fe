@@ -1,4 +1,7 @@
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import type { SortControl } from "@/hooks/useHistorySort";
+import type { HistorySort } from "@/utils/analytics";
 import {
   AArrowDown,
   AArrowUp,
@@ -9,6 +12,7 @@ import {
   ArrowUpRight,
   Baseline,
   Bold,
+  Check,
   ChevronDown,
   ClipboardPaste,
   Copy,
@@ -31,7 +35,7 @@ import {
 } from "lucide-react";
 import { HoverTip } from "./HoverTip";
 
-// 엑셀 홈 탭 리본. 장식이고, 글꼴 크기 칸 자리에만 시도 횟수를 보여 준다 (docs/specs/excel-ui Dec-59, Dec-67, Dec-88)
+// 엑셀 홈 탭 리본. 장식이고, 글꼴 크기 칸 자리에만 시도 횟수를 보여 주고 Sort & Filter만 누를 수 있다 (docs/specs/excel-ui Dec-59, Dec-67, Dec-88)
 // 장식은 누를 수 있어 보이지 않게 hover 음영·포인터를 두지 않는다 (Dec-78)
 // 좁은 화면에서는 오른쪽 그룹부터 숨긴다
 // 그룹 이름이 한 줄에 맞도록 그룹 안 높이를 넘기지 않는다 (작은 아이콘 세 줄이면 한 줄 18px)
@@ -106,7 +110,97 @@ function BigButton({ icon: I, label, color = "text-gray-700" }: { icon: React.El
   );
 }
 
-export default function Ribbon() {
+const SORT_OPTIONS: { value: HistorySort; label: string }[] = [
+  { value: "rank", label: "유사도순" },
+  { value: "recent", label: "최신순" },
+];
+
+/**
+ * Editing 그룹의 Sort & Filter: 리본에서 유일하게 누르는 버튼이라 장식과 달리 hover 음영·포인터가 있다.
+ * 리본은 넘치는 부분을 잘라 내서 메뉴는 문서 맨 위에 띄우고, Esc·바깥 누르기로 닫는다.
+ * 키보드로 열어도 고를 수 있게 열리면 지금 정렬 항목에 커서를 둔다. Esc는 닫기만 하고, 커서는 게임 화면 Esc 규칙대로 입력창으로 간다
+ */
+function SortMenuButton({ sort, onSort }: SortControl) {
+  const [open, setOpen] = useState(false);
+  const [pos, setPos] = useState({ top: 0, left: 0 });
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    menuRef.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    const onPointer = (e: PointerEvent) => {
+      const t = e.target as Node;
+      if (!menuRef.current?.contains(t) && !buttonRef.current?.contains(t)) setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+    };
+  }, [open]);
+
+  const toggle = () => {
+    const r = buttonRef.current?.getBoundingClientRect();
+    if (r) setPos({ top: r.bottom + 2, left: r.left });
+    setOpen((o) => !o);
+  };
+
+  return (
+    <>
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={toggle}
+        className={`flex flex-col items-center justify-start px-1 min-w-[2.75rem] rounded-sm cursor-pointer hover:bg-[#e1dfdd] ${open ? "bg-[#e1dfdd]" : ""}`}
+      >
+        <ArrowDownUp size={24} className="text-gray-700" aria-hidden="true" />
+        <span className="text-[10px] text-gray-700 mt-0.5 leading-tight text-center whitespace-nowrap flex items-center gap-0.5">
+          Sort &amp; Filter
+          <Caret />
+        </span>
+      </button>
+      {open &&
+        createPortal(
+          <div
+            ref={menuRef}
+            role="menu"
+            aria-label="Sort & Filter"
+            style={{ top: pos.top, left: pos.left }}
+            className="fixed z-[60] min-w-[8rem] py-1 bg-white border border-[#c8c6c4] shadow-md text-xs text-gray-800"
+          >
+            {SORT_OPTIONS.map((o) => (
+              <button
+                key={o.value}
+                type="button"
+                role="menuitemradio"
+                aria-checked={sort === o.value}
+                onClick={() => {
+                  onSort(o.value);
+                  setOpen(false);
+                }}
+                className="w-full flex items-center gap-2 pl-2 pr-4 py-1.5 text-left text-xs hover:bg-[#f3f2f1]"
+              >
+                <span className="w-3.5 flex justify-center" aria-hidden="true">
+                  {sort === o.value && <Check size={13} />}
+                </span>
+                {o.label}
+              </button>
+            ))}
+          </div>,
+          document.body,
+        )}
+    </>
+  );
+}
+
+export default function Ribbon({ sort }: { sort: SortControl }) {
   return (
     <div className="w-full bg-[#f3f2f1] border-b border-gray-300 px-2 py-1.5 flex items-stretch h-[80px] shrink-0 overflow-hidden select-none cursor-default">
       <Group label="Clipboard">
@@ -217,7 +311,7 @@ export default function Ribbon() {
 
       <Group label="Editing" className="hidden xl:flex border-r-0">
         <BigButton icon={Sigma} label="AutoSum" />
-        <BigButton icon={ArrowDownUp} label="Sort & Filter" />
+        <SortMenuButton {...sort} />
         <BigButton icon={Search} label="Find" />
       </Group>
     </div>

@@ -9,6 +9,7 @@ import {
   parseThemeSetting,
   parseDarkModeSetting,
   parseHistoryTableSetting,
+  parseHistorySortSetting,
   shouldLogPageVisit,
   shouldLogPostGameSubmission,
   shouldLogWordSubmitted,
@@ -204,5 +205,18 @@ describe("기록 표 접힘 _chosen", () => {
 
   it.each(["expanded", "collapsed"] as const)("저장값이 %s → 그 값, chosen true", (raw) => {
     expect(parseHistoryTableSetting(raw)).toEqual({ value: raw, chosen: true });
+  });
+});
+
+describe("기록 표 정렬 _chosen", () => {
+  it.each([
+    ["없으면", null],
+    ["모르는 값이면", "chronological"],
+  ])("저장된 정렬이 %s → 유사도순, 직접 바꾼 적 없음", (_label, raw) => {
+    expect(parseHistorySortSetting(raw)).toEqual({ value: "rank", chosen: false });
+  });
+
+  it.each(["rank", "recent"] as const)("저장된 정렬이 %s → 그 값, 직접 바꾼 적 있음", (raw) => {
+    expect(parseHistorySortSetting(raw)).toEqual({ value: raw, chosen: true });
   });
 });

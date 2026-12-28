@@ -104,6 +104,15 @@ export function parseHistoryTableSetting(raw: string | null): { value: HistoryTa
   return { value: "expanded", chosen: false };
 }
 
+/** 기록 표 정렬. rank: 유사도순, recent: 기록순(최근에 낸 것이 위) */
+export type HistorySort = "rank" | "recent";
+
+/** 저장된 기록 표 정렬. 없거나 모르는 값이면 유사도순이고 직접 바꾸지 않은 것(chosen false) */
+export function parseHistorySortSetting(raw: string | null): { value: HistorySort; chosen: boolean } {
+  if (raw === "rank" || raw === "recent") return { value: raw, chosen: true };
+  return { value: "rank", chosen: false };
+}
+
 /** Amplitude 사용자 식별. 로그인 세션이 있으면 그 사용자 id, 없으면 undefined (docs/rules/amplitude.md 3장) */
 export function getAmplitudeIdentity(session: { user?: { id: string } | null } | null): {
   userId: string | undefined;

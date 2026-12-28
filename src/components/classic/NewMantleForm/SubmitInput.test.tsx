@@ -274,11 +274,11 @@ describe("키보드로 입력창 ↔ 힌트·포기, 기록 표", () => {
     expect(input()).toHaveFocus();
   });
 
-  it("기록이 없는 상태, 입력창에 커서 → Tab → 원래대로 힌트 버튼으로", async () => {
+  it("기록이 없는 상태, 입력창에 커서 → Tab → 커서는 입력창에 그대로", async () => {
     const { user } = await setup();
     input().focus();
     await user.tab();
-    expect(hintButton()).toHaveFocus();
+    expect(input()).toHaveFocus();
   });
 
   it("기록이 있는 상태, 한글을 조합하는 중이라 Tab이 다른 이름으로 옴 → 기록 표로", async () => {

@@ -69,6 +69,16 @@ export const GameForm: React.FC<GameFormProps> = ({
       </div>
 
       <div className="flex-grow flex items-center relative h-full">
+        {/* 제출 중 커서를 잠깐 맡는 숨은 입력칸. 진짜 입력창과 같은 자리·크기·글자 크기로 겹친다:
+            iOS는 커서가 간 칸을 보이려고 화면을 옮기는데, 이미 보이는 자리면 옮기지 않는다 */}
+        <input
+          type="text"
+          ref={dummyInputRef}
+          className="pointer-events-none absolute inset-0 h-full w-full text-base opacity-0"
+          aria-hidden="true"
+          // 코드로만 커서를 옮긴다. Tab으로 오면 커서가 사라진 것처럼 보인다
+          tabIndex={-1}
+        />
         <input
           type="text"
           value={inputWord}
@@ -104,14 +114,6 @@ export const GameForm: React.FC<GameFormProps> = ({
         </button>
       </div>
 
-      <input
-        type="text"
-        ref={dummyInputRef}
-        style={{ position: "absolute", width: 0, height: 0, opacity: 0 }}
-        aria-hidden="true"
-        // 코드로만 커서를 옮긴다. Tab으로 오면 커서가 사라진 것처럼 보인다
-        tabIndex={-1}
-      />
     </form>
   );
 };

@@ -12,6 +12,7 @@ import type { UITheme } from "@/hooks/useUITheme";
 import { useGameDate } from "@/hooks/useGameDate";
 import { useProgressViewTooltip } from "@/hooks/useProgressViewTooltip";
 import { useProgressView } from "@/hooks/useProgressView";
+import { useHistorySort } from "@/hooks/useHistorySort";
 import { useForceLight } from "@/hooks/useDarkMode";
 import { excelFileName } from "@/utils/date";
 
@@ -35,6 +36,9 @@ export default function ExcelHome({ theme, setTheme }: ExcelHomeProps) {
   const settingsTooltip = useProgressViewTooltip("excel");
   // 보기 방식(순위 그래프 / 상단바): 설정 패널에서 고르고 게임 화면이 그린다
   const progressView = useProgressView("excel");
+  // 기록 표 정렬: 리본 정렬 메뉴와 표 머리줄이 같이 쓴다
+  const { sort: historySort, setSort: setHistorySort } = useHistorySort();
+  const sortControl = { sort: historySort, onSort: setHistorySort };
   // 스크롤은 시트 안에서만: 화면 밖으로 삐져나간 요소가 있어도 페이지 전체가 따라 스크롤되지 않게 막는다
   useEffect(() => {
     const html = document.documentElement;
@@ -78,7 +82,7 @@ export default function ExcelHome({ theme, setTheme }: ExcelHomeProps) {
          </div>
       </header>
 
-      <Ribbon />
+      <Ribbon sort={sortControl} />
 
       {/* 안 읽은 최신 공지: 엑셀 메시지 표시줄 (Dec-90) */}
       <NoticeBar />
@@ -90,7 +94,7 @@ export default function ExcelHome({ theme, setTheme }: ExcelHomeProps) {
           <div className="excel-sheet border-none shadow-none">
             {/* Main Content Areas */}
             <div className="bg-white">
-              <ExcelNewMantleForm progressView={progressView} />
+              <ExcelNewMantleForm progressView={progressView} historySort={sortControl} />
             </div>
           </div>
         </div>

@@ -55,4 +55,4 @@
 ## 7. Backlog
 - 공유 스파크라인 구간을 게임 단계에 맞출지
 - 상단바 회색 바탕에서 순위 밖 gray-500 대비 4.40
-- 정답 맞혔을 때 메인 화면 표시 (하늘색 배경 등): docs/todo/answer-highlight.md
+- 정답 맞혔을 때 메인 화면 표시 (하늘색 배경 등): docs/todo/result-window.md 백로그

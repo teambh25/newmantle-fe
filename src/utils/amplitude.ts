@@ -5,18 +5,24 @@ export const initAmplitude = () => {
   if (!apiKey) return;
 
   // 유입 경로(identify, 한도 미포함)만 남기고 자동 수집은 끈다. 원격 설정(Autocapture)이 켜져 있으면 이 값을 덮어쓴다
-  // autocapture는 SDK가 읽지만 이 버전의 타입 정의에 없어서, 객체를 변수로 빼서 넘긴다
-  const options = {
-    autocapture: false,
-    defaultTracking: {
-      attribution: true,
+  // autocapture를 false로 두면 유입 경로까지 꺼진다. 적지 않은 항목은 켜질 수 있어 모두 적는다
+  amplitude.init(apiKey, {
+    autocapture: {
+      // 기본값은 이벤트 속성에도 utm을 붙인다. 사용자 속성으로만 보낸다
+      attribution: { trackingMethod: "userProperty" },
       pageViews: false,
       sessions: false,
       formInteractions: false,
       fileDownloads: false,
+      elementInteractions: false,
+      frustrationInteractions: false,
+      networkTracking: false,
+      webVitals: false,
+      performanceTracking: false,
+      pageUrlEnrichment: false,
+      engagedTimeTracking: false,
     },
-  };
-  amplitude.init(apiKey, options);
+  });
 };
 
 export const logEvent = (

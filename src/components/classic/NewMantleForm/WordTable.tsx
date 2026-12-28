@@ -1,17 +1,11 @@
 import React from "react";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { SubmittedWord } from "@/utils/api";
 import { Lightbulb } from "lucide-react";
 import { getRankTier } from "@/utils/rankTier";
 import { TIER_TEXT, tierWeight } from "./tierColors";
 import { HISTORY_TABLE_ID, onHistoryKeyDown } from "@/utils/gameFocus";
+import HistoryHeader, { type SortControl } from "./HistoryHeader";
 
 /** 기록 표를 접었을 때 보이는 줄 수. 넘으면 "접기"·"더보기" 버튼이 생긴다 */
 export const VISIBLE_HISTORY_COUNT = 7;
@@ -56,8 +50,9 @@ function WordRow({ word }: { word: SubmittedWord }) {
 }
 
 interface WordTableProps {
-  /** 기록 표: 순위를 아는 모든 단어(입력·힌트, 방금 단어 포함), 순위순 */
+  /** 기록 표: 순위를 아는 모든 단어(입력·힌트, 방금 단어 포함), 고른 정렬 순 */
   history: SubmittedWord[];
+  sortControl: SortControl;
   showAll: boolean;
   /** 상단바 모드: 상단바 바로 밑에 붙고 머리줄은 상단바 것을 같이 쓴다 (docs/specs/progress-view-toggle Dec-1) */
   underTopBar?: boolean;
@@ -67,7 +62,7 @@ interface WordTableProps {
  * 기록 표 (docs/archive/ui/word-list/plan.md 1). 방금 항목은 진행 상황 카드가 따로 보여 주고, 표는 낸 단어 전체를 순위순으로.
  * 머리줄은 표 맨 위. 기록이 없으면 표를 그리지 않는다: 입력 전에는 고른 보기 방식(카드 / 상단바)만 보이게
  */
-const WordTable: React.FC<WordTableProps> = ({ history, showAll, underTopBar = false }) => {
+const WordTable: React.FC<WordTableProps> = ({ history, sortControl, showAll, underTopBar = false }) => {
   const displayed = showAll ? history : history.slice(0, VISIBLE_HISTORY_COUNT);
   if (displayed.length === 0) return null;
   return (
@@ -83,16 +78,7 @@ const WordTable: React.FC<WordTableProps> = ({ history, showAll, underTopBar = f
         onKeyDown={onHistoryKeyDown}
       >
         {/* 상단바 모드는 상단바 머리줄을 같이 쓴다 */}
-        {!underTopBar && (
-          <TableHeader>
-            <TableRow>
-              <TableHead className={`text-center px-1 ${NUM_W}`}>#</TableHead>
-              <TableHead className="text-center">단어</TableHead>
-              <TableHead className={`text-center px-1 ${STAT_W}`}>순위</TableHead>
-              <TableHead className={`text-center px-1 ${STAT_W}`}>유사도</TableHead>
-            </TableRow>
-          </TableHeader>
-        )}
+        {!underTopBar && <HistoryHeader control={sortControl} />}
         <TableBody>
           {displayed.map((word) => (
             <WordRow key={`${word.attempt}:${word.word}`} word={word} />
