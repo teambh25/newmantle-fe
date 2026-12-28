@@ -58,7 +58,7 @@ Amplitude에 무엇을, 언제, 어떤 이름으로 보내는지 정한다. 이�
 | `hint_count` | 그날 쓴 일반 힌트 횟수 | 정수 |
 | `initial_consonant_hint_used` | 그날 초성 힌트를 썼는지 | true / false |
 | `format` | 글로 공유했는지 이미지로 공유했는지. 이미지 공유가 생기기 전 이벤트에는 없다 | `text`, `image` |
-| `method` | 공유 방식. 공유 방식이 늘면 값을 추가한다 | `native_share`(OS 공유 창), `text_copy`(공유 텍스트 복사. 2026-12 공유 개편 전에는 `link_copy`), `image_copy`(이미지 복사), `image_save`(이미지 파일 저장) |
+| `method` | 공유 방식. 공유 방식이 늘면 값을 추가한다 | `native_share`(OS 공유 창), `text_copy`(공유 텍스트 복사. 2026-12 공유 개편 전에는 `link_copy`), `image_copy`(이미지 복사), `image_save`(이미지 파일 저장), `image_view`(공유 창이 안 되는 휴대폰에서 이미지를 화면에 띄움. 저장했는지는 알 수 없다) |
 | `link_included` | 공유 텍스트에 링크를 넣었는지 (링크 포함 체크박스) | true / false |
 | `entry` | 피드백을 보낸 곳 | `result`(결과창), `settings`(설정) |
 | `temp_guest_id` | 임시 게스트로 보내는 게임 요청의 게스트 id. 저장하지 않는 값이라 게임 서버 원본 로그와 맞춰 볼 때만 쓴다 | UUID |

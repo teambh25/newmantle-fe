@@ -22,6 +22,7 @@ import { useGameDate } from "@/hooks/useGameDate";
 import { formatGameDate } from "@/utils/date";
 import { markResultReturn, takeResultReturn } from "@/utils/resultReturn";
 import { shareImageContent } from "@/utils/shareImage";
+import { ShareImagePreview } from "./ShareImagePreview";
 import HintButton from "../HintButton";
 import GiveUpButton from "../GiveUpButton";
 import SessionStallDialog from "@/components/SessionStallDialog";
@@ -84,7 +85,7 @@ export default function NewMantleForm({
   });
   const { user, viewer, nicknameStatus } = useAuthUser();
   const { data: daily, loading: dailyLoading, load: loadDaily } = useDailyResult({ gameDate, viewer, userId: user?.id ?? null });
-  const shareImage = useShareImage(gameDate);
+  const { shareImage, preview, closePreview } = useShareImage(gameDate);
   // 결과창은 정답·포기 그 순간에만 자동으로 연다. 꽃가루와 제목의 정답이 먼저 보이게 짧게 늦춘다 (docs/archive/ui/result-box/plan.md 요구사항 1)
   const openResultSoon = ({ solved }: { solved: boolean }) => {
     // 결과창이 열리기 전 틈에 미리 받는다
@@ -166,6 +167,7 @@ export default function NewMantleForm({
             onFeedback={openFeedback}
           />
         )}
+        <ShareImagePreview src={preview} onClose={closePreview} />
         <FeedbackDialog open={feedbackOpen} onOpenChange={handleFeedbackOpenChange} entry="result" />
         <SessionStallDialog />
 

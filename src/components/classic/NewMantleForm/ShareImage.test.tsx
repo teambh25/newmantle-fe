@@ -1,6 +1,6 @@
-// 화면 레벨: 이미지로 공유 → 터치 기기는 공유 시트, PC는 클립보드, 안 되면 파일로 저장
+// 화면 레벨: 이미지로 공유 → 터치 기기는 공유 시트, 안 되면 이미지를 화면에. PC는 클립보드, 안 되면 파일로 저장
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { waitFor, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import * as Sentry from "@sentry/nextjs";
 import { amplitudeEvents } from "@/test/gameHarness";
 import { ANSWER } from "@/test/fakeGameServer";
@@ -82,8 +82,24 @@ describe("이미지로 공유", () => {
     expect(sharedEvents()).toEqual([]);
   });
 
-  it("공유 시트와 클립보드를 쓸 수 없음 → 이미지가 파일로 저장된다", async () => {
+  // 카카오톡 인앱 브라우저: 파일 저장이 막혀도 오류가 나지 않아 저장했다고 잘못 알리게 된다
+  it.each([
+    ["공유 시트가 없음", () => ({})],
+    ["공유 시트가 파일을 받지 않음", () => ({ share: vi.fn(), canShare: () => false })],
+    ["공유 시트가 실패함", () => ({ share: vi.fn().mockRejectedValue(new DOMException("denied", "NotAllowedError")), canShare: () => true })],
+  ])("터치 기기, %s → 이미지가 화면에 뜨고, 복사도 저장도 하지 않는다", async (_, nav) => {
     asTouchDevice();
+    fakeCanvas();
+    const write = vi.fn().mockResolvedValue(undefined);
+    await shareImage({ ...nav(), clipboard: { write } });
+
+    expect((await screen.findByRole("img", { name: /공유 이미지/ })).getAttribute("src")).toMatch(/^data:image\/png/);
+    expect(write).not.toHaveBeenCalled();
+    expect(saved).toEqual([]);
+    expect(sharedEvents()).toEqual([expect.objectContaining({ format: "image", method: "image_view" })]);
+  });
+
+  it("PC, 클립보드를 쓸 수 없음 → 이미지가 파일로 저장된다", async () => {
     fakeCanvas();
     await shareImage({ clipboard: undefined });
 
