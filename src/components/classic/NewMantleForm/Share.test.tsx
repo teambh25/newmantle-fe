@@ -41,7 +41,7 @@ async function solve(stub: () => void) {
   return { ...view, result };
 }
 
-const shareButton = (result: HTMLElement) => within(result).getByRole("button", { name: /글로 공유/ });
+const shareButton = (result: HTMLElement) => within(result).getByRole("button", { name: /텍스트로 공유/ });
 
 describe("공유하기", () => {
   it("게스트, 터치 기기, 공유 시트가 있음, 정답 후 → 공유하기 → 공유 시트에 텍스트 하나만 넘어가고(링크는 텍스트 안), Result Shared가 native_share로 나감", async () => {

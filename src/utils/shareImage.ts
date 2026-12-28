@@ -1,6 +1,6 @@
 // 공유 이미지 그리기. 화면 설정과 상관없이 받는 사람에게 늘 같은 밝은 그림이다
 import type { DailyResult, GuessDistribution } from "@/types/stats";
-import { barHeights, barLabel } from "@/utils/distribution";
+import { barHeights } from "@/utils/distribution";
 import { formatElapsed, hintCount, resultTitle, resultTitleText } from "@/utils/gameResult";
 import { controlX, playCurve, type PlayCurve } from "@/utils/playCurve";
 import { completeFlow, resultLine, type ShareGame } from "@/utils/shareText";
@@ -33,7 +33,9 @@ const CARD_HEIGHT = 60;
 const GAP = 16;
 const LABEL_HEIGHT = 22;
 const BAR_MAX = 84;
-const DISTRIBUTION_HEIGHT = LABEL_HEIGHT + 22 + BAR_MAX + 8 + 22;
+/** 가장 긴 막대 위에도 "나"가 들어가는 높이 */
+const PLOT_HEIGHT = BAR_MAX + 20;
+const DISTRIBUTION_HEIGHT = LABEL_HEIGHT + PLOT_HEIGHT + 22;
 const CURVE_HEIGHT = 96;
 const RESULT_LINE_HEIGHT = 22;
 
@@ -139,32 +141,31 @@ function drawCards(ctx: Ctx, cards: ShareImageContent["cards"], y: number) {
   });
 }
 
+function drawSectionTitle(ctx: Ctx, text: string, y: number) {
+  drawText(ctx, text, PADDING, y + 9, { size: 14, color: COLOR.ink });
+}
+
 function drawDistribution(ctx: Ctx, { bars, my_bar_index: mine, topPercent }: NonNullable<ShareImageContent["distribution"]>, y: number) {
-  drawText(ctx, "시도 횟수", PADDING, y + 9, { size: 13, color: COLOR.mute });
+  drawSectionTitle(ctx, "시도 횟수", y);
+  // 막대 위에 두면 옆 막대가 더 높을 때 겹친다
+  if (topPercent !== null)
+    drawText(ctx, `상위 ${topPercent}%`, WIDTH - PADDING, y + 9, { size: 14, color: COLOR.title, align: "right" });
   const gap = 4;
   const width = (INNER - gap * (bars.length - 1)) / bars.length;
-  const base = y + LABEL_HEIGHT + 22 + BAR_MAX + 8;
+  const base = y + LABEL_HEIGHT + PLOT_HEIGHT;
   const heights = barHeights(bars, BAR_MAX);
-  bars.forEach((bar, i) => {
+  bars.forEach(({ to }, i) => {
     const x = PADDING + i * (width + gap);
     const isMine = i === mine;
     const top = Math.min(4, heights[i]);
     if (heights[i] > 0) fillRounded(ctx, x, base - heights[i], width, heights[i], [top, 0], isMine ? COLOR.mine : COLOR.bar);
-    drawText(ctx, barLabel(bar), x + width / 2, base + 14, {
-      size: 12,
-      color: isMine ? COLOR.ink : COLOR.mute,
-      weight: isMine ? 700 : 400,
-      align: "center",
-    });
-    if (!isMine) return;
-    ctx.fillStyle = COLOR.mine;
-    ctx.fillRect(x + width / 2 - 0.5, y + LABEL_HEIGHT + 22, 1, base - heights[i] - (y + LABEL_HEIGHT + 22));
-    const text = topPercent === null ? "나" : `상위 ${topPercent}%`;
-    ctx.font = `700 14px ${FONT}`;
-    const half = ctx.measureText(text).width / 2;
-    // 양 끝 막대에서 글자가 그림 밖으로 나가지 않게
-    const center = Math.min(WIDTH - PADDING - half, Math.max(PADDING + half, x + width / 2));
-    drawText(ctx, text, center, y + LABEL_HEIGHT + 10, { size: 14, color: COLOR.title, weight: 700, align: "center" });
+    if (isMine) drawText(ctx, "나", x + width / 2, base - heights[i] - 9, { size: 12, color: COLOR.title, align: "center" });
+    if (to === null) return;
+    // 막대 사이에 경계 숫자를 적는다. 막대 아래에 끝 숫자만 적으면 누적으로 읽힌다
+    const edge = x + width + gap / 2;
+    ctx.fillStyle = COLOR.axis;
+    ctx.fillRect(edge - 0.5, base + 1, 1, 4);
+    drawText(ctx, String(to), edge, base + 14, { size: 12, color: COLOR.mute, align: "center" });
   });
   ctx.fillStyle = COLOR.axis;
   ctx.fillRect(PADDING, base, INNER, 1);
@@ -184,7 +185,7 @@ function drawCurveLegend(ctx: Ctx, marks: PlayCurve["marks"], y: number) {
 }
 
 function drawCurve(ctx: Ctx, { points, marks }: PlayCurve, givenUp: boolean, y: number) {
-  drawText(ctx, "플레이 기록", PADDING, y + 9, { size: 13, color: COLOR.mute });
+  drawSectionTitle(ctx, "플레이 기록", y);
   drawCurveLegend(ctx, marks, y + 9);
 
   const top = y + LABEL_HEIGHT + 16;
@@ -226,11 +227,11 @@ function drawCurve(ctx: Ctx, { points, marks }: PlayCurve, givenUp: boolean, y: 
 
   if (givenUp) {
     drawCircle(ctx, end.x, end.y, 5.5, line, COLOR.background);
-    drawText(ctx, "포기", end.x + 5, end.y - 16, { size: 12, color: COLOR.sub, weight: 700, align: "right" });
+    drawText(ctx, "포기", end.x + 5, end.y - 16, { size: 12, color: COLOR.sub, align: "right" });
   } else {
     drawCircle(ctx, end.x, end.y, 10, `${line}2e`);
     drawCircle(ctx, end.x, end.y, 5.5, line, COLOR.background);
-    drawText(ctx, "정답", end.x - 16, end.y, { size: 12, color: COLOR.title, weight: 700, align: "right" });
+    drawText(ctx, "정답", end.x - 16, end.y, { size: 12, color: COLOR.title, align: "right" });
   }
 }
 

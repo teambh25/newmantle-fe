@@ -67,7 +67,7 @@ describe("설정 패널 공유 링크", () => {
     await submitWord(user, "가까운말", 150);
     await user.type(input(), `${ANSWER.word}{Enter}`);
     const result = await findResultDialog();
-    await user.click(within(result).getByRole("button", { name: /글로 공유/ }));
+    await user.click(within(result).getByRole("button", { name: /텍스트로 공유/ }));
 
     await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
     expect(share.mock.calls[0][0].text).not.toContain("http");

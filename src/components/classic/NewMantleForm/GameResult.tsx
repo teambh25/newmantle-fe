@@ -30,10 +30,10 @@ interface ResultDialogProps {
   onFeedback: () => void;
 }
 
-// 정답은 흰 배경 + 메인 색(파랑) 포인트, 포기는 축하 색 없이 회색
-const TONE = {
-  solved: { title: "text-blue-700 dark:text-blue-300", badge: "bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300" },
-  givenUp: { title: "text-gray-700 dark:text-zinc-250", badge: "bg-gray-200 dark:bg-zinc-700 text-gray-600 dark:text-zinc-400" },
+// 결과창과 공유 이미지에서 글자의 파랑은 축하, 내 성취, 링크에만 쓴다
+const TITLE_COLOR = {
+  solved: "text-blue-700 dark:text-blue-300",
+  givenUp: "text-gray-700 dark:text-zinc-250",
 };
 
 export function ResultDialog({
@@ -54,7 +54,6 @@ export function ResultDialog({
   onShareText,
   onFeedback,
 }: ResultDialogProps) {
-  const tone = TONE[givenUp ? "givenUp" : "solved"];
   const title = resultTitle({ givenUp, solveOrder: daily?.solve_order ?? null, streak });
   const record = [hints > 0 ? `힌트 ${hints}번` : "힌트 없음", elapsed === null ? null : formatElapsed(elapsed)].filter(Boolean);
 
@@ -66,7 +65,7 @@ export function ResultDialog({
         <DialogTitle className="sr-only">게임 결과</DialogTitle>
 
         <div className="pt-2 text-center">
-          <p className={`text-xl font-bold ${tone.title}`}>{resultTitleText(title)}</p>
+          <p className={`text-xl font-bold ${TITLE_COLOR[givenUp ? "givenUp" : "solved"]}`}>{resultTitleText(title)}</p>
           <p className="mt-1 text-[15px] text-gray-700 dark:text-zinc-250">
             {attempts}번 시도 · {record.join(" · ")}
           </p>
@@ -76,11 +75,11 @@ export function ResultDialog({
         {answer && (
           <div className="rounded-lg bg-gray-50 dark:bg-zinc-800/50 px-4 py-3 text-sm text-left break-keep">
             <p className="flex flex-wrap items-center gap-2">
-              {answer.tag && <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${tone.badge}`}>{answer.tag}</span>}
+              {answer.tag && <span className="rounded bg-gray-200 dark:bg-zinc-700 px-1.5 py-0.5 text-xs text-gray-600 dark:text-zinc-400">{answer.tag}</span>}
               <span className="font-semibold text-gray-900 dark:text-zinc-250">{answer.word}</span>
               {daily?.success_rate != null && (
                 <span className="ml-auto text-[13px] text-gray-500 dark:text-zinc-400">
-                  정답률 <strong className="font-semibold text-gray-900 dark:text-zinc-250">{daily.success_rate}%</strong>
+                  정답률 {daily.success_rate}%
                 </span>
               )}
             </p>
@@ -111,7 +110,7 @@ export function ResultDialog({
             </Button>
             <Button variant="outline" size="sm" onClick={onShareText} className="text-gray-700 dark:text-zinc-250">
               <Share2 className="mr-1.5 h-3.5 w-3.5" />
-              글로 공유
+              텍스트로 공유
             </Button>
           </div>
           <Button variant="ghost" size="sm" onClick={onFeedback} className="h-8 text-[13px] text-gray-500 dark:text-zinc-400">
