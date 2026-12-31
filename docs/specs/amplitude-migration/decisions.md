@@ -612,3 +612,16 @@
 근거 — 통계 페이지 방문(Dec-48)과 같은 이유다. 공지는 테마와 상관없이 같은 화면이라 테마별로 나눌 의미가 없고, 로그인 여부는 `logged_in`으로 보인다. 하루 1회 판단은 Dec-10 규칙을 쓴다. 비용은 1인 하루 최대 1개
 영향 — `src/app/notices/page.tsx`(방문 기록 컴포넌트 `NoticesVisitLogger`), `docs/rules/amplitude.md` 2·6장, Scope, Verification
 상태 — active
+
+### Dec-50. 결과창 다시 열기를 `Result Reopened`로 일주일만, 누를 때마다 남김
+영향도: local · 출처: user-suggested
+
+문제 — 게임이 끝난 뒤 결과창을 다시 열어보는 사람이 얼마나 되는지 알고 싶다
+옵션
+  (A) 서버 로그에서 통계 조회를 센다
+  (B) Amplitude에 하루 1회 보낸다
+  (C) Amplitude에 누를 때마다 보내고, 일주일 뒤 지운다
+선택 — C
+근거 — 서버의 통계 조회에는 저절로 열린 것과 excel 조회가 섞여 다시 열기만 가려낼 수 없다. 누를 때마다 보내면 비율과 함께 횟수, 끝난 뒤 얼마나 지나 여는지도 볼 수 있다. 횟수 제한 원칙의 예외지만 기간이 짧아 한도 부담이 작다. excel은 결과가 시트에 늘 보여 다시 여는 행동이 없으므로 classic만 센다
+영향 — classic 결과창 다시 열기 버튼, `docs/rules/amplitude.md` 2·6장
+상태 — active. 배포 후 7일을 모으면 이벤트를 지운다

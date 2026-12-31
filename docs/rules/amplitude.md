@@ -31,6 +31,7 @@ Amplitude에 무엇을, 언제, 어떤 이름으로 보내는지 정한다. 이�
 | `Game Completed` | 정답 | `quiz_date`, `attempts`, `time_to_solve`, `hint_count`, `initial_consonant_hint_used` |
 | `Game Given Up` | 포기 버튼으로 포기 | `quiz_date`, `attempts`, `time_to_give_up`, `hint_count`, `initial_consonant_hint_used` |
 | `Result Shared` | 공유에 성공할 때마다 | `quiz_date`, `format`, `method`, `link_included`(글만) |
+| `Result Reopened` (임시) | classic에서 게임이 끝난 뒤 메인 화면의 다시 열기 버튼으로 결과창을 열 때마다. 저절로 열리거나 피드백·로그인 뒤 돌아와 열리는 것은 세지 않는다. 배포 후 7일을 모으면 지운다 (Dec-50) | `quiz_date`, `ended_by` |
 | `Feedback Submitted` | 피드백 제출 | `quiz_date`, `entry` |
 | `Stats Page Visited` | 통계 페이지에 들어올 때, 하루(KST 날짜) 1회 | 없음 |
 | `Notices Page Visited` | 공지사항 페이지에 들어올 때, 하루(KST 날짜) 1회 (Dec-49) | 없음 |
@@ -118,6 +119,7 @@ identify로 보낸다. 월 이벤트 한도에 들어가지 않는다. Amplitude
 | 테마·진행 상황 보기 비율 | 사용자 속성, 선호 해석은 `_chosen` 함께 |
 | 로그인·게스트 비교 | 사용자 속성 `logged_in`. 게스트는 `is not true`(`(none)` 포함, 3장) |
 | 공유 | `Result Shared` (공유하는 쪽), `initial_utm_medium = share` (들어온 쪽) |
+| 결과창을 다시 여는 비율 (임시) | `theme = classic`에서 `Result Reopened` 고유 사용자 / `Game Completed`·`Game Given Up` 고유 사용자 |
 | 피드백 | `Feedback Submitted`의 `entry` |
 | 통계 페이지 사용 | `Stats Page Visited` 고유 사용자 |
 | 공지사항 방문 | `Notices Page Visited` 고유 사용자 |
