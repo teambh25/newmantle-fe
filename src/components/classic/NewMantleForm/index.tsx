@@ -19,6 +19,8 @@ import { useShareLink } from "@/hooks/useShareLink";
 import { useHistoryTableState } from "@/hooks/useHistoryTableState";
 import { useHistorySort } from "@/hooks/useHistorySort";
 import { useGameDate } from "@/hooks/useGameDate";
+import { logEvent } from "@/utils/amplitude";
+import { getEndedBy } from "@/utils/analytics";
 import { formatGameDate } from "@/utils/date";
 import { markResultReturn, takeResultReturn } from "@/utils/resultReturn";
 import { shareImageContent } from "@/utils/shareImage";
@@ -99,6 +101,11 @@ export default function NewMantleForm({
     loadDaily();
     setResultOpen(true);
   }, [loadDaily]);
+  // 임시 집계: 결과창을 스스로 다시 여는 사람이 얼마나 되는지 본다. 배포 후 7일을 모으면 지운다
+  const handleReopenClick = () => {
+    logEvent("Result Reopened", { quiz_date: gameDate, ended_by: getEndedBy(result) });
+    reopenResult();
+  };
   // 어떤 방법으로 닫든(X·바깥·ESC) 입력창을 다시 연다
   const handleResultOpenChange = (open: boolean) => {
     setResultOpen(open);
@@ -196,7 +203,7 @@ export default function NewMantleForm({
           viewportTop={viewportTop}
           statusBar={
             gameOver ? (
-              <ResultStrip givenUp={result.givenUp} attempts={result.attempts} onReopen={reopenResult} />
+              <ResultStrip givenUp={result.givenUp} attempts={result.attempts} onReopen={handleReopenClick} />
             ) : null
           }
           hintButton={
